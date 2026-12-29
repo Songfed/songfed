@@ -23,6 +23,11 @@ export const playlists = pgTable(
   (t) => [
     uniqueIndex("playlists_user_slug").on(t.userId, t.slug),
     index("playlists_user").on(t.userId, t.createdAt),
+    index("playlists_find").using(
+      "gin",
+      t.title.op("gin_trgm_ops"),
+      t.description.op("gin_trgm_ops"),
+    ),
   ],
 );
 

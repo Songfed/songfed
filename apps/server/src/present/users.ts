@@ -38,7 +38,6 @@ export async function toProfiles(
       id: users.id,
       tracks: sql<number>`(select count(*)::int from ${tracks} t where t.user_id = users.id and t.visibility = 'public' and t.state = 'ready')`,
       playlists: sql<number>`(select count(*)::int from ${playlists} p where p.user_id = users.id and p.visibility = 'public')`,
-      followers: sql<number>`(select count(*)::int from ${follows} f where f.followee_id = users.id and f.accepted)`,
       following: sql<number>`(select count(*)::int from ${follows} f where f.follower_id = users.id and f.accepted)`,
     })
     .from(users)
@@ -80,7 +79,7 @@ export async function toProfiles(
       counts: {
         tracks: count?.tracks ?? 0,
         playlists: count?.playlists ?? 0,
-        followers: count?.followers ?? 0,
+        followers: row.followerCount,
         following: count?.following ?? 0,
       },
       viewer: viewer

@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   index,
+  integer,
   jsonb,
   pgTable,
   primaryKey,
@@ -29,6 +30,8 @@ export const users = pgTable(
     /** A storage key for local users, a URL for remote ones. */
     avatar: text("avatar"),
     banner: text("banner"),
+    /** Kept by a database trigger. */
+    followerCount: integer("follower_count").notNull().default(0),
     requiresFollowApproval: boolean("requires_follow_approval").notNull().default(false),
     createdAt: createdAt(),
     suspendedAt: time("suspended_at"),
@@ -51,6 +54,13 @@ export const users = pgTable(
       .on(t.username, t.domain)
       .where(sql`${t.domain} is not null`),
     index("users_domain").on(t.domain),
+    index("users_handle").on(sql`lower(${t.username})`, t.domain),
+    index("users_popular").on(t.followerCount.desc().nullsFirst(), t.createdAt),
+    index("users_find").using(
+      "gin",
+      t.displayName.op("gin_trgm_ops"),
+      sql`(${t.username} || coalesce('@' || ${t.domain}, '')) gin_trgm_ops`,
+    ),
   ],
 );
 
@@ -102,12 +112,16 @@ export const sessions = pgTable(
 );
 
 /** Single-use links sent by email. */
-export const emailTokens = pgTable("email_tokens", {
-  tokenHash: text("token_hash").primaryKey(),
-  userId: uuid("user_id")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  purpose: text("purpose").$type<"verify" | "reset">().notNull(),
-  email: text("email").notNull(),
-  expiresAt: time("expires_at").notNull(),
-});
+export const emailTokens = pgTable(
+  "email_tokens",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    purpose: text("purpose").$type<"verify" | "reset">().notNull(),
+    email: text("email").notNull(),
+    expiresAt: time("expires_at").notNull(),
+  },
+  (t) => [index("email_tokens_user").on(t.userId)],
+);

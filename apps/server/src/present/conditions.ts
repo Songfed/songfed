@@ -5,6 +5,9 @@ import type { ViewerId } from "./rows.ts";
 
 export const activeUser = sql`(${users.suspendedAt} is null and ${users.deletedAt} is null and ${users.kind} <> 'instance')`;
 
+/** `alice` or `bob@other.example`, written exactly as in the search index. */
+export const handleText = sql`(${users.username} || coalesce('@' || ${users.domain}, ''))`;
+
 /** No block between the viewer and the user, in either direction. */
 export function notBlocked(
   viewer: ViewerId,

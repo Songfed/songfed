@@ -17,6 +17,9 @@ export async function getProfile(app: App, ref: string, viewer: ViewerId) {
   return profile;
 }
 
+/** Every page asks for this, so it stops counting where the number no longer matters. */
+const MAX_UNREAD = 100;
+
 export async function getMe(app: App, userId: string) {
   const [row] = await app.db
     .select()
@@ -25,8 +28,8 @@ export async function getMe(app: App, userId: string) {
     .where(and(eq(users.id, userId), activeUser));
   if (!row) throw new AppError("unauthorized", t("errors.signIn"));
   const [profile] = await toProfiles(app, [row.users], userId);
-  const [unread] = await app.db
-    .select({ n: count() })
+  const unread = await app.db
+    .select({ id: notifications.id })
     .from(notifications)
     .innerJoin(users, eq(users.id, notifications.actorId))
     .where(
@@ -36,7 +39,8 @@ export async function getMe(app: App, userId: string) {
         activeUser,
         notBlocked(userId),
       ),
-    );
+    )
+    .limit(MAX_UNREAD);
   const [pending] = await app.db
     .select({ n: count() })
     .from(follows)
@@ -50,7 +54,7 @@ export async function getMe(app: App, userId: string) {
     role: row.accounts.role,
     defaultLicense: row.accounts.defaultLicense,
     language: row.accounts.language,
-    unreadNotifications: unread?.n ?? 0,
+    unreadNotifications: unread.length,
     pendingFollowRequests: pending?.n ?? 0,
   };
 }
@@ -94,12 +98,14 @@ export async function setProfileImage(
   kind: "avatar" | "banner",
   file: string | null,
 ) {
-  const [user] = await app.db.select().from(users).where(eq(users.id, userId));
-  const key = await replaceImage(app, kind, user?.[kind] ?? null, file);
-  await app.db
-    .update(users)
-    .set({ [kind]: key })
-    .where(eq(users.id, userId));
+  await replaceImage(app, kind, file, async (tx, key) => {
+    const [before] = await tx.select().from(users).where(eq(users.id, userId)).for("update");
+    await tx
+      .update(users)
+      .set({ [kind]: key })
+      .where(eq(users.id, userId));
+    return before?.[kind];
+  });
   await deliver.updateActor(app, userId);
   return getMe(app, userId);
 }

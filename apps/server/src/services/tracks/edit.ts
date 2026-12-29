@@ -45,14 +45,19 @@ export async function updateTrack(app: App, id: string, userId: string, update: 
     }
     throw error;
   }
-  await deliver.syncTrack(app, id);
+  // Processing may have ended since the track was read above, and then nobody else publishes it.
+  await publishIfReady(app, id);
   return getTrack(app, id, userId);
 }
 
 export async function setTrackArtwork(app: App, id: string, userId: string, file: string | null) {
-  const track = await ownTrack(app, id, userId);
-  const artwork = await replaceImage(app, "artwork", track.artwork, file);
-  await app.db.update(tracks).set({ artwork, updatedAt: new Date() }).where(eq(tracks.id, id));
+  await ownTrack(app, id, userId);
+  await replaceImage(app, "artwork", file, async (tx, artwork) => {
+    const [before] = await tx.select().from(tracks).where(eq(tracks.id, id)).for("update");
+    if (!before) throw notFound("track"); // deleted meanwhile
+    await tx.update(tracks).set({ artwork, updatedAt: new Date() }).where(eq(tracks.id, id));
+    return before.artwork;
+  });
   await deliver.syncTrack(app, id);
   return getTrack(app, id, userId);
 }
@@ -81,7 +86,7 @@ export async function removeTrack(app: App, track: TrackRow) {
   });
 }
 
-/** Called when processing ends: a public track goes out to followers now. */
+/** A track that is ready and not private goes out to followers now, if it hasn't yet. */
 export async function publishIfReady(app: App, id: string) {
   await app.db
     .update(tracks)

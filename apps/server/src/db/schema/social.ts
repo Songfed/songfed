@@ -80,6 +80,7 @@ export const comments = pgTable(
   (t) => [
     index("comments_track").on(t.trackId, t.createdAt),
     index("comments_parent").on(t.parentId),
+    index("comments_user").on(t.userId),
   ],
 );
 
@@ -123,6 +124,10 @@ export const notifications = pgTable(
   },
   (t) => [
     index("notifications_user").on(t.userId, t.createdAt),
+    // These find what goes when a person, track or comment is deleted.
+    index("notifications_actor").on(t.actorId),
+    index("notifications_track").on(t.trackId),
+    index("notifications_comment").on(t.commentId),
     index("notifications_unread")
       .on(t.userId)
       .where(sql`${t.readAt} is null`),

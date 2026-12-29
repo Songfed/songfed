@@ -7,12 +7,7 @@ import { imageUrl } from "../present/index.ts";
 import { getSettings } from "./settings.ts";
 import { AUDIO_TYPES } from "./tracks/upload.ts";
 
-let cached:
-  | { at: number; app: App; stats: { users: number; tracks: number; knownServers: number } }
-  | undefined;
-
-async function stats(app: App) {
-  if (cached && cached.app === app && Date.now() - cached.at < 60_000) return cached.stats;
+async function countEverything(app: App) {
   const [people] = await app.db
     .select({ n: count() })
     .from(users)
@@ -25,9 +20,7 @@ async function stats(app: App) {
     .select({ n: sql<number>`count(distinct domain)::int` })
     .from(users)
     .where(isNotNull(users.domain));
-  const result = { users: people?.n ?? 0, tracks: music?.n ?? 0, knownServers: servers?.n ?? 0 };
-  cached = { at: Date.now(), app, stats: result };
-  return result;
+  return { users: people?.n ?? 0, tracks: music?.n ?? 0, knownServers: servers?.n ?? 0 };
 }
 
 export async function getInstance(app: App) {
@@ -50,6 +43,6 @@ export async function getInstance(app: App) {
       imageTypes: IMAGE_TYPES,
       trackDurationSeconds: config.MAX_TRACK_SECONDS,
     },
-    stats: await stats(app),
+    stats: await app.cache.get("stats", 60, () => countEverything(app)),
   };
 }

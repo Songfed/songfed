@@ -89,12 +89,7 @@ export async function suggestUsers(app: App, viewer: ViewerId, limit: number) {
           : undefined,
       ),
     )
-    .orderBy(
-      desc(
-        sql`(select count(*) from ${follows} f where f.followee_id = ${users.id} and f.accepted)`,
-      ),
-      asc(users.createdAt),
-    )
+    .orderBy(desc(users.followerCount), asc(users.createdAt))
     .limit(limit);
   return {
     items: await toProfiles(

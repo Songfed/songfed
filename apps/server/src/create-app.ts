@@ -8,6 +8,7 @@ import { buildFederation } from "./federation/index.ts";
 import { ensureInstanceActor } from "./federation/instance.ts";
 import { backfillUser } from "./federation/remote/backfill.ts";
 import { Jobs } from "./jobs.ts";
+import { Cache } from "./lib/cache.ts";
 import { RateLimiter } from "./lib/rate-limit.ts";
 import { createMailer } from "./mail.ts";
 import { deleteExpired } from "./services/auth/cleanup.ts";
@@ -38,6 +39,7 @@ export async function createApp(
   const app = {} as App;
   Object.assign(app, {
     config,
+    cache: new Cache(),
     db,
     storage,
     log,

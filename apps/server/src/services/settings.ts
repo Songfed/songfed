@@ -3,15 +3,21 @@ import { isLanguage, SOURCE_LANGUAGE, t } from "@app/i18n/node";
 import { and, eq, isNull } from "drizzle-orm";
 
 import type { App } from "../app.ts";
+import type { Tx } from "../db/index.ts";
 import { instanceSettings, users } from "../db/schema/index.ts";
 import { invalidField } from "../lib/errors.ts";
 import { replaceImage } from "./files.ts";
 
 type Stored = Partial<Omit<typeof instanceSettings.$inferSelect, "id">>;
 
+/** Almost every request asks for the settings. Other processes notice a change after this time. */
+const CACHE_SECONDS = 5;
+
 /** The server's settings: what an admin chose in the app, or else the environment's values. */
 export async function getSettings(app: App): Promise<InstanceSettings & { logo: string | null }> {
-  const [row] = await app.db.select().from(instanceSettings);
+  const [row] = await app.cache.get("settings", CACHE_SECONDS, async () =>
+    app.db.select().from(instanceSettings),
+  );
   const { config } = app;
   return {
     name: row?.name ?? config.INSTANCE_NAME,
@@ -24,8 +30,8 @@ export async function getSettings(app: App): Promise<InstanceSettings & { logo: 
   };
 }
 
-const store = (app: App, values: Stored) =>
-  app.db
+const store = (tx: Tx, values: Stored) =>
+  tx
     .insert(instanceSettings)
     .values(values)
     .onConflictDoUpdate({ target: instanceSettings.id, set: values });
@@ -35,10 +41,11 @@ export async function updateSettings(app: App, changes: Partial<InstanceSettings
   const { contactEmail, ...rest } = changes;
   if (rest.language && !isLanguage(rest.language))
     throw invalidField("language", t("errors.badLanguage"));
-  await store(app, {
+  await store(app.db, {
     ...rest,
     ...(contactEmail === undefined ? {} : { contactEmail: contactEmail ?? "" }),
   });
+  app.cache.delete("settings");
   // Other servers see this name on requests that no person makes.
   if (changes.name)
     await app.db
@@ -48,6 +55,10 @@ export async function updateSettings(app: App, changes: Partial<InstanceSettings
 }
 
 export async function setLogo(app: App, file: string | null) {
-  const { logo } = await getSettings(app);
-  await store(app, { logo: await replaceImage(app, "logo", logo, file) });
+  await replaceImage(app, "logo", file, async (tx, logo) => {
+    const [before] = await tx.select().from(instanceSettings).for("update");
+    await store(tx, { logo });
+    return before?.logo;
+  });
+  app.cache.delete("settings");
 }

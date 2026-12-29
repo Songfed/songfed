@@ -10,7 +10,7 @@ import { tracks } from "../db/schema/index.ts";
 import { randomToken } from "../lib/crypto.ts";
 import { downloadRemote } from "../lib/safe-fetch.ts";
 import { analyze, extractCover, MediaError, probe, transcodeToMp3 } from "../media/ffmpeg.ts";
-import { replaceImage } from "./files.ts";
+import { storeImage } from "./files.ts";
 import { publishIfReady } from "./tracks/edit.ts";
 
 const MAX_REMOTE_BYTES = 200 * 1024 * 1024;
@@ -56,7 +56,7 @@ export async function processTrack(app: App, trackId: string) {
         const cover = join(dir, "cover.png");
         // A broken cover should not fail the track.
         artwork = await extractCover(app.config, input, cover)
-          .then(() => replaceImage(app, "artwork", null, cover))
+          .then(() => storeImage(app, "artwork", cover))
           .catch(() => null);
       }
       const streamKey = originalKey.replace(/[^/]+$/, `stream-${randomToken(6)}.mp3`);

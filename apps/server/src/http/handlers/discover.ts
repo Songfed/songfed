@@ -1,4 +1,4 @@
-import * as discover from "../../services/discover.ts";
+import * as discover from "../../services/discover/index.ts";
 import * as tracks from "../../services/tracks/index.ts";
 import * as users from "../../services/users/index.ts";
 import { resolve } from "./resolve.ts";

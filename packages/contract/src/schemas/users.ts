@@ -62,7 +62,7 @@ export const Me = Profile.extend({
   email: z.string(),
   emailVerified: z.boolean(),
   role: z.enum(["user", "moderator", "admin"]),
-  unreadNotifications: z.number().int(),
+  unreadNotifications: z.number().int().describe("Counts to 100, which means 100 or more."),
   pendingFollowRequests: z.number().int(),
   defaultLicense: License,
   language: z

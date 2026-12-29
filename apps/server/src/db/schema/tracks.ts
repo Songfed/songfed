@@ -69,6 +69,10 @@ export const tracks = pgTable(
     index("tracks_public")
       .on(t.publishedAt, t.id)
       .where(sql`${t.visibility} = 'public' and ${t.state} = 'ready'`),
+    index("tracks_genre")
+      .on(sql`lower(${t.genre})`, t.publishedAt, t.id)
+      .where(sql`${t.visibility} = 'public' and ${t.state} = 'ready'`),
+    index("tracks_title").using("gin", t.title.op("gin_trgm_ops")),
     index("tracks_tags").using("gin", t.tags),
     index("tracks_search").using("gin", t.search),
   ],
@@ -101,5 +105,6 @@ export const history = pgTable(
   (t) => [
     primaryKey({ columns: [t.userId, t.trackId] }),
     index("history_time").on(t.userId, t.playedAt),
+    index("history_track").on(t.trackId),
   ],
 );

@@ -19,7 +19,12 @@ export const reports = pgTable(
     status: text("status").$type<"open" | "resolved" | "dismissed">().notNull().default("open"),
     createdAt: createdAt(),
   },
-  (t) => [index("reports_status").on(t.status, t.createdAt)],
+  (t) => [
+    index("reports_status").on(t.status, t.createdAt),
+    index("reports_target").on(t.targetUserId),
+    index("reports_track").on(t.trackId),
+    index("reports_comment").on(t.commentId),
+  ],
 );
 
 export const domainBlocks = pgTable("domain_blocks", {

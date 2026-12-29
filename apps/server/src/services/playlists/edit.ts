@@ -15,10 +15,10 @@ import { getPlaylist } from "./find.ts";
 const MAX_TRACKS = 500;
 
 /** Rejects tracks that don't exist or that this user can't open. */
-async function assertUsable(app: App, userId: string, ids: string[]) {
+async function assertUsable(db: Tx, userId: string, ids: string[]) {
   const unique = [...new Set(ids)];
   if (unique.length === 0) return unique;
-  const found = await app.db
+  const found = await db
     .select({ id: tracks.id })
     .from(tracks)
     .innerJoin(users, eq(users.id, tracks.userId))
@@ -40,7 +40,7 @@ export async function createPlaylist(
   userId: string,
   { trackIds, ...input }: PlaylistCreate,
 ) {
-  const ids = await assertUsable(app, userId, trackIds);
+  const ids = await assertUsable(app.db, userId, trackIds);
   const insert = () =>
     app.db.transaction(async (tx) => {
       const [playlist] = await tx
@@ -58,20 +58,24 @@ export async function createPlaylist(
   return getPlaylist(app, id, userId);
 }
 
-/** Locks the playlist, so that two edits at once can't mix up the order. */
-async function editOwn(
-  app: App,
-  id: string,
-  userId: string,
-  edit: (tx: Tx, playlist: PlaylistRow) => Promise<unknown>,
-) {
+/** Locks the playlist until the transaction ends, so that two edits at once can't mix up the order. */
+async function lockOwn(tx: Tx, id: string, userId: string): Promise<PlaylistRow> {
+  const [playlist] = await tx.select().from(playlists).where(eq(playlists.id, id)).for("update");
+  if (!playlist || (playlist.visibility === "private" && playlist.userId !== userId))
+    throw notFound("playlist");
+  if (playlist.userId !== userId)
+    throw new AppError("forbidden", t("errors.editPlaylistForbidden"));
+  return playlist;
+}
+
+/**
+ * `edit` may use only the connection that it gets. Asking the pool for a second one
+ * while holding the first can leave every request waiting for another, for good.
+ */
+async function editOwn(app: App, id: string, userId: string, edit: (tx: Tx) => Promise<unknown>) {
   await app.db.transaction(async (tx) => {
-    const [playlist] = await tx.select().from(playlists).where(eq(playlists.id, id)).for("update");
-    if (!playlist || (playlist.visibility === "private" && playlist.userId !== userId))
-      throw notFound("playlist");
-    if (playlist.userId !== userId)
-      throw new AppError("forbidden", t("errors.editPlaylistForbidden"));
-    await edit(tx, playlist);
+    await lockOwn(tx, id, userId);
+    await edit(tx);
     await tx.update(playlists).set({ updatedAt: new Date() }).where(eq(playlists.id, id));
   });
   return getPlaylist(app, id, userId);
@@ -89,7 +93,7 @@ export async function setPlaylistTracks(app: App, id: string, userId: string, tr
     const current = await tx.select().from(playlistTracks).where(eq(playlistTracks.playlistId, id));
     const known = new Set(current.map((row) => row.trackId));
     await assertUsable(
-      app,
+      tx,
       userId,
       trackIds.filter((trackId) => !known.has(trackId)),
     );
@@ -99,7 +103,7 @@ export async function setPlaylistTracks(app: App, id: string, userId: string, tr
 }
 
 export async function addPlaylistTrack(app: App, id: string, userId: string, trackId: string) {
-  await assertUsable(app, userId, [trackId]);
+  await assertUsable(app.db, userId, [trackId]);
   return editOwn(app, id, userId, async (tx) => {
     const [last] = await tx
       .select({
@@ -126,10 +130,13 @@ export const removePlaylistTrack = (app: App, id: string, userId: string, trackI
   );
 
 export async function setPlaylistArtwork(app: App, id: string, userId: string, file: string) {
-  return editOwn(app, id, userId, async (tx, playlist) => {
-    const artwork = await replaceImage(app, "artwork", playlist.artwork, file);
-    await tx.update(playlists).set({ artwork }).where(eq(playlists.id, id));
+  await lockOwn(app.db, id, userId); // refuses before the work of drawing it
+  await replaceImage(app, "artwork", file, async (tx, artwork) => {
+    const before = await lockOwn(tx, id, userId);
+    await tx.update(playlists).set({ artwork, updatedAt: new Date() }).where(eq(playlists.id, id));
+    return before.artwork;
   });
+  return getPlaylist(app, id, userId);
 }
 
 export async function deletePlaylist(app: App, id: string, viewer: Viewer) {
@@ -139,6 +146,9 @@ export async function deletePlaylist(app: App, id: string, viewer: Viewer) {
   if (playlist.userId !== viewer.id && !viewer.isModerator) {
     throw new AppError("forbidden", t("errors.deletePlaylistForbidden"));
   }
-  await app.db.delete(playlists).where(eq(playlists.id, id));
-  if (playlist.artwork) await app.jobs.add("delete-files", { keys: [playlist.artwork] });
+  const { artwork } = playlist;
+  await app.db.transaction(async (tx) => {
+    await tx.delete(playlists).where(eq(playlists.id, id));
+    if (artwork) await app.jobs.add("delete-files", { keys: [artwork] }, { tx });
+  });
 }

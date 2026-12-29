@@ -44,7 +44,7 @@ export function createServer(app: App) {
   server.get("/api/openapi.json", async (c) => {
     const { name, description } = await getSettings(app);
     c.header("access-control-allow-origin", "*");
-    return c.json(
+    const document = await app.cache.get(`openapi:${name}:${description}`, 3600, async () =>
       buildOpenApi({
         title: `${name} API`,
         description,
@@ -52,6 +52,7 @@ export function createServer(app: App) {
         serverUrl: config.origin,
       }),
     );
+    return c.json(document);
   });
 
   server.use("/api/*", speakTheirLanguage(app));
