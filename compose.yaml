@@ -7,6 +7,7 @@ services:
     <<: *logging
     image: postgres:18
     restart: unless-stopped
+    shm_size: 256m # Docker's 64 MB is too little for queries on large tables
     environment:
       POSTGRES_USER: app
       POSTGRES_DB: app

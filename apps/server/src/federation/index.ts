@@ -12,11 +12,28 @@ import { serveObjects } from "./dispatchers/objects.ts";
 import { eraseIfGone } from "./erase.ts";
 import { registerInbox } from "./inbox/index.ts";
 
+/**
+ * Every kind of message has its own queue. Sending waits up to 30 seconds for a server
+ * that doesn't answer, so it has many workers and never holds up what comes in.
+ */
+function queues(sqlClient: Sql) {
+  const queue = (workers: number, name?: string) =>
+    new ParallelMessageQueue(
+      new PostgresMessageQueue(
+        sqlClient,
+        name ? { tableName: `fedify_${name}`, channelName: `fedify_${name}` } : {},
+      ),
+      workers,
+    );
+  // Sending keeps the default table, which held every kind of message before.
+  return { inbox: queue(8, "inbox"), fanout: queue(2, "fanout"), outbox: queue(50) };
+}
+
 /** `getApp` breaks the circle: services need the federation, and handlers need the services. */
 export function buildFederation(config: Config, sqlClient: Sql, getApp: () => App) {
   const federation = createFederation<void>({
     kv: new PostgresKvStore(sqlClient),
-    queue: new ParallelMessageQueue(new PostgresMessageQueue(sqlClient), 8),
+    queue: queues(sqlClient),
     manuallyStartQueue: true,
     origin: config.origin,
     userAgent: { software: `${brand.slug}/${config.version}`, url: config.origin },

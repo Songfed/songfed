@@ -22,6 +22,7 @@
   },
   "pnpm": {
     "overrides": {
+      "@esbuild-kit/core-utils>esbuild": "^0.25.0",
       "@opentelemetry/core@<2.8.0": "^2.8.0",
       "es-toolkit@<1.53.1": "^1.53.1"
     }
