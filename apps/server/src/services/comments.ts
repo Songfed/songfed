@@ -1,6 +1,6 @@
 import type { CommentCreate } from "@app/contract";
 import { t } from "@app/i18n/node";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 
 import type { App } from "../app.ts";
 import type { Tx } from "../db/index.ts";
@@ -136,9 +136,15 @@ export async function deleteComment(app: App, id: string, viewer: Viewer) {
   await removeComment(app, row.comment);
 }
 
-/** Deletes a comment and its replies. Tells other servers when it is ours. */
+/** Deletes a comment and its replies. Tells other servers about each one that is ours. */
 export async function removeComment(app: App, comment: CommentRow) {
-  if (!comment.apId) await deliver.deleteComment(app, comment);
+  const replies = await app.db
+    .select()
+    .from(comments)
+    .where(and(eq(comments.parentId, comment.id), isNull(comments.apId)));
+  for (const ours of comment.apId ? replies : [...replies, comment]) {
+    await deliver.deleteComment(app, ours);
+  }
   await app.db.transaction(async (tx) => {
     // Replies by local users go too, and must answer 410 as well.
     await tx.execute(sql`

@@ -161,6 +161,9 @@ describe("with a Mastodon-style server", () => {
       mastodon.activity("Delete", { id: reply.id, type: "Tombstone" }, { to: [PUBLIC] }),
     );
     await until("the deletion", async () => (await list()).items.length === 0);
+    // Our answer went with it, so Mastodon must hear about that too.
+    const { id } = objectOf(answer);
+    await got("the answer's deletion", (a) => a.type === "Delete" && objectOf(a).id === id);
   });
 
   it("pins a reply that starts with a time to that second", async () => {
@@ -473,23 +476,14 @@ describe("with a Mastodon-style server", () => {
       body: { text: "Rude words" },
     });
     const uris = [actor, `${server.origin}/ap/comments/${comment.id}`];
+    const reported = async (where: string) =>
+      (await server.running.app.db.execute(`select 1 from reports where ${where}`)).length === 1;
     await mastodon.post(shared, mastodon.activity("Flag", uris, { content: "Rude" }));
-    await until("the comment report", async () => {
-      const rows = await server.running.app.db.execute(
-        "select 1 from reports where details = 'Rude' and target_type = 'comment' and comment_id is not null",
-      );
-      return rows.length === 1;
-    });
-    await mastodon.post(shared, mastodon.activity("Flag", [actor], { content: "Spam account" }));
-    await until(
-      "the report",
-      async () =>
-        (
-          await server.running.app.db.execute(
-            "select 1 from reports where details = 'Spam account'",
-          )
-        ).length === 1,
+    await until("the comment report", () =>
+      reported("details = 'Rude' and target_type = 'comment' and comment_id is not null"),
     );
+    await mastodon.post(shared, mastodon.activity("Flag", [actor], { content: "Spam account" }));
+    await until("the report", () => reported("details = 'Spam account'"));
     await mastodon.post(shared, mastodon.activity("Delete", mastodon.actorId, { to: [PUBLIC] }));
     await until(
       "Mona to go",
