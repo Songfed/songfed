@@ -40,3 +40,31 @@ Other servers and emails link to these, so the UI must serve them:
 | `/@{handle}/sets/{slug}`  | Playlist                                    |
 | `/reset-password?token=…` | New password form                           |
 | `/verify-email?token=…`   | Confirms the address                        |
+
+## Work in the background
+
+PostgreSQL is the only service besides the two Node processes. It also holds the queues:
+
+- `jobs` holds our own work (`src/jobs.ts`). Converting uploads, and fetching audio from other
+  servers, have workers of their own, so neither keeps the rest waiting.
+- `fedify_inbox`, `fedify_fanout` and `fedify_message_v2` hold incoming, fan-out and outgoing
+  ActivityPub messages. A server that doesn't answer keeps a worker for 30 seconds, so sending
+  has many workers, and incoming messages never wait for it.
+
+## Rules that keep it fast
+
+- Inside `db.transaction`, use only `tx`. Asking `app.db` for a second connection there can stop
+  the whole server: when every request holds one connection and waits for another, none goes on.
+- Save files and call other servers before or after a transaction, never inside. For pictures,
+  `replaceImage` in `services/files.ts` does this and cleans up when something fails.
+- Most lists are paged by the last row seen, not by a page number, and need an index in the same order.
+- Counters are columns that triggers keep. Make a trigger run once for each statement, not for
+  each row, or adding many rows at once becomes very slow.
+- `app.cache` keeps answers that are the same for everyone for some seconds. Never put anything
+  in it that depends on who asks.
+
+## One server process
+
+Run one server process for now. Several could share the database, queues and media, but request
+limits and caches are kept in each process. The web UI keeps nothing, so you can run several of it
+behind a load balancer.

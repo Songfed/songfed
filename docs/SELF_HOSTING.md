@@ -6,6 +6,21 @@
 - About 3 GB of disk for the software, plus your music. Each track is stored twice: the original and an MP3 for listening.
 - A domain name that points to the machine, with ports 80 and 443 open. **Pick the domain carefully: other servers remember it, so it can't change later.**
 
+### How big a server
+
+| Who uses it | Processor | Memory |
+| --- | --- | --- |
+| You and some friends, up to about 50 people listening at once | 2 cores | 2 GB |
+| A community, up to about 1,000 people listening at once | 4 cores | 8 GB |
+
+The first row is an estimate. The second comes from a test on one 4-core machine, which also produced the traffic. It held 100,000 accounts, 200,000 tracks and 3 million likes, follows and comments:
+
+- The database took 2 GB of disk. The server, web UI and database together used about 1 GB of memory.
+- 1,000 people listening at once took 320 Mbit/s and a third of one core, and 260 MB more memory. With 3,000 people, the server almost filled one core at 960 Mbit/s.
+- It made about 25 home pages or 55 profile pages a second.
+
+Your connection usually fills up before the processor does. One hour of listening sends about 86 MB, so 1 TB of traffic is about 11,500 hours. Converting an upload keeps one core busy for a while; `TRANSCODE_CONCURRENCY` sets how many run at once.
+
 ## Start
 
 ```sh
@@ -65,4 +80,4 @@ Set the `S3_` values in `.env` to use any S3-compatible storage. Do this before 
 
 ## Without Docker
 
-Run `pnpm install`, `pnpm --filter @app/web build`, then `node src/main.ts` in `apps/server` and `NODE_ENV=production node server.ts` in `apps/web`. You need PostgreSQL (tested with 18) and ffmpeg. Settings are the same as in `.env.example`, plus `PUBLIC_URL` and `DATABASE_URL`. Set `TRUST_PROXY=true` only when a reverse proxy of yours is the only way in, and have it set `X-Forwarded-For`.
+Run `pnpm install`, `pnpm --filter @app/web build`, then `node src/main.ts` in `apps/server` and `NODE_ENV=production node server.ts` in `apps/web`. You need PostgreSQL (tested with 18) with its `pg_trgm` extension, which some systems put in a package named `postgresql-contrib`, and ffmpeg. Settings are the same as in `.env.example`, plus `PUBLIC_URL` and `DATABASE_URL`. Set `TRUST_PROXY=true` only when a reverse proxy of yours is the only way in, and have it set `X-Forwarded-For`.
