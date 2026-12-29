@@ -19,11 +19,16 @@ export async function onFollow(app: App, ctx: Ctx, follow: Follow) {
     return;
   }
   const accepted = !target.requiresFollowApproval;
-  const [created] = await app.db
-    .insert(follows)
-    .values({ followerId: follower.id, followeeId: target.id, accepted, apId: followId })
-    .onConflictDoNothing()
-    .returning();
+  const created = await app.db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(follows)
+      .values({ followerId: follower.id, followeeId: target.id, accepted, apId: followId })
+      .onConflictDoNothing()
+      .returning();
+    const type = accepted ? "follow" : "follow_request";
+    if (row) await notify(app, { userId: target.id, actorId: follower.id, type }, tx);
+    return row;
+  });
   const [current] = created
     ? [created]
     : await app.db
@@ -31,28 +36,22 @@ export async function onFollow(app: App, ctx: Ctx, follow: Follow) {
         .set({ apId: followId })
         .where(and(eq(follows.followerId, follower.id), eq(follows.followeeId, target.id)))
         .returning();
-  if (created) {
-    await notify(app, {
-      userId: target.id,
-      actorId: follower.id,
-      type: accepted ? "follow" : "follow_request",
-    });
-  }
   if (current?.accepted) await deliver.answerFollow(app, target.id, follower, followId, true);
 }
 
 export async function onAccept(app: App, ctx: Ctx, accept: Accept) {
   const row = await answeredFollow(app, ctx, accept);
-  if (!row || row.follow.accepted) return;
-  await app.db.update(follows).set({ accepted: true }).where(eq(follows.id, row.follow.id));
-  if (row.target.requiresFollowApproval) {
-    await notify(app, {
-      userId: row.follow.followerId,
-      actorId: row.target.id,
-      type: "follow_accepted",
+  if (!row) return;
+  const { follow, target } = row;
+  if (!follow.accepted) {
+    await app.db.transaction(async (tx) => {
+      await tx.update(follows).set({ accepted: true }).where(eq(follows.id, follow.id));
+      if (!target.requiresFollowApproval) return;
+      const about = { userId: follow.followerId, actorId: target.id };
+      await notify(app, { ...about, type: "follow_accepted" }, tx);
     });
   }
-  await queueBackfill(app, row.target);
+  await queueBackfill(app, target);
 }
 
 export async function onReject(app: App, ctx: Ctx, reject: Reject) {

@@ -21,13 +21,15 @@ async function react(app: App, ctx: Ctx, activity: Like | Announce, kind: "like"
     (kind === "repost" ? await fetchReposted(app, ctx, activity, actor.id) : null);
   if (!track || (await isBlocked(app, actor.id, track.userId))) return;
   const table = kind === "like" ? likes : reposts;
-  const [created] = await app.db
-    .insert(table)
-    .values({ userId: actor.id, trackId: track.id, apId: activity.id?.href ?? null })
-    .onConflictDoNothing()
-    .returning();
-  if (created)
-    await notify(app, { userId: track.userId, actorId: actor.id, type: kind, trackId: track.id });
+  const about = { userId: track.userId, actorId: actor.id, type: kind, trackId: track.id };
+  await app.db.transaction(async (tx) => {
+    const [created] = await tx
+      .insert(table)
+      .values({ userId: actor.id, trackId: track.id, apId: activity.id?.href ?? null })
+      .onConflictDoNothing()
+      .returning();
+    if (created) await notify(app, about, tx);
+  });
 }
 
 /** Someone followed here reposts a track we haven't seen: fetch it. */

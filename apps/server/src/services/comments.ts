@@ -3,6 +3,7 @@ import { t } from "@app/i18n/node";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 
 import type { App } from "../app.ts";
+import type { Tx } from "../db/index.ts";
 import { comments, tombstones, tracks, users } from "../db/schema/index.ts";
 import * as deliver from "../federation/deliver/index.ts";
 import { afterKeyset, decodeOffset, encodeKeyset, encodeOffset, paginate } from "../lib/cursor.ts";
@@ -114,10 +115,12 @@ export async function notifyAboutComment(
   comment: CommentRow,
   ownerId: string,
   parentAuthorId?: string,
+  tx: Tx = app.db,
 ) {
   const about = { actorId: comment.userId, trackId: comment.trackId, commentId: comment.id };
-  if (parentAuthorId) await notify(app, { ...about, userId: parentAuthorId, type: "reply" });
-  if (ownerId !== parentAuthorId) await notify(app, { ...about, userId: ownerId, type: "comment" });
+  if (parentAuthorId) await notify(app, { ...about, userId: parentAuthorId, type: "reply" }, tx);
+  if (ownerId !== parentAuthorId)
+    await notify(app, { ...about, userId: ownerId, type: "comment" }, tx);
 }
 
 export async function deleteComment(app: App, id: string, viewer: Viewer) {

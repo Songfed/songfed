@@ -229,12 +229,8 @@ describe("between two servers", () => {
       timestampMs: 2000,
       user: { handle: bobThere() },
     });
-    // A notification is written just after its comment, so it can be a moment later.
-    await until("the comment's notification", async () =>
-      (await alice.api.listNotifications()).items.some(
-        (n) => n.type === "comment" && n.comment?.id === arrived.id,
-      ),
-    );
+    const notices = (await alice.api.listNotifications()).items;
+    expect(notices.find((n) => n.comment?.id === arrived.id)?.type).toBe("comment");
 
     await alice.api.createComment({
       params: { id: track.id },
@@ -246,9 +242,7 @@ describe("between two servers", () => {
       user: { handle: aliceThere() },
       parentId: (await there()).items[0]?.id,
     });
-    await until("the reply's notification", async () =>
-      (await bob.api.listNotifications()).items.some((n) => n.type === "reply"),
-    );
+    expect((await bob.api.listNotifications()).items[0]).toMatchObject({ type: "reply" });
 
     const mine = (await there()).items[0];
     await bob.api.deleteComment({ params: { id: mine?.id ?? "" } });
@@ -300,6 +294,31 @@ describe("between two servers", () => {
         "following",
     );
     expect((await bob.api.listNotifications()).items[0]).toMatchObject({ type: "follow_accepted" });
+  });
+
+  it("keeps a follow and its notification together when saving fails", async () => {
+    const picky = await one.join("picky");
+    const ref = `picky@${one.domain}`;
+    const state = async () => (await bob.api.getUser({ params: { ref } })).viewer?.follow;
+    const told = async () =>
+      (await bob.api.listNotifications()).items.some(
+        (n) => n.type === "follow_accepted" && n.actor.handle === ref,
+      );
+    await picky.api.updateMe({ body: { requiresFollowApproval: true } });
+    await bob.api.resolve({ query: { q: ref } });
+    await bob.api.follow({ params: { ref } });
+    await until(
+      "the request",
+      async () => (await picky.api.listFollowRequests()).items.length === 1,
+    );
+    const { db } = two.running.app;
+    await db.execute("alter table notifications add constraint broken check (false) not valid");
+    await picky.api.acceptFollowRequest({ params: { ref: bobThere() } });
+    await sleep(1500);
+    expect(await state()).toBe("requested");
+    await db.execute("alter table notifications drop constraint broken");
+    await until("the second try", async () => (await state()) === "following");
+    expect(await told()).toBe(true);
   });
 
   it("ends follows with a block and refuses new contact", async () => {

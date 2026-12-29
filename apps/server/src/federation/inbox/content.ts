@@ -73,11 +73,13 @@ export async function onDelete(app: App, ctx: Ctx, remove: Delete) {
 async function receiveComment(app: App, ctx: Ctx, note: Note, author: UserRow) {
   const target = await findCommentTarget(app, ctx, note.replyTargetId);
   if (!target || (await isBlocked(app, author.id, target.owner.id))) return;
-  const saved = await persistComment(app, note, author, target);
-  if (!saved) return;
-  await forward(app, ctx, target.track.id);
-  if (saved.created)
-    await notifyAboutComment(app, saved.comment, target.owner.id, target.parent?.userId);
+  const saved = await app.db.transaction(async (tx) => {
+    const result = await persistComment(tx, note, author, target);
+    if (result?.created)
+      await notifyAboutComment(app, result.comment, target.owner.id, target.parent?.userId, tx);
+    return result;
+  });
+  if (saved) await forward(app, ctx, target.track.id);
 }
 
 /** Passes a comment on a local track to its other remote listeners, who don't follow the author. */

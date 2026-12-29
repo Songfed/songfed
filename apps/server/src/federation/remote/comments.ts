@@ -2,6 +2,7 @@ import { Audio, Note } from "@fedify/vocab";
 import { eq } from "drizzle-orm";
 
 import type { App } from "../../app.ts";
+import type { Tx } from "../../db/index.ts";
 import { comments, tracks, users } from "../../db/schema/index.ts";
 import { isUuid } from "../../lib/text.ts";
 import type { CommentRow, TrackRow, UserRow } from "../../present/index.ts";
@@ -36,7 +37,7 @@ export async function findCommentTarget(
 }
 
 export async function persistComment(
-  app: App,
+  db: Tx,
   note: Note,
   author: UserRow,
   target: CommentTarget,
@@ -45,17 +46,17 @@ export async function persistComment(
   if (note.id.host !== new URL(author.apId ?? "").host) return null;
   const content = readComment(text(note.content, 50_000), target.track.durationMs);
   if (!content.text) return null;
-  const [known] = await app.db.select().from(comments).where(eq(comments.apId, note.id.href));
+  const [known] = await db.select().from(comments).where(eq(comments.apId, note.id.href));
   if (known) {
     if (known.userId !== author.id) return null;
-    const [comment] = await app.db
+    const [comment] = await db
       .update(comments)
       .set(content)
       .where(eq(comments.id, known.id))
       .returning();
     return comment ? { comment, created: false } : null;
   }
-  const [comment] = await app.db
+  const [comment] = await db
     .insert(comments)
     .values({
       ...content,
