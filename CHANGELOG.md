@@ -5,6 +5,8 @@ Each version lists what changed for people who use or run Songfed. While the num
 ## Next
 
 - A server's own primary color now also shows in the lower half of the waveform
+- Searching for someone's full handle, or a link, on another server now finds them at once, without pressing "Look it up"
+- Fixed: a person looked up twice at the same moment could disappear from the server for good
 
 ## 0.1.0 (2026-12-29)
 

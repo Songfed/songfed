@@ -1,5 +1,7 @@
+import { Person as RemotePerson } from "@fedify/vocab";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { persistActor } from "../src/federation/remote/people.ts";
 import {
   failure,
   type Instance,
@@ -129,6 +131,24 @@ describe("between two servers", () => {
         status: 404,
       },
     );
+  });
+
+  it("keeps a new person who is looked up several times at the same moment", async () => {
+    const { app } = two.running;
+    for (let round = 0; round < 10; round++) {
+      const id = new URL(`https://tapegarden.example/users/${round}`);
+      const actor = new RemotePerson({
+        id,
+        preferredUsername: `popular${round}`,
+        inbox: new URL(`${id.href}/inbox`),
+      });
+      const saved = await Promise.all(Array.from({ length: 5 }, () => persistActor(app, actor)));
+      expect(new Set(saved.map((user) => user?.id)).size).toBe(1);
+      expect(await persistActor(app, actor)).toMatchObject({
+        username: `popular${round}`,
+        deletedAt: null,
+      });
+    }
   });
 
   it("follows and receives new tracks, edits and removals", async () => {

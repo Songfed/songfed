@@ -7,7 +7,7 @@ import {
   PropertyValue,
   Service,
 } from "@fedify/vocab";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, ne, sql } from "drizzle-orm";
 import type { Temporal } from "temporal-polyfill";
 
 import type { App } from "../../app.ts";
@@ -97,7 +97,7 @@ async function linksOf(actor: Actor, loaders: Loaders) {
   return links;
 }
 
-type NewUser = typeof users.$inferInsert & { username: string; domain: string };
+type NewUser = typeof users.$inferInsert & { username: string; domain: string; apId: string };
 
 async function saveUser(app: App, values: NewUser, published: Temporal.Instant | null) {
   const save = async (row: NewUser) => {
@@ -116,13 +116,20 @@ async function saveUser(app: App, values: NewUser, published: Temporal.Instant |
   } catch (error) {
     if (!isUniqueViolation(error, "users_remote_handle")) throw error;
     // The handle moved to a new actor (the server was set up again): retire the old one.
+    // The same actor, saved by another lookup at the same moment, stays.
     await app.db
       .update(users)
       .set({
         username: sql`${users.username} || '-' || left(${users.id}::text, 8)`,
         deletedAt: new Date(),
       })
-      .where(and(eq(users.username, values.username), eq(users.domain, values.domain)));
+      .where(
+        and(
+          eq(users.username, values.username),
+          eq(users.domain, values.domain),
+          ne(users.apId, values.apId),
+        ),
+      );
     return save(values);
   }
 }

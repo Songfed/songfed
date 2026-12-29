@@ -120,6 +120,36 @@ test("search finds things, hashtags lead to tags, and remote handles can be fetc
   await expect(page).toHaveURL("/@pilot@tapegarden.example");
 });
 
+test("someone this server hasn't seen is looked up without another click", async ({
+  page,
+  signIn,
+}) => {
+  await signIn("listener");
+  let asked = 0;
+  await page.route("**/api/v1/resolve?**", async (route) => {
+    asked++;
+    if (route.request().url().includes("nobody")) return route.fallback();
+    const q = encodeURIComponent("pilot@tapegarden.example");
+    const url = new URL(`/api/v1/resolve?q=${q}`, route.request().url());
+    return route.fulfill({ response: await route.fetch({ url: url.href }) });
+  });
+  await open(page, "/");
+  const search = page.getByRole("searchbox", { name: "Search", exact: true });
+  await search.fill("sets@video.example");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/@pilot@tapegarden.example");
+  expect(asked).toBe(1);
+  // Back leads to the page before the search, not into the lookup again.
+  await page.goBack();
+  await expect(page).toHaveURL("/");
+
+  await search.fill("nobody@video.example");
+  await page.keyboard.press("Enter");
+  const remote = page.locator(".remote");
+  await expect(remote.getByRole("alert")).toContainText("video.example");
+  await expect(remote.getByRole("button", { name: "Try again" })).toBeEnabled();
+});
+
 test("the theme can be chosen and is remembered", async ({ page }) => {
   await open(page, "/");
   const theme = () => page.getByRole("button", { name: "Theme" }).click();
