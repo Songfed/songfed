@@ -4,6 +4,8 @@ An open source place to publish and discover music, connected to the fediverse. 
 
 **[Live demo](https://music.songfed.org/)**: listen without an account. Sign-ups are closed there.
 
+**Version 0.1 is an early release.** It works and is tested, but expect changes, and back up before you update. [What is in it](CHANGELOG.md)
+
 ## Try it on your computer
 
 You need [Node.js](https://nodejs.org) 22.18 or newer. PostgreSQL and ffmpeg come with the packages.
@@ -20,7 +22,7 @@ This starts two servers that talk to each other, filled with generated music, an
 
 ## Run your own server
 
-See [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md). In short: copy `.env.example` to `.env`, fill in two values, and run `docker compose up -d --build`. Without Docker, follow [docs/DEBIAN.md](docs/DEBIAN.md).
+See [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md). In short: get the newest release, copy `.env.example` to `.env`, fill in two values, and run `docker compose up -d`. Without Docker, follow [docs/DEBIAN.md](docs/DEBIAN.md).
 
 ## Work on it
 
@@ -36,6 +38,7 @@ See [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md). In short: copy `.env.example` 
 - [Architecture](docs/ARCHITECTURE.md): how the parts fit together
 - [API](docs/API.md): for apps and bots
 - [Translating](docs/TRANSLATING.md): how to add a language, and where texts belong
+- [Changelog](CHANGELOG.md): what is in each version
 - [Roadmap](ROADMAP.md): what comes next
 - [Contributing](CONTRIBUTING.md) and [security](SECURITY.md)
 

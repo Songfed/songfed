@@ -1,0 +1,38 @@
+# Changelog
+
+Each version lists what changed for people who use or run Songfed. While the number starts with 0, anything can still change between versions. Back up before you update.
+
+## 0.1.0 (2026-12-29)
+
+The first release, and an early one. It works and is tested, but few people have used it yet.
+
+### For musicians and listeners
+
+- Upload MP3, WAV, FLAC, OGG, Opus, M4A and AIFF files, with a waveform drawn from the audio
+- Comments pinned to a second of a track, also when they come from another server
+- Public, unlisted and private tracks, and playlists
+- Likes, reposts, follows, a feed, search, trending and notifications
+- RSS feeds for artists and playlists, which podcast apps can play
+- A player for other websites, with oEmbed
+
+### Between servers
+
+- Follow people on other Songfed servers. Their tracks, comments, likes and reposts arrive on yours
+- People on Mastodon can follow artists, play, favourite, boost and reply. A reply that starts with a time, such as `1:12`, is pinned to that second
+- GoToSocial and Funkwhale work in part: [what works with which server](docs/FEDERATION.md)
+
+### For people who run a server
+
+- Set up with [Docker Compose](docs/SELF_HOSTING.md) and ready-made images for x86 and ARM, or on [Debian without Docker](docs/DEBIAN.md)
+- Your own name, logo, description and primary color
+- Reports, suspensions, and blocks for people and whole servers
+- Audio on the local disk or in S3-compatible storage
+- A [documented API](docs/API.md)
+
+### Known limits
+
+- English only. The app is ready for [translations](docs/TRANSLATING.md)
+- No email or phone notifications, and no mobile app. The website works on phones
+- You can't move an account and its followers to another server yet
+- Playlists stay on their own server
+- A track that you make private and then public again does not come back on Mastodon

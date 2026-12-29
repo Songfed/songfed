@@ -1,4 +1,5 @@
-# Self-hosting: copy .env.example to .env, fill it in, then `docker compose up -d --build`.
+# Self-hosting: copy .env.example to .env, fill it in, then `docker compose up -d`.
+# That downloads the ready-made images. To build them from this code, add `--build`.
 x-logging: &logging
   logging: { driver: json-file, options: { max-size: 20m, max-file: "5" } }
 
@@ -21,6 +22,7 @@ services:
 
   server:
     <<: *logging
+    image: ghcr.io/songfed/songfed:0.1.0
     build: { context: ., target: server }
     restart: unless-stopped
     stop_grace_period: 30s
@@ -37,6 +39,7 @@ services:
 
   web:
     <<: *logging
+    image: ghcr.io/songfed/songfed-web:0.1.0
     build: { context: ., target: web }
     restart: unless-stopped
     environment:

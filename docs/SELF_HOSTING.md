@@ -4,7 +4,7 @@ This page uses Docker. There is also a guide for [Debian without Docker](DEBIAN.
 
 ## What you need
 
-- A Linux machine with [Docker](https://docs.docker.com/engine/install/) and its Compose plugin. The four parts together used about 310 MB of memory at their peak while one 460 MB file was uploaded and converted. Plan for 1 GB to run it and 2 GB to build it.
+- A Linux machine with [Docker](https://docs.docker.com/engine/install/) and its Compose plugin. The four parts together used about 310 MB of memory at their peak while one 460 MB file was uploaded and converted. Plan for 1 GB.
 - About 3 GB of disk for the software, plus your music. Each track is stored twice: the original and an MP3 for listening.
 - A domain name that points to the machine, with ports 80 and 443 open. **Pick the domain carefully: other servers remember it, so it can't change later.**
 
@@ -25,12 +25,18 @@ Your connection usually fills up before the processor does. One hour of listenin
 
 ## Start
 
+Get the newest release. [The list of releases](https://github.com/Songfed/songfed/releases) shows its number.
+
 ```sh
+git clone --branch v0.1.0 https://github.com/Songfed/songfed.git
+cd songfed
 cp .env.example .env
 # Set DOMAIN and POSTGRES_PASSWORD in .env, then:
-docker compose up -d --build
+docker compose up -d
 docker compose exec server node src/cli.ts create-user yourname you@example.com --role admin
 ```
+
+This downloads ready-made images, for x86 and ARM machines. To build them from the code instead, for example after changing it, add `--build` to `docker compose up -d`. Building needs 2 GB of memory.
 
 The last command prints your password. Open `https://your-domain` and sign in. HTTPS certificates are set up for you.
 
@@ -40,10 +46,12 @@ With `SMTP_URL`, people confirm their address before they can upload or comment.
 
 ## Update
 
-Make a backup first. Then get the new version of the code and run:
+Read [what changed](https://github.com/Songfed/songfed/releases) and make a backup. Then get the new version, here 0.2.0 as an example:
 
 ```sh
-docker compose up -d --build
+git fetch --tags
+git checkout v0.2.0
+docker compose up -d
 ```
 
 The database is updated when the server starts.

@@ -1,0 +1,52 @@
+# A tag such as v0.2.0 puts the two Docker images of that version on ghcr.io.
+name: Release
+on:
+  push: { tags: ["v*.*.*"] }
+permissions: { contents: read }
+jobs:
+  images:
+    strategy:
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, cpu: amd64 }
+          - { runner: ubuntu-24.04-arm, cpu: arm64 }
+    runs-on: ${{ matrix.runner }}
+    permissions: { contents: read, packages: write }
+    env: { CPU: "${{ matrix.cpu }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that the tag is the version in the code
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          test "$version" = "$(jq -r .version apps/server/package.json)"
+          grep -q "songfed:$version\$" compose.yaml
+          grep -q "songfed-web:$version\$" compose.yaml
+      - run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        env: { TOKEN: "${{ github.token }}" }
+      - name: Build and upload
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          publish() { # <target> <image>
+            docker build --target "$1" --tag "ghcr.io/songfed/$2:$version-$CPU" \
+              --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+              --label "org.opencontainers.image.version=$version" \
+              --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+              --label "org.opencontainers.image.licenses=AGPL-3.0-or-later" .
+            docker push "ghcr.io/songfed/$2:$version-$CPU"
+          }
+          publish server songfed
+          publish web songfed-web
+  # One name for both processors. Docker picks the right one.
+  combine:
+    needs: images
+    runs-on: ubuntu-24.04
+    permissions: { packages: write }
+    steps:
+      - run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        env: { TOKEN: "${{ github.token }}" }
+      - run: |
+          version=${GITHUB_REF_NAME#v}
+          for image in ghcr.io/songfed/songfed ghcr.io/songfed/songfed-web; do
+            docker buildx imagetools create --tag "$image:$version" --tag "$image:latest" \
+              "$image:$version-amd64" "$image:$version-arm64"
+          done

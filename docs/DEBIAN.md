@@ -114,7 +114,7 @@ Open `https://your-address` and sign in. The server's name, logo, color and sign
 songfed update
 ```
 
-It saves the database in `/var/backups/songfed`, gets the newest version and restarts. Visitors may see errors for a minute or two while it builds. If it stops with an error, fix the cause and run it again.
+It saves the database in `/var/backups/songfed`, gets the newest code and restarts. That is the `main` branch, which can be newer than the latest [release](https://github.com/Songfed/songfed/releases). Visitors may see errors for a minute or two while it builds. If it stops with an error, fix the cause and run it again.
 
 ## Back up and restore
 

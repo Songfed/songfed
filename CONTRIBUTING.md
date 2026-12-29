@@ -17,4 +17,12 @@ Prettier owns the layout and ESLint the rest; `pnpm lint:fix` repairs what it ca
 
 Database changes go in a new file in `apps/server/migrations`. Never edit one that was released.
 
+## Releases
+
+1. Set the new number in every `package.json` that has a `version`. Servers show it to each other.
+2. Add it to `CHANGELOG.md`, and change the number in `compose.yaml` and `docs/SELF_HOSTING.md`.
+3. When the checks pass on `main`, push a tag such as `v0.2.0`. GitHub then builds the Docker images.
+4. When they are ready, publish a GitHub release for the tag.
+5. Change `version` in `src/brand.json` of the website.
+
 By contributing you agree that your work is under the AGPL-3.0-or-later.
