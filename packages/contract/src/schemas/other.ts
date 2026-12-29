@@ -50,6 +50,9 @@ export const Instance = z.object({
     .describe(
       "The colour of play buttons and progress, e.g. `#ff4a1c`. null means the standard one.",
     ),
+  showName: z
+    .boolean()
+    .describe("False means that the top bar shows the logo without the server's name."),
   language: z.string().describe("The server's main language, e.g. `en`."),
   registrationOpen: z.boolean(),
   emailEnabled: z.boolean().describe("False means that password reset by email is unavailable."),

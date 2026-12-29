@@ -34,6 +34,7 @@ export async function getInstance(app: App) {
     contactEmail: settings.contactEmail,
     logoUrl: settings.logo ? imageUrl(config, settings.logo) : null,
     primaryColor: settings.primaryColor,
+    showName: settings.showName,
     language: settings.language,
     registrationOpen: settings.registrationOpen,
     emailEnabled: app.mailer.enabled,

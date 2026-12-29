@@ -26,6 +26,7 @@ export async function getSettings(app: App): Promise<InstanceSettings & { logo: 
     // A language can disappear in an update, and then its code means nothing.
     language: row?.language && isLanguage(row.language) ? row.language : SOURCE_LANGUAGE,
     primaryColor: row?.primaryColor ?? null,
+    showName: row?.showName ?? true,
     registrationOpen: row?.registrationOpen ?? config.REGISTRATION_OPEN,
     logo: row?.logo ?? null,
   };

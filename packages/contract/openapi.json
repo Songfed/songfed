@@ -5303,7 +5303,7 @@
         "tags": [
           "Server settings"
         ],
-        "summary": "Change the server's name, description, contact, language or sign-ups",
+        "summary": "Change the server's name, description, contact, language, colour or sign-ups",
         "security": [
           {
             "session": []
@@ -5343,6 +5343,20 @@
                   "language": {
                     "type": "string",
                     "maxLength": 35
+                  },
+                  "primaryColor": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^#[0-9a-f]{6}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "showName": {
+                    "type": "boolean"
                   },
                   "registrationOpen": {
                     "type": "boolean"
@@ -6939,6 +6953,17 @@
               "null"
             ]
           },
+          "primaryColor": {
+            "description": "The colour of play buttons and progress, e.g. `#ff4a1c`. null means the standard one.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "showName": {
+            "type": "boolean",
+            "description": "False means that the top bar shows the logo without the server's name."
+          },
           "language": {
             "type": "string",
             "description": "The server's main language, e.g. `en`."
@@ -7025,6 +7050,8 @@
           "version",
           "contactEmail",
           "logoUrl",
+          "primaryColor",
+          "showName",
           "language",
           "registrationOpen",
           "emailEnabled",

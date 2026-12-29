@@ -13,6 +13,8 @@ export const instanceSettings = pgTable(
     language: text("language"),
     /** Like #ff4a1c. */
     primaryColor: text("primary_color"),
+    /** Next to the logo in the top bar. */
+    showName: boolean("show_name"),
     registrationOpen: boolean("registration_open"),
     /** A storage key. */
     logo: text("logo"),

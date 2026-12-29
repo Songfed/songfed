@@ -11,6 +11,7 @@ const instance = (): Instance => ({
     "A small server for people who make things that make noise. Everyone on it knows at least one other person on it.",
   logoUrl: null,
   primaryColor: null,
+  showName: true,
   language: "en",
   domain: HOST,
   version: "mock",

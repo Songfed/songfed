@@ -24,6 +24,7 @@ export const InstanceSettings = z.object({
     .regex(/^#[0-9a-f]{6}$/, text("errors.badColor"))
     .nullable()
     .describe("Such as `#ff4a1c`. null means the standard colour."),
+  showName: z.boolean().describe("Whether the top bar shows the server's name next to the logo."),
   registrationOpen: z.boolean(),
 });
 

@@ -40,7 +40,7 @@ This downloads ready-made images, for x86 and ARM machines. To build them from t
 
 The last command prints your password. Open `https://your-domain` and sign in. HTTPS certificates are set up for you.
 
-Then open **Server settings** in the menu under your picture. There you set the server's name, logo, primary color, description, contact address and main language, open or close sign-ups, and choose who helps you run it. What you save there wins over `INSTANCE_NAME`, `INSTANCE_DESCRIPTION`, `CONTACT_EMAIL` and `REGISTRATION_OPEN` in `.env`.
+Then open **Server settings** in the menu under your picture. There you set the server's name, logo (with or without the name next to it), primary color, description, contact address and main language, open or close sign-ups, and choose who helps you run it. What you save there wins over `INSTANCE_NAME`, `INSTANCE_DESCRIPTION`, `CONTACT_EMAIL` and `REGISTRATION_OPEN` in `.env`.
 
 With `SMTP_URL`, people confirm their address before they can upload or comment. Without it, no emails are sent: people can still sign up, but can't reset a forgotten password themselves. Run `docker compose exec server node src/cli.ts reset-password theirname` for them.
 

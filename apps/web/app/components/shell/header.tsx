@@ -13,13 +13,14 @@ import { toFeed, toLibrary } from "./sign-in-links";
 
 export function Header() {
   const me = useMe();
-  const name = useInstance()?.name || brand.name;
+  const instance = useInstance();
+  const name = instance?.name || brand.name;
   return (
     <header className="top on-dark">
       <div className="top-in">
         <Link to="/" className="logo" aria-label={t("nav.homeOf", { site: name })}>
           <ServerMark />
-          <span>{name}</span>
+          {instance?.showName !== false && <span>{name}</span>}
         </Link>
         <nav className="top-nav" aria-label={t("nav.main")}>
           <NavLink to="/" end>

@@ -94,6 +94,14 @@ describe("server settings", () => {
     expect((await update({ primaryColor: null })).primaryColor).toBeNull();
   });
 
+  it("hides the name next to the logo, and shows it again", async () => {
+    expect((await nobody().getInstance()).showName).toBe(true);
+    expect(await failure(update({ showName: false }, bob))).toMatchObject({ status: 403 });
+    expect((await update({ showName: false })).showName).toBe(false);
+    expect(await nobody().getInstance()).toMatchObject({ name: "Night Shift", showName: false });
+    expect((await update({ showName: true })).showName).toBe(true);
+  });
+
   it("closes and opens sign-ups", async () => {
     await update({ registrationOpen: false });
     expect(await failure(server.join("late"))).toMatchObject({ code: "registration_closed" });

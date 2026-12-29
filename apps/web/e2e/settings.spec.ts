@@ -98,6 +98,32 @@ test("an admin sets a logo, and a failed one is not shown", async ({ page, signI
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "/favicon.svg");
 });
 
+test("an admin hides the name next to the logo", async ({ page, signIn, browser, baseURL }) => {
+  await signIn("ada");
+  await open(page, "/admin/logo");
+  const logo = page.locator(".logo");
+  await expect(logo).toHaveText("The Loft");
+  const show = page.getByLabel("Show the name next to the logo");
+  await show.uncheck();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator(".toast")).toContainText("Saved.");
+  await expect(logo).toHaveText("");
+
+  const visitor = await browser.newPage({ baseURL });
+  await open(visitor, "/");
+  const home = visitor.locator(".logo");
+  await expect(home.locator(".mark")).toBeVisible();
+  await expect(home).toHaveText("");
+  await expect(home).toHaveAccessibleName(/The Loft/);
+  await visitor.close();
+
+  await page.reload();
+  await expect(show).not.toBeChecked();
+  await show.check();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(logo).toHaveText("The Loft");
+});
+
 test("an admin picks a primary color for everyone", async ({ page, signIn, browser, baseURL }) => {
   const visitor = await browser.newPage({ baseURL });
   const play = visitor.locator(".play").first();
