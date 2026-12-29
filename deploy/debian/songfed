@@ -8,17 +8,16 @@
 #   songfed reset-password <username>
 set -eu
 
-root=/opt/songfed
-data=/var/lib/songfed
+root=/home/songfed
 
 [ "$(id -u)" = 0 ] || { echo "Run this as root." >&2; exit 1; }
 
 # Runs a command as the songfed user, with Songfed's own Node.js.
 as_songfed() {
-	runuser -u songfed -- env HOME="$data" PATH="$root/node/bin:$PATH" CI=true "$@"
+	runuser -u songfed -- env HOME="$root" PATH="$root/node/bin:$PATH" CI=true "$@"
 }
 
-# The newest Node.js 24 goes into /opt/songfed/node. The system's Node.js stays as it is.
+# The newest Node.js 24 goes into /home/songfed/node. The system's Node.js stays as it is.
 get_node() {
 	case "$(uname -m)" in
 	x86_64) cpu=x64 ;;
@@ -30,29 +29,28 @@ get_node() {
 	file=${line##* }
 	if [ "$(cat "$root/node/songfed-version" 2>/dev/null)" != "$file" ]; then
 		echo "Getting $file"
-		new=$(mktemp -d "$root/node.XXXXXX")
-		curl -fsSL -o "$new/$file" "$site/$file"
-		(cd "$new" && echo "$line" | sha256sum --check --quiet)
-		tar -xJf "$new/$file" -C "$new" --strip-components=1 --no-same-owner
-		rm "$new/$file"
-		echo "$file" > "$new/songfed-version"
-		chmod 755 "$new"
-		rm -rf "$root/node"
-		mv "$new" "$root/node"
+		new=$(as_songfed mktemp -d "$root/node.XXXXXX")
+		as_songfed curl -fsSL -o "$new/$file" "$site/$file"
+		(cd "$new" && echo "$line" | as_songfed sha256sum --check --quiet)
+		as_songfed tar -xJf "$new/$file" -C "$new" --strip-components=1
+		as_songfed rm "$new/$file"
+		echo "$file" | as_songfed tee "$new/songfed-version" >/dev/null
+		as_songfed rm -rf "$root/node"
+		as_songfed mv "$new" "$root/node"
 	fi
 	pnpm=$(sed -n 's/.*"packageManager": "\(pnpm@[0-9.]*\)".*/\1/p' "$root/app/package.json")
-	PATH="$root/node/bin:$PATH" npm install --global --silent "$pnpm"
+	as_songfed npm install --global --silent "$pnpm"
 }
 
 build() {
-	get_node
 	cd "$root/app"
+	get_node
 	as_songfed pnpm install --frozen-lockfile --filter "@app/server..." --filter "@app/web..."
 	as_songfed pnpm --filter @app/web build
 }
 
 save_database() { # to the file $1, which appears only once it is complete
-	port=$(sed -n 's/^PGPORT=//p' /etc/songfed/songfed.env)
+	port=$(sed -n 's/^PGPORT=//p' "$root/songfed.env")
 	(umask 077 && cd / && runuser -u songfed -- pg_dump --port="${port:-5432}" -Fc songfed > "$1.part")
 	mv "$1.part" "$1"
 }
@@ -79,13 +77,13 @@ backup)
 	mkdir -p "$folder/settings"
 	chmod 700 "$folder"
 	save_database "$folder/database.dump"
-	cp -a /etc/songfed/. "$folder/settings/"
-	rsync -a --delete "$data/media/" "$folder/media/"
+	cp "$root/songfed.env" "$root/web.env" "$folder/settings/"
+	rsync -a --delete "$root/media/" "$folder/media/"
 	echo "Saved in $folder"
 	;;
 create-user | set-role | reset-password)
 	cd "$root/app/apps/server"
-	as_songfed node --env-file=/etc/songfed/songfed.env src/cli.ts "$@"
+	as_songfed node --env-file="$root/songfed.env" src/cli.ts "$@"
 	;;
 *)
 	sed -n '2,/^set/s/^# \{0,1\}//p' "$0"

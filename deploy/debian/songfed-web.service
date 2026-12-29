@@ -6,17 +6,17 @@ StartLimitIntervalSec=0
 
 [Service]
 User=songfed
-WorkingDirectory=/opt/songfed/app/apps/web
-EnvironmentFile=/etc/songfed/web.env
-ExecStart=/opt/songfed/node/bin/node server.ts
+WorkingDirectory=/home/songfed/app/apps/web
+EnvironmentFile=/home/songfed/web.env
+ExecStart=/home/songfed/node/bin/node server.ts
 Restart=always
 RestartSec=5
 TimeoutStopSec=10
 
 # It writes nothing, and can't see the music or the database settings.
-InaccessiblePaths=/var/lib/songfed /etc/songfed
+InaccessiblePaths=/home/songfed/media /home/songfed/tmp /home/songfed/songfed.env
 ProtectSystem=strict
-ProtectHome=true
+ProtectHome=read-only
 PrivateTmp=true
 PrivateDevices=true
 NoNewPrivileges=true

@@ -2,7 +2,7 @@
 
 For Debian 12 and 13, also on a machine that already runs Mastodon, Nextcloud or other services. Plan about half an hour.
 
-Songfed gets its own user, database, folders and Node.js, so your other services keep theirs. It needs 1 GB of free memory, 2 GB while it builds, and about 2 GB of disk plus your music.
+Songfed gets its own user, database and Node.js, so your other services keep theirs. The code, music and settings are all in `/home/songfed`. It needs 1 GB of free memory, 2 GB while it builds, and about 2 GB of disk plus your music.
 
 **Pick the address first**, for example `music.example`, and point it to your machine. A subdomain is fine. Other servers remember it, so it can't change later: use a different one for a test. If the domain is at Cloudflare, set the record to "DNS only", because its proxy refuses uploads over 100 MB.
 
@@ -31,18 +31,17 @@ ss -ltn | grep -E ':310[01] '
 ## 2. Get Songfed
 
 ```sh
-useradd --system --user-group --home-dir /var/lib/songfed --shell /usr/sbin/nologin songfed
-install -d -o songfed -g songfed -m 750 /var/lib/songfed
-install -d /opt/songfed
-install -d -o songfed -g songfed /opt/songfed/app
-runuser -u songfed -- git clone https://github.com/Songfed/songfed.git /opt/songfed/app
+useradd --system --user-group --home-dir /home/songfed --shell /usr/sbin/nologin songfed
+install -d -o songfed -g songfed -m 750 /home/songfed /home/songfed/app /home/songfed/media /home/songfed/tmp
+cd /home/songfed
+runuser -u songfed -- git clone https://github.com/Songfed/songfed.git /home/songfed/app
 
-cd /opt/songfed/app/deploy/debian
+cd /home/songfed/app/deploy/debian
 install -m 755 songfed /usr/local/bin/songfed
 songfed build
 ```
 
-[`songfed`](../deploy/debian/songfed) is a short script that you can read first. `songfed build` puts Node.js in `/opt/songfed/node` and builds the web pages. You can run it again at any time.
+[`songfed`](../deploy/debian/songfed) is a short script that you can read first. `songfed build` puts Node.js in `/home/songfed/node` and builds the web pages. You can run it again at any time.
 
 ## 3. Create the database
 
@@ -57,10 +56,9 @@ There is no password: PostgreSQL lets the system user `songfed` in by its name.
 ## 4. Fill in the settings
 
 ```sh
-cd /opt/songfed/app/deploy/debian
-install -d -m 750 -g songfed /etc/songfed
-install -m 640 -g songfed songfed.env web.env /etc/songfed/
-nano /etc/songfed/songfed.env
+cd /home/songfed/app/deploy/debian
+install -m 640 -o songfed -g songfed songfed.env web.env /home/songfed/
+nano /home/songfed/songfed.env
 ```
 
 Set `PUBLIC_URL` to your address, with `https://`. Sign-ups are closed until you open them.
@@ -68,7 +66,7 @@ Set `PUBLIC_URL` to your address, with `https://`. Sign-ups are closed until you
 ## 5. Start it
 
 ```sh
-cd /opt/songfed/app/deploy/debian
+cd /home/songfed/app/deploy/debian
 install -m 644 songfed.service songfed-web.service /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable --now songfed songfed-web
@@ -89,7 +87,7 @@ songfed create-user yourname you@example.com --role admin
 With nginx:
 
 ```sh
-cd /opt/songfed/app/deploy/debian
+cd /home/songfed/app/deploy/debian
 install -m 644 nginx.conf /etc/nginx/sites-available/songfed
 nano /etc/nginx/sites-available/songfed    # set server_name to your address
 ln -s /etc/nginx/sites-available/songfed /etc/nginx/sites-enabled/
@@ -135,10 +133,9 @@ To restore on a new machine, follow steps 1 to 4, then run this before step 5:
 ```sh
 cd /
 backup=/path/to/backup
-install -m 640 -g songfed $backup/settings/*.env /etc/songfed/
+install -m 640 -o songfed -g songfed $backup/settings/*.env /home/songfed/
 runuser -u songfed -- pg_restore -d songfed --no-owner --single-transaction < $backup/database.dump
-install -d -o songfed -g songfed -m 750 /var/lib/songfed/media
-rsync -a --chown=songfed:songfed $backup/media/ /var/lib/songfed/media/
+rsync -a --chown=songfed:songfed $backup/media/ /home/songfed/media/
 ```
 
 ## Move the music to another disk
@@ -147,22 +144,22 @@ Here the bigger disk is at `/mnt/music`. Uploads and music are offline while it 
 
 ```sh
 systemctl stop songfed
-mv /var/lib/songfed/media /var/lib/songfed/media-old
-install -d -o songfed -g songfed -m 750 /mnt/music/songfed /var/lib/songfed/media
-rsync -a /var/lib/songfed/media-old/ /mnt/music/songfed/
-echo '/mnt/music/songfed /var/lib/songfed/media none bind 0 0' >> /etc/fstab
+mv /home/songfed/media /home/songfed/media-old
+install -d -o songfed -g songfed -m 750 /mnt/music/songfed /home/songfed/media
+rsync -a /home/songfed/media-old/ /mnt/music/songfed/
+echo '/mnt/music/songfed /home/songfed/media none bind 0 0' >> /etc/fstab
 systemctl daemon-reload
-mount /var/lib/songfed/media
+mount /home/songfed/media
 systemctl start songfed
 ```
 
-When the music plays, delete `/var/lib/songfed/media-old`.
+When the music plays, delete `/home/songfed/media-old`.
 
 ## Remove it
 
 **If other servers know yours, delete the accounts first**, each in the app under its settings. Songfed then asks those servers to forget the account and its music. Leave it running for a day, so that servers that are offline get the message too. They may not all follow it.
 
-Then remove Songfed. **This deletes all its music and accounts for good.** Your other services stay as they are. If you moved the music to another disk, first remove its line from `/etc/fstab` and run `umount /var/lib/songfed/media` after the first command here.
+Then remove Songfed. **This deletes all its music and accounts for good.** Your other services stay as they are. If you moved the music to another disk, first remove its line from `/etc/fstab` and run `umount /home/songfed/media` after the first command here.
 
 ```sh
 systemctl disable --now songfed songfed-web
@@ -176,7 +173,7 @@ cd /
 runuser -u postgres -- dropdb songfed
 runuser -u postgres -- dropuser songfed
 userdel songfed
-rm -rf /opt/songfed /var/lib/songfed /etc/songfed /var/backups/songfed
+rm -rf /home/songfed /var/backups/songfed
 rm -f /usr/local/bin/songfed /etc/cron.d/songfed
 ```
 
