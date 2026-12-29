@@ -7,8 +7,9 @@ import { accounts, follows, notifications, users } from "../../db/schema/index.t
 import * as deliver from "../../federation/deliver/index.ts";
 import { AppError, invalidField, notFound } from "../../lib/errors.ts";
 import { textToHtml } from "../../lib/text.ts";
-import { activeUser, notBlocked, toProfiles, type ViewerId } from "../../present/index.ts";
+import { activeUser, toProfiles, type ViewerId } from "../../present/index.ts";
 import { replaceImage } from "../files.ts";
+import { visibleTo } from "../notifications.ts";
 import { findUser } from "./find.ts";
 
 export async function getProfile(app: App, ref: string, viewer: ViewerId) {
@@ -32,14 +33,7 @@ export async function getMe(app: App, userId: string) {
     .select({ id: notifications.id })
     .from(notifications)
     .innerJoin(users, eq(users.id, notifications.actorId))
-    .where(
-      and(
-        eq(notifications.userId, userId),
-        isNull(notifications.readAt),
-        activeUser,
-        notBlocked(userId),
-      ),
-    )
+    .where(and(visibleTo(userId), isNull(notifications.readAt)))
     .limit(MAX_UNREAD);
   const [pending] = await app.db
     .select({ n: count() })

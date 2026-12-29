@@ -91,11 +91,12 @@ async function receiveComment(app: App, ctx: Ctx, note: Note, author: UserRow) {
 /** Passes a comment on a local track to its other remote listeners, who don't follow the author. */
 async function forward(app: App, ctx: Ctx, trackId: string) {
   const [row] = await app.db
-    .select({ ownerId: users.id, domain: users.domain })
+    .select({ ownerId: users.id, domain: users.domain, announcedAt: tracks.announcedAt })
     .from(tracks)
     .innerJoin(users, eq(users.id, tracks.userId))
     .where(eq(tracks.id, trackId));
-  if (!row || row.domain) return;
+  // Followers don't know an unlisted track, and must not get its address this way.
+  if (!row || row.domain || !row.announcedAt) return;
   const people = await deliver.remoteFollowers(app, row.ownerId);
   const recipients = deliver.toRecipients(people);
   if (recipients.length === 0) return;

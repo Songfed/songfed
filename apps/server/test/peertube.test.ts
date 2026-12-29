@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { tracks as tracksTable, users } from "../src/db/schema/index.ts";
 import { pickFile } from "../src/federation/remote/videos.ts";
-import { type Instance, type Person, sleep, startInstance, until } from "./harness.ts";
+import { failure, type Instance, type Person, sleep, startInstance, until } from "./harness.ts";
 import { type Json, PUBLIC, startMastodon } from "./mastodon.ts";
 
 // A stand-in for PeerTube: an account that sends videos, and its channel that announces them.
@@ -150,6 +150,29 @@ describe("with a PeerTube-style server", () => {
       .where(channelRow);
     await alice.api.resolve({ query: { q: channel } });
     await until("the older video", () => titled("older"));
+  });
+
+  it("asks again when someone opens the profile, also after a video that fails", async () => {
+    const { db } = server.running.app;
+    await db
+      .update(users)
+      .set({ backfilledAt: new Date(Date.now() - 25 * 3_600_000) })
+      .where(eq(users.apId, channel));
+    const outbox = peertube.objects.get("/video-channels/sets/outbox");
+    const items = [announceOf(video("broken")), announceOf(video("missed"))];
+    peertube.objects.set("/video-channels/sets/outbox", { ...outbox, orderedItems: items });
+    peertube.failing.set("/videos/watch/broken", 1);
+    try {
+      await alice.api.getUser({ params: { ref: `sets@${peertube.host}` } });
+      // Sooner than a second attempt, which would step over the broken one.
+      await until("the missed video", () => titled("missed"), 3000);
+      peertube.failing.set("/videos/watch/broken", 1);
+      const q = `${peertube.origin}/videos/watch/broken`;
+      const error = await failure(alice.api.resolve({ query: { q } }));
+      expect(error).toMatchObject({ status: 502, code: "remote_unavailable" });
+    } finally {
+      peertube.failing.clear();
+    }
   });
 
   it("receives, changes and removes the videos of a followed channel", async () => {

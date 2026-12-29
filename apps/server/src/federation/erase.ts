@@ -47,10 +47,10 @@ export async function eraseRemoteUser(app: App, user: UserRow) {
  * server's setup, and forgetting someone can't be undone, so ask for them first.
  */
 export async function eraseIfGone(app: App, ctx: Ctx, ids: readonly URL[]) {
-  const load = await signedLoader(ctx);
   for (const { href } of ids) {
     const [user] = await app.db.select().from(users).where(eq(users.apId, href));
     if (!user || user.deletedAt) continue;
+    const load = await signedLoader(ctx);
     const status = await load(href).then(() => 200, failedStatus);
     if (status === 410) await eraseRemoteUser(app, user);
   }

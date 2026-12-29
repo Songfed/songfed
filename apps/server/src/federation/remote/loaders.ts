@@ -9,10 +9,26 @@ export type Loaders = { documentLoader?: DocumentLoader };
 export const failedStatus = (error: unknown) =>
   (error as { response?: Response } | null)?.response?.status ?? 0;
 
-/** Requests signed by the instance, which servers in "authorized fetch" mode need. */
-export async function signedLoader(ctx: Ctx): Promise<DocumentLoader> {
+/**
+ * How much one piece of work may ask of other servers. What they send can name any
+ * number of further addresses, and a list can have a next page forever.
+ */
+type Budget = { requests: number; seconds: number };
+const ONE_ACTIVITY: Budget = { requests: 50, seconds: 60 };
+
+/**
+ * Requests signed by the instance, which servers in "authorized fetch" mode need.
+ * Make a new loader for each piece of work, since each has its own budget.
+ */
+export async function signedLoader(
+  ctx: Ctx,
+  { requests, seconds }: Budget = ONE_ACTIVITY,
+): Promise<DocumentLoader> {
   const signed = await ctx.getDocumentLoader({ identifier: INSTANCE_ACTOR_ID });
+  const end = Date.now() + seconds * 1000;
+  let left = requests;
   return async (url, options) => {
+    if (left-- <= 0 || Date.now() > end) throw new Error(`Asked for too much before ${url}`);
     try {
       return await signed(url, options);
     } catch (error) {

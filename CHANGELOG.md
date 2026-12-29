@@ -9,6 +9,11 @@ Each version lists what changed for people who use or run Songfed. While the num
 - Follow channels on PeerTube: their videos show up as tracks and play only the sound, with a link to the video
 - Fixed: a person looked up twice at the same moment could disappear from the server for good
 - Admins can hide the server's name next to the logo, for logos that already contain it
+- Opening the profile of someone on another server now also brings their newest tracks, at most once a day, or every few minutes while there are none
+- Fixed: one track that can't be read no longer keeps the other older tracks of a person away
+- Security: comments on an unlisted track, and reposts of it that were taken back, no longer tell followers on other servers its address
+- Security: a notification no longer shows the title and description of a track that became private
+- Security: another server can no longer hold up emails and other work with slow answers or a list that never ends
 
 ## 0.1.0 (2026-12-29)
 

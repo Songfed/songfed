@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 
 import type { App } from "../app.ts";
 import type { Tx } from "../db/index.ts";
@@ -11,6 +11,7 @@ import {
   toTracks,
   toUser,
   trackWithUser,
+  viewableTrack,
 } from "../present/index.ts";
 
 type NewNotification = Omit<typeof notifications.$inferInsert, "id" | "createdAt" | "readAt">;
@@ -42,6 +43,19 @@ const sameAs = (input: NewNotification) =>
     input.trackId ? eq(notifications.trackId, input.trackId) : undefined,
   );
 
+/** What this person sees. A track can become private after they were told about it. */
+export const visibleTo = (userId: string) =>
+  and(
+    eq(notifications.userId, userId),
+    activeUser,
+    notBlocked(userId),
+    or(
+      isNull(notifications.trackId),
+      sql`exists (select 1 from ${tracks} join ${users} on ${users.id} = ${tracks.userId}
+        where ${tracks.id} = ${notifications.trackId} and ${viewableTrack(userId)})`,
+    ),
+  );
+
 export async function listNotifications(
   app: App,
   userId: string,
@@ -56,14 +70,7 @@ export async function listNotifications(
     })
     .from(notifications)
     .innerJoin(users, eq(users.id, notifications.actorId))
-    .where(
-      and(
-        eq(notifications.userId, userId),
-        activeUser,
-        notBlocked(userId),
-        afterKeyset(cursor, notifications.createdAt, notifications.id),
-      ),
-    )
+    .where(and(visibleTo(userId), afterKeyset(cursor, notifications.createdAt, notifications.id)))
     .orderBy(desc(notifications.createdAt), desc(notifications.id))
     .limit(limit + 1);
   const { items, nextCursor } = paginate(rows, limit, encodeKeyset);

@@ -11,6 +11,8 @@ import { persistTrack, type Playable } from "./tracks.ts";
 
 const BACKFILL_ITEMS = 30;
 const EMPTY_REFRESH_MS = 5 * 60_000;
+/** Every track can take a few requests, and the pages that list them come on top. */
+const BUDGET = { requests: 200, seconds: 120 };
 
 /** At most once a day, or every few minutes while there is nothing to show. */
 export async function queueBackfill(app: App, user: UserRow) {
@@ -33,7 +35,7 @@ export async function backfillUser(app: App, userId: string) {
   const [user] = await app.db.select().from(users).where(eq(users.id, userId));
   if (!user?.outbox || user.suspendedAt || user.deletedAt) return;
   const ctx = createContext(app);
-  const loaders = { documentLoader: await signedLoader(ctx) };
+  const loaders = { documentLoader: await signedLoader(ctx, BUDGET) };
   const outbox = await ctx.lookupObject(user.outbox, loaders);
   if (outbox && "getItems" in outbox) {
     let seen = 0;
@@ -52,7 +54,11 @@ export async function backfillUser(app: App, userId: string) {
         item instanceof Announce
           ? object instanceof Video
           : object instanceof Audio || (object instanceof Note && !object.replyTargetId);
-      if (isTrack) await persistTrack(app, object as Playable, user, loaders);
+      if (!isTrack) continue;
+      // One that can't be read must not keep the others away.
+      await persistTrack(app, object as Playable, user, loaders).catch((err) =>
+        app.log.info({ err, track: object?.id?.href }, "could not read an older track"),
+      );
     }
   }
   await app.db.update(users).set({ backfilledAt: new Date() }).where(eq(users.id, userId));

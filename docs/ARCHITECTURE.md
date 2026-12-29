@@ -52,8 +52,9 @@ sites it doesn't know, the player works but its plays are not counted.
 
 PostgreSQL is the only service besides the two Node processes. It also holds the queues:
 
-- `jobs` holds our own work (`src/jobs.ts`). Converting uploads, and fetching audio from other
-  servers, have workers of their own, so neither keeps the rest waiting.
+- `jobs` holds our own work (`src/jobs.ts`). Converting uploads, fetching audio from other
+  servers, and reading their lists of tracks have workers of their own, so none of them keeps
+  the rest waiting, such as emails.
 - `fedify_inbox`, `fedify_fanout` and `fedify_message_v2` hold incoming, fan-out and outgoing
   ActivityPub messages. A server that doesn't answer keeps a worker for 30 seconds, so sending
   has many workers, and incoming messages never wait for it.
@@ -64,6 +65,8 @@ PostgreSQL is the only service besides the two Node processes. It also holds the
   the whole server: when every request holds one connection and waits for another, none goes on.
 - Save files and call other servers before or after a transaction, never inside. For pictures,
   `replaceImage` in `services/files.ts` does this and cleans up when something fails.
+- Ask other servers through a new `signedLoader` for each piece of work. It limits how many
+  requests that work may make and how long it may take, whatever the other server sends.
 - Most lists are paged by the last row seen, not by a page number, and need an index in the same order.
 - Counters are columns that triggers keep. Make a trigger run once for each statement, not for
   each row, or adding many rows at once becomes very slow.

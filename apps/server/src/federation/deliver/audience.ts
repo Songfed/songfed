@@ -17,12 +17,15 @@ export const remoteFollowers = (app: App, userId: string) =>
     sql`${users.id} in (select f.follower_id from ${follows} f where f.followee_id = ${userId} and f.accepted)`,
   );
 
-/** People elsewhere who may hold a copy: followers, and whoever reacted. */
+/**
+ * People elsewhere who may hold a copy: whoever reacted, and followers if the track was
+ * announced to them. Followers never hear of a track that was unlisted from the start.
+ */
 export const trackAudience = (app: App, track: TrackRow, db?: Tx) =>
   remoteUsers(
     app,
     sql`${users.id} in (
-      select f.follower_id from ${follows} f where f.followee_id = ${track.userId} and f.accepted
+      select f.follower_id from ${follows} f where f.followee_id = ${track.userId} and f.accepted and ${track.announcedAt !== null}
       union select l.user_id from likes l where l.track_id = ${track.id}
       union select r.user_id from reposts r where r.track_id = ${track.id}
       union select c.user_id from comments c where c.track_id = ${track.id})`,

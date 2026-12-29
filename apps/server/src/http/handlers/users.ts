@@ -1,3 +1,4 @@
+import { queueBackfill } from "../../federation/remote/backfill.ts";
 import * as playlists from "../../services/playlists/index.ts";
 import * as social from "../../services/social.ts";
 import * as tracks from "../../services/tracks/index.ts";
@@ -5,7 +6,11 @@ import * as users from "../../services/users/index.ts";
 import { type HandlersOf, HOUR } from "./types.ts";
 
 export const usersHandlers: HandlersOf<"users"> = {
-  getUser: ({ app, viewer, params }) => users.getProfile(app, params.ref, viewer?.id ?? null),
+  getUser: async ({ app, viewer, params }) => {
+    // Nobody here may have followed them so far, so their server didn't send what is new.
+    if (viewer) await queueBackfill(app, await users.findUser(app, params.ref));
+    return users.getProfile(app, params.ref, viewer?.id ?? null);
+  },
   listUserStream: ({ app, viewer, params, query }) =>
     tracks.listUserStream(app, params.ref, viewer?.id ?? null, query),
   listUserTracks: ({ app, viewer, params, query }) =>

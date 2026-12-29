@@ -40,6 +40,10 @@ const reactionAudience = async (
   owner: UserRow,
 ): Promise<Remote[]> => [owner, ...(kind === "repost" ? await remoteFollowers(app, userId) : [])];
 
+/** Whether a repost would tell followers about an unlisted track that they don't know. */
+const spreadsLink = (kind: "like" | "repost", track: TrackRow, owner: UserRow) =>
+  kind === "repost" && !owner.domain && track.visibility !== "public";
+
 export async function react(
   app: App,
   kind: "like" | "repost",
@@ -47,7 +51,7 @@ export async function react(
   track: TrackRow,
   owner: UserRow,
 ) {
-  if (kind === "repost" && track.visibility !== "public" && !owner.domain) return;
+  if (spreadsLink(kind, track, owner)) return;
   const ctx = createContext(app);
   await send(
     ctx,
@@ -65,6 +69,7 @@ export async function unreact(
   track: TrackRow,
   owner: UserRow,
 ) {
+  if (spreadsLink(kind, track, owner) && !track.announcedAt) return;
   const ctx = createContext(app);
   const object = reactionActivity(ctx, kind, row, track, owner);
   await send(

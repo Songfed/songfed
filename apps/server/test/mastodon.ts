@@ -45,6 +45,8 @@ export async function startMastodon(username = "mona") {
   const rejected: string[] = [];
   /** Paths that answer 410 Gone. */
   const gone = new Set<string>();
+  /** Paths that answer 500 after this many good answers. */
+  const failing = new Map<string, number>();
   const objects = new Map<string, Json>();
 
   const actor: Json = {
@@ -136,6 +138,9 @@ export async function startMastodon(username = "mona") {
       response.end(json === undefined ? "" : JSON.stringify(json));
     };
     if (gone.has(url.pathname)) return send(410);
+    const goodAnswers = failing.get(url.pathname);
+    if (goodAnswers === 0) return send(500);
+    if (goodAnswers) failing.set(url.pathname, goodAnswers - 1);
     if (request.method === "POST") {
       if (!(await isSigned("POST", url.pathname, request.headers, body))) {
         rejected.push(url.pathname);
@@ -231,6 +236,7 @@ export async function startMastodon(username = "mona") {
     paths,
     rejected,
     gone,
+    failing,
     objects,
     actor,
     post,

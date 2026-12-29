@@ -118,6 +118,12 @@ export async function drawRemoteWaveform(app: App, trackId: string) {
     const input = join(dir, "input");
     await downloadRemote(app.config, remoteAudioUrl, input, MAX_REMOTE_BYTES);
     const { durationMs, waveform } = await analyze(app.config, input);
-    await app.db.update(tracks).set({ waveform, durationMs }).where(eq(tracks.id, trackId));
+    const [saved] = await app.db
+      .update(tracks)
+      .set({ waveform, durationMs })
+      .where(and(eq(tracks.id, trackId), eq(tracks.remoteAudioUrl, remoteAudioUrl)))
+      .returning({ id: tracks.id });
+    // The track got other audio meanwhile. The next attempt draws that.
+    if (!saved) throw new Error("The track changed while its waveform was drawn");
   });
 }

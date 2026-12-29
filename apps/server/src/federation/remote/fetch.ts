@@ -39,23 +39,25 @@ async function lookupTarget(app: App, query: string): Promise<string | URL> {
   return `@${name}@${host}`;
 }
 
+type Found = { user: UserRow } | { track: TrackRow; user: UserRow };
+
 /** Fetches a person or track from another server and saves it. */
-export async function fetchRemote(
-  app: App,
-  query: string,
-): Promise<{ user: UserRow } | { track: TrackRow; user: UserRow } | null> {
+export async function fetchRemote(app: App, query: string): Promise<Found | null> {
   const ctx = createContext(app);
   const documentLoader = await signedLoader(ctx);
   const loaders = { documentLoader };
+  const silent = (error: unknown) => {
+    app.log.info({ err: error }, "remote lookup failed");
+    throw new AppError("remote_unavailable", t("errors.otherServerSilent"));
+  };
   let object: APObject | null;
   try {
     object = await ctx.lookupObject(await lookupTarget(app, query), loaders);
+    if (object instanceof Create || object instanceof Announce)
+      object = await object.getObject(loaders);
   } catch (error) {
-    app.log.info({ err: error }, "remote lookup failed");
-    throw new AppError("remote_unavailable", t("errors.otherServerSilent"));
+    return silent(error);
   }
-  if (object instanceof Create || object instanceof Announce)
-    object = await object.getObject(loaders);
   if (!object) return null;
   if (isActor(object)) {
     const user = await persistActor(app, object, loaders);
@@ -64,6 +66,12 @@ export async function fetchRemote(
   }
   if (!(object instanceof Audio || object instanceof Note || object instanceof Video)) return null;
   const owner = await ownerOf(app, object, loaders);
-  const track = owner && (await persistTrack(app, object, owner, loaders));
+  const track =
+    owner &&
+    (await persistTrack(app, object, owner, loaders).catch((error) => {
+      // The rest of a video is asked for while saving it. Our own trouble stays our own.
+      if (error instanceof Error && error.name === "FetchError") return silent(error);
+      throw error;
+    }));
   return track ? { track, user: owner } : null;
 }
