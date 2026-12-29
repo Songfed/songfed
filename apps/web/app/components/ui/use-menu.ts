@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useRef,
   useState,
 } from "react";
 
@@ -47,14 +48,20 @@ export function useMenu(
 ) {
   const id = useId();
   const [open, setOpen] = useState(false);
+  /** Where the button was when its menu was placed. */
+  const placedAt = useRef<DOMRect>(undefined);
   const close = useCallback(() => {
     if (popover.current?.matches(":popover-open")) popover.current.hidePopover();
   }, [popover]);
 
   useEffect(() => {
     if (!open) return;
-    const onScroll = (e: Event) => {
-      if (!popover.current?.contains(e.target as Node)) close();
+    // Close when the button moves away from its menu. Other scrolling is fine, and so is the late
+    // report of a scroll from just before the menu opened.
+    const onScroll = () => {
+      const now = button.current?.getBoundingClientRect();
+      const then = placedAt.current;
+      if (!now || !then || now.top !== then.top || now.left !== then.left) close();
     };
     addEventListener("scroll", onScroll, { capture: true, passive: true });
     addEventListener("resize", close);
@@ -62,7 +69,7 @@ export function useMenu(
       removeEventListener("scroll", onScroll, { capture: true });
       removeEventListener("resize", close);
     };
-  }, [open, close, popover]);
+  }, [open, close, button]);
 
   // The browser shows a menu before it reports it open, and only an open menu can be measured.
   // Without this it would flash in the corner, or where it was last time.
@@ -75,6 +82,7 @@ export function useMenu(
     setOpen(isOpen);
     if (!isOpen) return;
     place(button.current, popover.current);
+    placedAt.current = button.current?.getBoundingClientRect();
     const items = visibleItems(popover.current);
     (items.find((el) => el.ariaCurrent) ?? items[0])?.focus({ preventScroll: true });
   };
