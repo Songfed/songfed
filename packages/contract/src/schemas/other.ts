@@ -44,6 +44,12 @@ export const Instance = z.object({
   version: z.string(),
   contactEmail: z.string().nullable(),
   logoUrl: z.string().nullable().describe("A square PNG. null means the standard logo."),
+  primaryColor: z
+    .string()
+    .nullable()
+    .describe(
+      "The colour of play buttons and progress, e.g. `#ff4a1c`. null means the standard one.",
+    ),
   language: z.string().describe("The server's main language, e.g. `en`."),
   registrationOpen: z.boolean(),
   emailEnabled: z.boolean().describe("False means that password reset by email is unavailable."),

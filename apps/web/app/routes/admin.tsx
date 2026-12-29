@@ -9,6 +9,7 @@ import type { Route } from "./+types/admin";
 const pages = () => ({
   "/admin": t("server.pages.general"),
   "/admin/logo": t("server.pages.logo"),
+  "/admin/color": t("server.pages.color"),
   "/admin/sign-ups": t("server.pages.signUps"),
   "/admin/team": t("server.pages.team"),
 });

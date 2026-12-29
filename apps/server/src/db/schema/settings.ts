@@ -11,6 +11,8 @@ export const instanceSettings = pgTable(
     /** Empty means that there is no contact address. */
     contactEmail: text("contact_email"),
     language: text("language"),
+    /** Like #ff4a1c. */
+    primaryColor: text("primary_color"),
     registrationOpen: boolean("registration_open"),
     /** A storage key. */
     logo: text("logo"),

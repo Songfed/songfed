@@ -106,7 +106,7 @@ music.example {
 }
 ```
 
-Open `https://your-address` and sign in. The server's name, logo and sign-ups are under **Server settings** in the menu under your picture.
+Open `https://your-address` and sign in. The server's name, logo, color and sign-ups are under **Server settings** in the menu under your picture.
 
 ## Update
 

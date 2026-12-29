@@ -37,7 +37,7 @@
   }
   .wave-now {
     left: 0;
-    color: #ff7a57;
+    color: var(--hot-text-on-dark);
   }
   .wave-total {
     right: 0;
@@ -101,7 +101,7 @@
     right: -20px;
   }
   .wave-bubble b {
-    color: #ff7a57;
+    color: var(--hot-text-on-dark);
     font-weight: 600;
   }
   .wave-comment:is(:hover, .is-speaking) .wave-bubble {

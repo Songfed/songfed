@@ -44,7 +44,7 @@
   }
   ::selection {
     background: var(--hot-fill);
-    color: #fff;
+    color: var(--on-hot);
   }
   :focus-visible {
     outline: 2px solid var(--text);

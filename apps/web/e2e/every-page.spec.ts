@@ -31,6 +31,7 @@ const pages: [path: string, who?: "mara" | "listener" | "ada"][] = [
   ["/settings/delete", "mara"],
   ["/admin", "ada"],
   ["/admin/logo", "ada"],
+  ["/admin/color", "ada"],
   ["/admin/sign-ups", "ada"],
   ["/admin/team", "ada"],
   ["/moderation", "ada"],

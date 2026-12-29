@@ -58,10 +58,6 @@
     --text: light-dark(#161413, #f4f2f0);
     --text-2: light-dark(#64605d, #a8a29e);
 
-    /* Marks play, progress and what you have liked or followed. Nothing else. */
-    --hot: #ff4a1c;
-    --hot-text: light-dark(#c42f07, #ff7a57);
-    --hot-fill: #cf3208;
     --danger: light-dark(#b3123a, #ff7d97);
     --ok: light-dark(#11703c, #5ccf8e);
 
@@ -99,6 +95,27 @@
     --z-player: 40;
     --z-menu: 50;
     --z-toast: 70;
+  }
+  :root,
+  .color-preview > div {
+    /* Marks play, progress and what you have liked or followed. Nothing else.
+       An admin can choose another colour: lib/accent.ts then sets all of these on <html>. */
+    --play: #ff4a1c;
+    --play-hover: #f03a0b;
+    --on-hot: #fff;
+    --hot-fill: #cf3208;
+    --hot-on-light: #ff4a1c;
+    --hot-on-dark: #ff4a1c;
+    --hot-text-on-light: #c42f07;
+    --hot-text-on-dark: #ff7a57;
+  }
+  /* The build settles light-dark() where a variable is set, so every part with its own theme sets these again. */
+  :root,
+  .on-dark,
+  .on-dark .menu,
+  .color-preview > div {
+    --hot: light-dark(var(--hot-on-light), var(--hot-on-dark));
+    --hot-text: light-dark(var(--hot-text-on-light), var(--hot-text-on-dark));
   }
   :root[data-theme="light"] {
     color-scheme: light;

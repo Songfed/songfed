@@ -129,7 +129,7 @@
     display: grid;
     place-items: center;
     background: var(--hot-fill);
-    color: #fff;
+    color: var(--on-hot);
     font-size: var(--fs-xs);
     font-weight: 700;
     line-height: 1;

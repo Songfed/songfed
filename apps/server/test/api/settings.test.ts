@@ -29,6 +29,7 @@ describe("server settings", () => {
       contactEmail: "env@example.com",
       language: "en",
       logoUrl: null,
+      primaryColor: null,
       registrationOpen: true,
     });
     expect(await failure(update({ name: "Mine" }, bob))).toMatchObject({ status: 403 });
@@ -76,12 +77,21 @@ describe("server settings", () => {
       { name: "a\nb" },
       { contactEmail: "nope" },
       { language: "xx" },
+      { primaryColor: "red" },
+      { primaryColor: "#fff;}" },
     ])
       expect(await failure(update(body))).toMatchObject({
         status: 400,
         fields: { [Object.keys(body)[0] ?? ""]: expect.any(String) },
       });
     expect((await nobody().getInstance()).name).toBe("Night Shift");
+  });
+
+  it("takes a primary color, and goes back to the standard one", async () => {
+    expect((await update({ primaryColor: "#1A73E8" })).primaryColor).toBe("#1a73e8");
+    expect((await nobody().getInstance()).primaryColor).toBe("#1a73e8");
+    expect(await failure(update({ primaryColor: null }, bob))).toMatchObject({ status: 403 });
+    expect((await update({ primaryColor: null })).primaryColor).toBeNull();
   });
 
   it("closes and opens sign-ups", async () => {

@@ -72,8 +72,8 @@
     width: 68px;
     height: 68px;
     border-radius: 50%;
-    background: var(--hot);
-    color: #fff;
+    background: var(--play);
+    color: var(--on-hot);
     font-size: 1.75rem;
   }
   .full .transport-play:focus-visible {

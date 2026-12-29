@@ -131,14 +131,14 @@
     place-items: center;
     flex: none;
     border-radius: 50%;
-    background: var(--hot);
-    color: #fff;
+    background: var(--play);
+    color: var(--on-hot);
     transition:
       background-color 150ms,
       transform 150ms var(--ease);
   }
   .play:hover:not(:disabled) {
-    background: #f03a0b;
+    background: var(--play-hover);
     transform: scale(1.05);
   }
   .play:active:not(:disabled) {

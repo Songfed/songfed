@@ -98,6 +98,48 @@ test("an admin sets a logo, and a failed one is not shown", async ({ page, signI
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "/favicon.svg");
 });
 
+test("an admin picks a primary color for everyone", async ({ page, signIn, browser, baseURL }) => {
+  const visitor = await browser.newPage({ baseURL });
+  const play = visitor.locator(".play").first();
+  await open(visitor, "/");
+  await expect(play).toHaveCSS("background-color", "rgb(255, 74, 28)");
+
+  await signIn("ada");
+  await open(page, "/admin/color");
+  const color = page.getByLabel("Primary color");
+  const preview = page.locator(".color-preview .play").first();
+  await expect(color).toHaveValue("#ff4a1c");
+  await color.fill("#ffd400");
+  await expect(preview).toHaveCSS("background-color", "rgb(255, 212, 0)");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator(".toast")).toContainText("Saved.");
+  await open(visitor, "/");
+  await expect(play).toHaveCSS("background-color", "rgb(255, 212, 0)");
+  await expect(play).toHaveCSS("color", "rgb(17, 16, 16)");
+
+  // The preview has both themes, whatever the page has, and black labels keep a light shade.
+  const panes = page.locator(".color-preview > div");
+  await expect(panes.nth(0)).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(panes.nth(1)).toHaveCSS("background-color", "rgb(19, 18, 17)");
+  await expect(panes.nth(1).locator("b")).toHaveCSS("color", "rgb(255, 212, 0)");
+  await open(visitor, "/@mara/stairwell-hymn");
+  await expect(visitor.locator(".hero .wave canvas")).toHaveCSS(
+    "outline-color",
+    "rgb(255, 212, 0)",
+  );
+
+  // The preview shows the standard color too, not the one the page has now.
+  await color.fill("#ff4a1c");
+  await expect(preview).toHaveCSS("background-color", "rgb(255, 74, 28)");
+  await color.fill("#ffd400");
+  await page.getByRole("button", { name: "Use the standard color" }).click();
+  await expect(color).toHaveValue("#ff4a1c");
+  await expect(page.getByRole("button", { name: "Use the standard color" })).toHaveCount(0);
+  await open(visitor, "/");
+  await expect(play).toHaveCSS("background-color", "rgb(255, 74, 28)");
+  await visitor.close();
+});
+
 test("an admin closes sign-ups", async ({ page, signIn, browser, baseURL }) => {
   await signIn("ada");
   await open(page, "/admin/sign-ups");

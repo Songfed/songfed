@@ -9,7 +9,7 @@ export const settingsEndpoints = {
     path: "/admin/settings",
     auth: "admin",
     tag: "Server settings",
-    summary: "Change the server's name, description, contact, language or sign-ups",
+    summary: "Change the server's name, description, contact, language, colour or sign-ups",
     body: s.InstanceSettings.partial(),
     response: s.Instance,
   },

@@ -102,6 +102,8 @@ Black, white and warm greys, plus one hot vermilion. Everything else comes from 
 - **Vermilion Ink** (#c42f07 on light, #ff7a57 on dark): the same meaning in text and icons, where the bright tone would be too faint. Current track titles, likes, reposts, follows.
 - **Vermilion Fill** (#cf3208): the unread count and text selection, where white text sits on it.
 
+An admin can choose another colour for the whole server. `app/lib/accent.ts` then works out these tones from it: the play button keeps the exact colour, with a black glyph when white would be too faint, and lines and text move lighter or darker until they read in both themes. New parts use the tokens (`--play`, `--hot`, `--hot-text`, `--hot-fill` with `--on-hot`), never the hex values. Our own logo keeps its vermilion.
+
 ### Neutral
 - **Tape Black** (#111010): the top bar and the labels over artwork, in both themes.
 - **Paper** (#ffffff, #131211), **Surface** (#f5f4f3, #1d1b1a), **Line** (#e3e1df, #33302e), **Button Line** (#bcb6b1, #5a5450), **Ink** (#161413, #f4f2f0), **Quiet Ink** (#64605d, #a8a29e).

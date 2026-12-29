@@ -19,6 +19,7 @@ import type { Route } from "./+types/root";
 import { ErrorPage } from "./components/shell/error-page";
 import { Offline } from "./components/shell/offline";
 import { Shell } from "./components/shell/shell";
+import { shadesOf } from "./lib/accent";
 import { ApiError } from "./lib/api/client";
 import { anonymous, serverApi } from "./lib/api/server";
 import { isEmbed } from "./lib/embed";
@@ -80,6 +81,7 @@ export function Layout({ children }: { children: ReactNode }) {
       dir={directionOf(language)}
       className={hasPlayer ? "has-player" : undefined}
       data-theme={theme && theme !== "system" ? theme : undefined}
+      style={shadesOf(root?.instance.primaryColor)}
       suppressHydrationWarning
     >
       <head>

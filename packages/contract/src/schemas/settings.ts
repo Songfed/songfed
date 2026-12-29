@@ -17,6 +17,13 @@ export const InstanceSettings = z.object({
     .string()
     .max(35)
     .describe("The code of one of the server's language files, such as `en`."),
+  primaryColor: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^#[0-9a-f]{6}$/, text("errors.badColor"))
+    .nullable()
+    .describe("Such as `#ff4a1c`. null means the standard colour."),
   registrationOpen: z.boolean(),
 });
 

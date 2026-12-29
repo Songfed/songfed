@@ -99,6 +99,7 @@
     "serverName": "Give the server a name.",
     "singleLine": "Use a single line.",
     "badLanguage": "Choose a language from the list.",
+    "badColor": "Use a color such as #ff4a1c.",
     "badLogo": "This image can't be read. Use a PNG, SVG, JPEG or WebP file."
   },
   "emails": {
@@ -350,11 +351,16 @@
     "logo": "logo",
     "logoText": "The logo stands next to the server's name in the top bar, on black. It is also the icon in browser tabs, on home screens and in shared links.",
     "logoHint": "A square PNG or SVG with a transparent background works best, up to {{size}}. It saves as soon as you choose it.",
+    "color": "Primary color",
+    "colorHint": "Marks play buttons, progress, and what people like, repost or follow. Text gets a lighter or darker shade where the color itself would be hard to read.",
+    "colorStandard": "Use the standard color",
+    "colorPreview": "Preview",
     "pages": {
       "signUps": "Sign-ups",
       "team": "Team",
       "general": "General",
       "logo": "Logo",
+      "color": "Color",
       "label": "Server settings pages"
     },
     "open": "Let anyone create an account",

@@ -24,6 +24,7 @@ export default [
   route("admin", "routes/admin.tsx", [
     index("routes/admin.general.tsx"),
     route("logo", "routes/admin.logo.tsx"),
+    route("color", "routes/admin.color.tsx"),
     route("sign-ups", "routes/admin.sign-ups.tsx"),
     route("team", "routes/admin.team.tsx"),
   ]),
