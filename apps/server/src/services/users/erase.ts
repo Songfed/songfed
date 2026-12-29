@@ -1,10 +1,12 @@
 import { t } from "@app/i18n/node";
-import { eq, or, sql } from "drizzle-orm";
+import { and, eq, isNull, or, sql } from "drizzle-orm";
 
 import type { App } from "../../app.ts";
+import type { Tx } from "../../db/index.ts";
 import {
   accounts,
   blocks,
+  comments,
   follows,
   history,
   likes,
@@ -20,6 +22,8 @@ import {
 import * as deliver from "../../federation/deliver/index.ts";
 import { verifyPassword } from "../../lib/crypto.ts";
 import { AppError } from "../../lib/errors.ts";
+import { trackColumns, type TrackRow } from "../../present/index.ts";
+import { buryComments } from "../comments.ts";
 
 /**
  * Removes a local user's content and personal details. The row stays, so that
@@ -40,6 +44,13 @@ export async function eraseUser(app: App, userId: string) {
     ].filter((key): key is string => key !== null && !/^https?:/.test(key));
     if (keys.length > 0) await app.jobs.add("delete-files", { keys }, { tx });
 
+    // What others here wrote on their tracks, and in answer to them, goes too.
+    await buryComments(
+      tx,
+      sql`c.track_id in (select t.id from ${tracks} t where t.user_id = ${userId})
+        or c.parent_id in (select p.id from comments p where p.user_id = ${userId})`,
+    );
+    await planWithdrawals(app, tx, userId, files);
     await tx.execute(sql`delete from comments where user_id = ${userId}`);
     for (const table of [
       likes,
@@ -74,6 +85,22 @@ export async function eraseUser(app: App, userId: string) {
       })
       .where(eq(users.id, userId));
   });
+}
+
+/** Other servers hear about the comments of others that go away with this person. */
+async function planWithdrawals(app: App, tx: Tx, userId: string, own: TrackRow[]) {
+  const byOthers = sql`${comments.userId} <> ${userId}`;
+  for (const track of own) await deliver.planWithdrawal(app, tx, track, byOthers);
+  const theirs = sql`${comments.parentId} in (select p.id from comments p where p.user_id = ${userId})`;
+  const answered = await tx
+    .selectDistinct({ id: comments.trackId })
+    .from(comments)
+    .where(and(theirs, byOthers, isNull(comments.apId)));
+  for (const { id } of answered) {
+    const [track] = await tx.select(trackColumns).from(tracks).where(eq(tracks.id, id));
+    if (track && track.userId !== userId)
+      await deliver.planWithdrawal(app, tx, track, and(theirs, byOthers));
+  }
 }
 
 export async function deleteMe(app: App, userId: string, password: string) {

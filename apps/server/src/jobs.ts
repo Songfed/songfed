@@ -4,10 +4,20 @@ import type { Logger } from "pino";
 import type { Db, Tx } from "./db/index.ts";
 import { jobs } from "./db/schema/index.ts";
 
+/** Comments of people here that went away with a track, and who may hold a copy. */
+export type Withdrawal = {
+  comments: { id: string; userId: string }[];
+  /** Ids of people on other servers. */
+  audience: string[];
+  /** Whether the authors' followers got the comments too. */
+  public: boolean;
+};
+
 export type JobPayloads = {
   "process-track": { trackId: string };
   "remote-waveform": { trackId: string };
   "backfill-user": { userId: string };
+  "withdraw-comments": Withdrawal;
   "delete-files": { keys: string[] };
   "send-mail": { to: string; subject: string; text: string };
   cleanup: Record<string, never>;
@@ -21,6 +31,7 @@ const ATTEMPTS: Record<JobType, number> = {
   "process-track": 6,
   "remote-waveform": 2,
   "backfill-user": 3,
+  "withdraw-comments": 3,
   "delete-files": 8,
   "send-mail": 6,
   cleanup: 3,

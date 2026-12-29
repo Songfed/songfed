@@ -1,6 +1,6 @@
 import type { CommentCreate } from "@app/contract";
 import { t } from "@app/i18n/node";
-import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, type SQL, sql } from "drizzle-orm";
 
 import type { App } from "../app.ts";
 import type { Tx } from "../db/index.ts";
@@ -136,6 +136,13 @@ export async function deleteComment(app: App, id: string, viewer: Viewer) {
   await removeComment(app, row.comment);
 }
 
+/** Makes the addresses of these comments, those by people here, answer 410 from now on. */
+export const buryComments = (tx: Tx, where: SQL) =>
+  tx.execute(sql`
+    insert into ${tombstones} (id, type)
+    select c.id, 'comment' from ${comments} c where (${where}) and c.ap_id is null
+    on conflict do nothing`);
+
 /** Deletes a comment and its replies. Tells other servers about each one that is ours. */
 export async function removeComment(app: App, comment: CommentRow) {
   const replies = await app.db
@@ -147,11 +154,7 @@ export async function removeComment(app: App, comment: CommentRow) {
   }
   await app.db.transaction(async (tx) => {
     // Replies by local users go too, and must answer 410 as well.
-    await tx.execute(sql`
-      insert into ${tombstones} (id, type)
-      select c.id, 'comment' from ${comments} c
-      where (c.id = ${comment.id} or c.parent_id = ${comment.id}) and c.ap_id is null
-      on conflict do nothing`);
+    await buryComments(tx, sql`c.id = ${comment.id} or c.parent_id = ${comment.id}`);
     await tx.delete(comments).where(eq(comments.id, comment.id));
   });
 }

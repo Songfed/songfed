@@ -1,6 +1,6 @@
 import type { TrackUpdate } from "@app/contract";
 import { t } from "@app/i18n/node";
-import { and, eq, isNull, ne } from "drizzle-orm";
+import { and, eq, isNull, ne, sql } from "drizzle-orm";
 
 import type { App } from "../../app.ts";
 import { tombstones, tracks } from "../../db/schema/index.ts";
@@ -9,6 +9,7 @@ import { AppError, invalidField, isUniqueViolation, notFound } from "../../lib/e
 import { textToHtml } from "../../lib/text.ts";
 import type { TrackRow } from "../../present/index.ts";
 import type { Viewer } from "../auth/sessions.ts";
+import { buryComments } from "../comments.ts";
 import { replaceImage } from "../files.ts";
 import { getTrack, ownTrack } from "./find.ts";
 import { freeSlug, RESERVED_SLUGS } from "./slugs.ts";
@@ -82,6 +83,8 @@ export async function removeTrack(app: App, track: TrackRow) {
     if (keys.length > 0) await app.jobs.add("delete-files", { keys }, { tx });
     if (!track.apId)
       await tx.insert(tombstones).values({ id: track.id, type: "track" }).onConflictDoNothing();
+    await buryComments(tx, sql`c.track_id = ${track.id}`);
+    await deliver.planWithdrawal(app, tx, track);
     await tx.delete(tracks).where(eq(tracks.id, track.id));
   });
 }

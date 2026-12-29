@@ -1,6 +1,6 @@
 import type { ReportCreate } from "@app/contract";
 import { t } from "@app/i18n/node";
-import { and, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, type SQL, sql } from "drizzle-orm";
 
 import type { App } from "../app.ts";
 import {
@@ -206,8 +206,15 @@ export async function listDomainBlocks(app: App) {
   return { items: rows.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() })) };
 }
 
-const onDomain = (domain: string) =>
-  sql`(${users.domain} = ${domain} or right(split_part(${users.domain}, ':', 1), ${domain.length + 1}) = ${`.${domain}`})`;
+/**
+ * Whether a block of this domain covers a person. Their handle can name another
+ * domain than the server that they are on, so both count.
+ */
+const coveredBy = (domain: SQL) => {
+  const covers = (host: SQL) =>
+    sql`(${host} = ${domain} or right('.' || split_part(${host}, ':', 1), length(${domain}) + 1) = '.' || ${domain})`;
+  return sql`(${covers(sql`${users.domain}`)} or ${covers(sql`split_part(${users.apId}, '/', 3)`)})`;
+};
 
 export async function blockDomain(app: App, domain: string, reason: string) {
   if (domain === app.config.domain)
@@ -221,7 +228,7 @@ export async function blockDomain(app: App, domain: string, reason: string) {
   const hidden = await app.db
     .update(users)
     .set({ suspendedAt: new Date(), suspendedByDomain: true })
-    .where(and(onDomain(domain), isNull(users.suspendedAt)))
+    .where(and(coveredBy(sql`${domain}::text`), isNull(users.suspendedAt)))
     .returning({ id: users.id });
   await deliver.rejectFollowers(
     app,
@@ -239,5 +246,12 @@ export async function unblockDomain(app: App, domain: string) {
   await app.db
     .update(users)
     .set({ suspendedAt: null, suspendedByDomain: false })
-    .where(and(onDomain(domain), eq(users.suspendedByDomain, true)));
+    .where(
+      and(
+        coveredBy(sql`${domain}::text`),
+        eq(users.suspendedByDomain, true),
+        // Another block, of a parent domain for example, still holds.
+        sql`not exists (select 1 from ${domainBlocks} where ${coveredBy(sql`${domainBlocks.domain}`)})`,
+      ),
+    );
 }

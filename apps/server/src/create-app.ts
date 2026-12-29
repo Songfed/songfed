@@ -4,6 +4,7 @@ import postgres from "postgres";
 import type { App } from "./app.ts";
 import type { Config } from "./config.ts";
 import { connect, runMigrations } from "./db/index.ts";
+import { withdrawComments } from "./federation/deliver/index.ts";
 import { buildFederation } from "./federation/index.ts";
 import { ensureInstanceActor } from "./federation/instance.ts";
 import { backfillUser } from "./federation/remote/backfill.ts";
@@ -62,6 +63,7 @@ export async function createApp(
           "process-track": ({ trackId }) => processTrack(app, trackId),
           "remote-waveform": ({ trackId }) => drawRemoteWaveform(app, trackId),
           "backfill-user": ({ userId }) => backfillUser(app, userId),
+          "withdraw-comments": (gone) => withdrawComments(app, gone),
           "delete-files": async ({ keys }) => {
             for (const key of keys) await app.storage.delete(key);
           },
