@@ -123,10 +123,10 @@ test("an admin picks a primary color for everyone", async ({ page, signIn, brows
   await expect(panes.nth(1)).toHaveCSS("background-color", "rgb(19, 18, 17)");
   await expect(panes.nth(1).locator("b")).toHaveCSS("color", "rgb(255, 212, 0)");
   await open(visitor, "/@mara/stairwell-hymn");
-  await expect(visitor.locator(".hero .wave canvas")).toHaveCSS(
-    "outline-color",
-    "rgb(255, 212, 0)",
-  );
+  const wave = visitor.locator(".hero .wave canvas");
+  await expect(wave).toHaveCSS("outline-color", "rgb(255, 212, 0)");
+  // The lower half: the same color, fainter.
+  await expect(wave).toHaveCSS("text-decoration-color", /^color\(srgb 1 0\.83\d* 0 \/ 0\.55\)$/);
 
   // The preview shows the standard color too, not the one the page has now.
   await color.fill("#ff4a1c");

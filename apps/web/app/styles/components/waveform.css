@@ -58,7 +58,7 @@
   .wave-hero canvas {
     color: #f4f2f0;
     border-color: rgb(244 242 240 / 0.45);
-    text-decoration-color: rgb(255 74 28 / 0.55);
+    text-decoration-color: color-mix(in srgb, var(--hot) 55%, transparent);
   }
   .wave-comments {
     position: absolute;
