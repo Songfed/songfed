@@ -176,7 +176,9 @@ describe("requests from other sites", () => {
       nobody().getUser({ params: { ref: "a\0b" } }),
       alice.api.updateMe({ body: { displayName: "a\0b" } }),
     ];
-    for (const call of calls) expect(await failure(call)).toMatchObject({ status: 400 });
+    // All at once: a call that fails while nobody waits for it yet fails the whole run.
+    for (const refusal of await Promise.all(calls.map(failure)))
+      expect(refusal).toMatchObject({ status: 400 });
   });
 
   it("answers unknown paths, bad JSON and bad cursors in the usual shape", async () => {
