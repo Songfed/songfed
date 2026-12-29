@@ -43,6 +43,8 @@ export async function startMastodon(username = "mona") {
   /** Which inbox each activity came to. */
   const paths = new Map<Json, string>();
   const rejected: string[] = [];
+  /** Paths that answer 410 Gone. */
+  const gone = new Set<string>();
   const objects = new Map<string, Json>();
 
   const actor: Json = {
@@ -133,6 +135,7 @@ export async function startMastodon(username = "mona") {
       response.writeHead(status, { "content-type": type });
       response.end(json === undefined ? "" : JSON.stringify(json));
     };
+    if (gone.has(url.pathname)) return send(410);
     if (request.method === "POST") {
       if (!(await isSigned("POST", url.pathname, request.headers, body))) {
         rejected.push(url.pathname);
@@ -227,6 +230,7 @@ export async function startMastodon(username = "mona") {
     received,
     paths,
     rejected,
+    gone,
     objects,
     actor,
     post,

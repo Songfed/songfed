@@ -1,17 +1,15 @@
 import brand from "@app/brand";
 import { createFederation, ParallelMessageQueue } from "@fedify/fedify";
 import { PostgresKvStore, PostgresMessageQueue } from "@fedify/postgres";
-import { eq } from "drizzle-orm";
 import type { Sql } from "postgres";
 
 import type { App } from "../app.ts";
 import type { Config } from "../config.ts";
-import { users } from "../db/schema/index.ts";
 import { serveActors } from "./dispatchers/actors.ts";
 import { serveFollows, serveOutbox } from "./dispatchers/collections.ts";
 import { serveNodeInfo } from "./dispatchers/node-info.ts";
 import { serveObjects } from "./dispatchers/objects.ts";
-import { eraseRemoteUser } from "./erase.ts";
+import { eraseIfGone } from "./erase.ts";
 import { registerInbox } from "./inbox/index.ts";
 
 /** `getApp` breaks the circle: services need the federation, and handlers need the services. */
@@ -37,13 +35,8 @@ export function buildFederation(config: Config, sqlClient: Sql, getApp: () => Ap
   serveNodeInfo(federation, getApp);
   registerInbox(federation, getApp);
 
-  federation.setOutboxPermanentFailureHandler(async (_ctx, { actorIds, statusCode }) => {
-    // 410 means that the account or server is gone for good.
-    if (statusCode !== 410) return;
-    for (const id of actorIds) {
-      const [user] = await getApp().db.select().from(users).where(eq(users.apId, id.href));
-      if (user) await eraseRemoteUser(getApp(), user);
-    }
+  federation.setOutboxPermanentFailureHandler(async (ctx, { actorIds, statusCode }) => {
+    if (statusCode === 410) await eraseIfGone(getApp(), ctx, actorIds);
   });
   return federation;
 }

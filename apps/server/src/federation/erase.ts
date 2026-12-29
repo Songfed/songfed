@@ -12,6 +12,8 @@ import {
   users,
 } from "../db/schema/index.ts";
 import type { UserRow } from "../present/index.ts";
+import type { Ctx } from "./objects.ts";
+import { failedStatus, signedLoader } from "./remote/loaders.ts";
 
 /** Forgets a remote person whose account is gone. The row stays to refuse late activities. */
 export async function eraseRemoteUser(app: App, user: UserRow) {
@@ -38,4 +40,18 @@ export async function eraseRemoteUser(app: App, user: UserRow) {
       })
       .where(eq(users.id, user.id));
   });
+}
+
+/**
+ * After an inbox answered 410 Gone. That can be a passing mistake in the other
+ * server's setup, and forgetting someone can't be undone, so ask for them first.
+ */
+export async function eraseIfGone(app: App, ctx: Ctx, ids: readonly URL[]) {
+  const load = await signedLoader(ctx);
+  for (const { href } of ids) {
+    const [user] = await app.db.select().from(users).where(eq(users.apId, href));
+    if (!user || user.deletedAt) continue;
+    const status = await load(href).then(() => 200, failedStatus);
+    if (status === 410) await eraseRemoteUser(app, user);
+  }
 }

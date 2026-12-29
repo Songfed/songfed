@@ -6,7 +6,7 @@ import type { Ctx } from "../objects.ts";
 export type Loaders = { documentLoader?: DocumentLoader };
 
 /** The HTTP status behind an error from a document loader, or 0. */
-const failedStatus = (error: unknown) =>
+export const failedStatus = (error: unknown) =>
   (error as { response?: Response } | null)?.response?.status ?? 0;
 
 /** Requests signed by the instance, which servers in "authorized fetch" mode need. */
