@@ -1,0 +1,59 @@
+# Self-hosting: copy .env.example to .env, fill it in, then `docker compose up -d --build`.
+x-logging: &logging
+  logging: { driver: json-file, options: { max-size: 20m, max-file: "5" } }
+
+services:
+  database:
+    <<: *logging
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_DB: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+      interval: 5s
+      retries: 20
+
+  server:
+    <<: *logging
+    build: { context: ., target: server }
+    restart: unless-stopped
+    stop_grace_period: 30s
+    depends_on:
+      database: { condition: service_healthy }
+    environment:
+      PUBLIC_URL: https://${DOMAIN:?set it in .env}
+      DATABASE_URL: postgres://app:${POSTGRES_PASSWORD}@database:5432/app
+      WEB_ORIGIN: http://web:3001
+      TRUST_PROXY: "true" # only Caddy and the web UI can reach this container
+    env_file: .env
+    volumes:
+      - media:/data
+
+  web:
+    <<: *logging
+    build: { context: ., target: web }
+    restart: unless-stopped
+    environment:
+      API_ORIGIN: http://server:3000
+
+  caddy:
+    <<: *logging
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [server, web]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+
+volumes:
+  database:
+  media:
+  caddy:

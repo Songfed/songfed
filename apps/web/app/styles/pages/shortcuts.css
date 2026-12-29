@@ -1,0 +1,28 @@
+@layer pages {
+  .keys {
+    display: grid;
+  }
+  .keys > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .keys dd {
+    display: flex;
+    gap: 4px;
+  }
+  .keys kbd {
+    min-width: 28px;
+    padding: 5px 8px;
+    border: 1px solid var(--line-button);
+    border-radius: var(--radius);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
+  }
+}

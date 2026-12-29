@@ -1,0 +1,9 @@
+@layer pages {
+  .library-part > h2 {
+    font-size: var(--fs-lg);
+    padding-top: 22px;
+  }
+  .library-part + .library-part {
+    border-top: 1px solid var(--line);
+  }
+}

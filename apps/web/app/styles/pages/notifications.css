@@ -1,0 +1,66 @@
+@layer pages {
+  .notes {
+    border-top: 1px solid var(--line);
+  }
+  .note-row {
+    display: grid;
+    grid-template-columns: 20px 40px minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: start;
+    padding: 14px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .note-row.is-new {
+    background: var(--surface);
+  }
+  .note-row .byline {
+    color: var(--text);
+    font-weight: 600;
+    font-size: inherit;
+  }
+  .note-row p > a {
+    font-weight: 600;
+  }
+  .note-row time {
+    color: var(--text-2);
+    font-size: var(--fs-xs);
+  }
+  .note-kind {
+    font-size: var(--fs-lg);
+    margin-top: 10px;
+    color: var(--text-2);
+  }
+  .note-kind.is-like {
+    color: var(--hot-text);
+  }
+  .note-quote {
+    color: var(--text-2);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+  .requests {
+    padding-bottom: 24px;
+  }
+  .requests h2 {
+    font-size: var(--fs-md);
+    margin-bottom: 10px;
+  }
+  .requests li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 10px;
+  }
+  .requests .byline {
+    flex: 1;
+    color: var(--text);
+    font-weight: 600;
+    font-size: inherit;
+  }
+  .request-actions {
+    display: flex;
+    gap: 6px;
+  }
+}

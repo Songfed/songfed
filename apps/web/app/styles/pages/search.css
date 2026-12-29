@@ -1,0 +1,59 @@
+@layer pages {
+  .search-big {
+    margin-top: 28px;
+    gap: 8px;
+  }
+  .search-big input {
+    font-size: var(--fs-lg);
+    height: auto;
+    min-height: 42px;
+    padding-right: 10px;
+  }
+  .search-big input::placeholder {
+    color: var(--text-2);
+  }
+  .search-start p {
+    color: var(--text-2);
+    max-width: 60ch;
+    margin-bottom: 18px;
+  }
+  .search-start b {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .results {
+    display: grid;
+    gap: 12px;
+  }
+  .results section {
+    padding-top: 22px;
+  }
+  .results .people,
+  .results .grid,
+  .results .posts {
+    padding-top: 0;
+  }
+  .remote {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .remote > svg {
+    font-size: var(--fs-xl);
+    flex: none;
+  }
+  .remote > span {
+    flex: 1;
+  }
+
+  .list-tools {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 14px;
+  }
+}

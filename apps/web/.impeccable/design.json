@@ -1,0 +1,444 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T02:14:20+00:00",
+  "title": "Design System: Songfed",
+  "extensions": {
+    "colorMeta": {
+      "signal-vermilion": {
+        "role": "primary",
+        "displayName": "Signal Vermilion",
+        "canonical": "#ff4a1c",
+        "tonalRamp": [
+          "#451408",
+          "#851b00",
+          "#bd2600",
+          "#f53200",
+          "#ff5c33",
+          "#ff8d70",
+          "#ffbead",
+          "#fcece8"
+        ]
+      },
+      "vermilion-ink": {
+        "role": "primary",
+        "displayName": "Vermilion Ink",
+        "canonical": "#c42f07",
+        "tonalRamp": [
+          "#43160a",
+          "#801f05",
+          "#b62c07",
+          "#ec3908",
+          "#f8623a",
+          "#fa9175",
+          "#fcc0b0",
+          "#fcede9"
+        ]
+      },
+      "vermilion-ink-dark": {
+        "role": "primary",
+        "displayName": "Vermilion Ink Dark",
+        "canonical": "#ff7a57",
+        "tonalRamp": [
+          "#451408",
+          "#851c00",
+          "#bd2700",
+          "#f53300",
+          "#ff5e33",
+          "#ff8e70",
+          "#ffbead",
+          "#fcece8"
+        ]
+      },
+      "vermilion-fill": {
+        "role": "primary",
+        "displayName": "Vermilion Fill",
+        "canonical": "#cf3208",
+        "tonalRamp": [
+          "#43160a",
+          "#801f05",
+          "#b62c07",
+          "#ec3909",
+          "#f7623b",
+          "#fa9176",
+          "#fcc0b0",
+          "#fcede9"
+        ]
+      },
+      "tape-black": {
+        "role": "neutral",
+        "displayName": "Tape Black",
+        "canonical": "#111010",
+        "tonalRamp": [
+          "#272525",
+          "#444040",
+          "#615b5b",
+          "#7e7777",
+          "#9c9696",
+          "#bab5b5",
+          "#d7d5d5",
+          "#f3f2f2"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#999999",
+          "#b8b8b8",
+          "#d6d6d6",
+          "#f2f2f2"
+        ]
+      },
+      "paper-dark": {
+        "role": "neutral",
+        "displayName": "Paper Dark",
+        "canonical": "#131211",
+        "tonalRamp": [
+          "#282625",
+          "#46423f",
+          "#645e59",
+          "#817a74",
+          "#9f9993",
+          "#bcb8b4",
+          "#d8d6d4",
+          "#f3f2f2"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#f5f4f3",
+        "tonalRamp": [
+          "#292623",
+          "#48423c",
+          "#675e56",
+          "#867a6f",
+          "#a29990",
+          "#beb8b1",
+          "#dad6d2",
+          "#f3f2f1"
+        ]
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Surface Dark",
+        "canonical": "#1d1b1a",
+        "tonalRamp": [
+          "#282625",
+          "#46413f",
+          "#635d59",
+          "#817874",
+          "#9f9793",
+          "#bbb6b4",
+          "#d8d5d4",
+          "#f3f2f2"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#e3e1df",
+        "tonalRamp": [
+          "#282624",
+          "#47423e",
+          "#655e58",
+          "#837a72",
+          "#a09992",
+          "#bcb8b3",
+          "#d9d6d3",
+          "#f3f2f2"
+        ]
+      },
+      "line-dark": {
+        "role": "neutral",
+        "displayName": "Line Dark",
+        "canonical": "#33302e",
+        "tonalRamp": [
+          "#282625",
+          "#46423f",
+          "#635d59",
+          "#817974",
+          "#9e9894",
+          "#bbb7b4",
+          "#d8d6d4",
+          "#f3f2f2"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#161413",
+        "tonalRamp": [
+          "#282624",
+          "#47413d",
+          "#655c57",
+          "#837771",
+          "#a09792",
+          "#bdb6b2",
+          "#d9d5d3",
+          "#f3f2f2"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink Dark",
+        "canonical": "#f4f2f0",
+        "tonalRamp": [
+          "#2b2622",
+          "#4d4238",
+          "#6d5e50",
+          "#8d7a68",
+          "#a99989",
+          "#c3b8ad",
+          "#dcd6d0",
+          "#f4f2f1"
+        ]
+      },
+      "ink-quiet": {
+        "role": "neutral",
+        "displayName": "Ink Quiet",
+        "canonical": "#64605d",
+        "tonalRamp": [
+          "#272625",
+          "#454240",
+          "#625e5b",
+          "#7f7a76",
+          "#9d9895",
+          "#bab7b5",
+          "#d8d6d5",
+          "#f3f2f2"
+        ]
+      },
+      "ink-quiet-dark": {
+        "role": "neutral",
+        "displayName": "Ink Quiet Dark",
+        "canonical": "#a8a29e",
+        "tonalRamp": [
+          "#282625",
+          "#46423f",
+          "#635d59",
+          "#817974",
+          "#9f9893",
+          "#bbb7b4",
+          "#d8d6d4",
+          "#f3f2f2"
+        ]
+      },
+      "wave": {
+        "role": "neutral",
+        "displayName": "Wave",
+        "canonical": "#a39d98",
+        "tonalRamp": [
+          "#282625",
+          "#46423f",
+          "#645e59",
+          "#817a73",
+          "#9f9893",
+          "#bcb7b4",
+          "#d9d6d4",
+          "#f3f2f2"
+        ]
+      },
+      "wave-dark": {
+        "role": "neutral",
+        "displayName": "Wave Dark",
+        "canonical": "#77706b",
+        "tonalRamp": [
+          "#282625",
+          "#46423f",
+          "#635e59",
+          "#817974",
+          "#9e9894",
+          "#bbb7b4",
+          "#d8d6d4",
+          "#f3f2f2"
+        ]
+      },
+      "danger": {
+        "role": "neutral",
+        "displayName": "Danger",
+        "canonical": "#b3123a",
+        "tonalRamp": [
+          "#3f0d1a",
+          "#780c27",
+          "#ab1138",
+          "#de1648",
+          "#ec466f",
+          "#f27d9a",
+          "#f8b5c5",
+          "#fbeaee"
+        ]
+      },
+      "danger-dark": {
+        "role": "neutral",
+        "displayName": "Danger Dark",
+        "canonical": "#ff7d97",
+        "tonalRamp": [
+          "#450814",
+          "#85001b",
+          "#bd0026",
+          "#f50031",
+          "#ff335c",
+          "#ff708d",
+          "#ffadbe",
+          "#fce8ec"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The one line that greets signed-out visitors."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page and shelf headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Track titles, section headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descriptions and comments."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons and tags."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 6px 20px -4px rgb(0 0 0 / 0.28)",
+        "purpose": "Menus, dialogs, the queue and toasts."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "Controls and toasts."
+      },
+      {
+        "name": "wave-rise",
+        "value": "520ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The hero waveform rising once."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "760px"
+      },
+      {
+        "name": "tablet",
+        "value": "900px"
+      },
+      {
+        "name": "laptop",
+        "value": "1080px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Solid button",
+      "kind": "button",
+      "refersTo": "button-solid",
+      "description": "The main action.",
+      "html": "<button class=\"ds-b ds-solid\">Save</button>",
+      "css": ".ds-b{font:600 13px/1 Overpass,system-ui,sans-serif;min-height:34px;padding:0 14px;border-radius:3px;border:1px solid transparent;cursor:pointer}.ds-b:focus-visible{outline:2px solid #161413;outline-offset:2px}.ds-b:active{translate:0 1px}.ds-solid{background:#161413;color:#fff}.ds-solid:hover{background:#3d3a38}"
+    },
+    {
+      "name": "Plain button",
+      "kind": "button",
+      "description": "Everything else.",
+      "html": "<button class=\"ds-b ds-plain\">Share</button>",
+      "css": ".ds-b{font:600 13px/1 Overpass,system-ui,sans-serif;min-height:34px;padding:0 14px;border-radius:3px;border:1px solid transparent;cursor:pointer}.ds-b:focus-visible{outline:2px solid #161413;outline-offset:2px}.ds-b:active{translate:0 1px}.ds-plain{background:#fff;color:#161413;border-color:#e3e1df}.ds-plain:hover{border-color:#8a8580}"
+    },
+    {
+      "name": "Light button",
+      "kind": "button",
+      "refersTo": "button-light",
+      "description": "The main action on dark bars and heroes.",
+      "html": "<button class=\"ds-b ds-light\">Create account</button>",
+      "css": ".ds-b{font:600 13px/1 Overpass,system-ui,sans-serif;min-height:34px;padding:0 14px;border-radius:3px;border:1px solid transparent;cursor:pointer}.ds-b:focus-visible{outline:2px solid #161413;outline-offset:2px}.ds-b:active{translate:0 1px}.ds-light{background:#f4f2f0;color:#161413}.ds-light:hover{background:#fff}"
+    },
+    {
+      "name": "Play button",
+      "kind": "custom",
+      "refersTo": "play-button",
+      "description": "Starts sound.",
+      "html": "<button class=\"ds-play\" aria-label=\"Play\"><svg viewBox=\"0 0 24 24\" width=\"20\" fill=\"#fff\"><path d=\"M7 4v16l13-8z\"/></svg></button>",
+      "css": ".ds-play{width:40px;height:40px;border:0;border-radius:50%;background:#ff4a1c;display:grid;place-items:center;cursor:pointer;transition:transform 150ms}.ds-play:hover{transform:scale(1.05)}.ds-play:active{transform:scale(.97)}.ds-play:focus-visible{outline:2px solid #161413;outline-offset:2px}"
+    },
+    {
+      "name": "Title label",
+      "kind": "custom",
+      "refersTo": "title-label",
+      "description": "Titles over artwork.",
+      "html": "<span class=\"ds-label\">Stairwell Hymn</span>",
+      "css": ".ds-label{display:inline-block;background:#111010;color:#f4f2f0;padding:4px 8px;font:400 28px/1.2 Overpass,system-ui,sans-serif}"
+    },
+    {
+      "name": "Tag",
+      "kind": "chip",
+      "description": "Genres and tags.",
+      "html": "<a class=\"ds-tag\" href=\"#\">#ambient</a>",
+      "css": ".ds-tag{display:inline-block;padding:5px 9px;border-radius:99px;background:#eae8e6;color:#161413;font:600 12px/1.2 Overpass,system-ui,sans-serif;text-decoration:none}.ds-tag:hover{background:#dcd9d6}.ds-tag:focus-visible{outline:2px solid #161413}"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "description": "Label above, border at 3:1.",
+      "html": "<label class=\"ds-f\">Title<input value=\"Night shift\"></label>",
+      "css": ".ds-f{display:grid;gap:6px;font:600 13px/1.3 Overpass,system-ui,sans-serif}.ds-f input{height:40px;padding:0 10px;border:1px solid #8a8580;border-radius:3px;font:400 16px Overpass,system-ui,sans-serif}.ds-f input:focus-visible{outline:2px solid #161413}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Record Shop Counter",
+    "overview": "Someone who knows SoundCloud should be at home in a second: a black bar on top, artwork on the left, a round orange play button, a waveform to click on, the player along the bottom. The interface is a counter. The records are what people came for, so the artwork and the sound carry the colour and everything around them stays black, white and quiet.\n\nThe page is flat paper with thin rules. It never turns into a dashboard of rounded cards, and it never explains itself where a play button would do.",
+    "keyCharacteristics": [
+      "The waveform is the largest and most colourful object wherever a track is the subject",
+      "One vermilion, and it always means sound or something you did to it",
+      "Square artwork, round people",
+      "White on solid black labels over artwork",
+      "Light and dark are equals and follow the device"
+    ],
+    "rules": [
+      {
+        "name": "The Sound Only Rule",
+        "body": "Vermilion marks play, progress and what you liked, reposted or followed. Sign-up buttons, links and promotions never use it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Cover Leads Rule",
+        "body": "Colour behind a track comes from its own artwork, enlarged, blurred and darkened to 42%, so white bars and text read on any cover and played bars still show on an orange one.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do let artwork and waveforms carry the colour.",
+      "Do keep the player running through every navigation.",
+      "Do check new work in both themes, at 320px, and with the keyboard.",
+      "Do say which server failed when something from another server does."
+    ],
+    "donts": [
+      "Don't use vermilion for anything but sound and your own reactions to it.",
+      "Don't put feed rows in cards, or round the artwork.",
+      "Don't use SoundCloud's name, logo or images.",
+      "Don't replace the solid black labels with gradients or glass."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "80d0230478a65e1b148cff00dcae161c3f429a8485f89684cbfe21e08cc9cf2f"
+  }
+}

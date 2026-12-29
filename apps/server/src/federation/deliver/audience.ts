@@ -1,0 +1,31 @@
+import { and, eq, isNotNull, isNull, type SQL, sql } from "drizzle-orm";
+
+import type { App } from "../../app.ts";
+import { follows, users } from "../../db/schema/index.ts";
+import type { TrackRow } from "../../present/index.ts";
+
+export const remoteUsers = (app: App, where: SQL) =>
+  app.db
+    .select({ id: users.id, apId: users.apId, inbox: users.inbox, sharedInbox: users.sharedInbox })
+    .from(users)
+    .where(and(isNotNull(users.domain), isNull(users.suspendedAt), isNull(users.deletedAt), where));
+
+export const remoteFollowers = (app: App, userId: string) =>
+  remoteUsers(
+    app,
+    sql`${users.id} in (select f.follower_id from ${follows} f where f.followee_id = ${userId} and f.accepted)`,
+  );
+
+/** People elsewhere who may hold a copy: followers, and whoever reacted. */
+export const trackAudience = (app: App, track: TrackRow) =>
+  remoteUsers(
+    app,
+    sql`${users.id} in (
+      select f.follower_id from ${follows} f where f.followee_id = ${track.userId} and f.accepted
+      union select l.user_id from likes l where l.track_id = ${track.id}
+      union select r.user_id from reposts r where r.track_id = ${track.id}
+      union select c.user_id from comments c where c.track_id = ${track.id})`,
+  );
+
+export const getUser = async (app: App, id: string) =>
+  (await app.db.select().from(users).where(eq(users.id, id)))[0];

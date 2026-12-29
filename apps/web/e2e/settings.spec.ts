@@ -1,0 +1,135 @@
+import { expect, open, test } from "./fixtures";
+
+const svg = {
+  name: "logo.svg",
+  mimeType: "image/svg+xml",
+  buffer: Buffer.from(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#7fd1ff"/></svg>',
+  ),
+};
+
+test("settings are separate pages, and each one saves on its own", async ({ page, signIn }) => {
+  await signIn("mara");
+  await open(page, "/settings");
+  const tabs = page.getByRole("navigation", { name: "Settings pages" });
+  await expect(tabs.getByRole("link")).toHaveText([
+    "Profile",
+    "Privacy",
+    "Uploads",
+    "Email and password",
+    "Delete account",
+  ]);
+  await tabs.getByRole("link", { name: "Privacy" }).click();
+  await expect(page).toHaveURL("/settings/privacy");
+  await expect(page.getByLabel("Display name")).toHaveCount(0);
+  await page.getByLabel("Approve followers yourself").check();
+  await tabs.getByRole("link", { name: "Uploads" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Keep editing" }).click();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator(".toast")).toContainText("Saved.");
+  await tabs.getByRole("link", { name: "Uploads" }).click();
+  await page.getByLabel("License for new tracks").selectOption("cc-by");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator(".toast").last()).toContainText("Saved.");
+  await page.reload();
+  await expect(page.getByLabel("License for new tracks")).toHaveValue("cc-by");
+  await open(page, "/settings/privacy");
+  await expect(page.getByLabel("Approve followers yourself")).toBeChecked();
+});
+
+test("on a phone, every settings page is in view", async ({ page, signIn }) => {
+  await signIn("mara");
+  await page.setViewportSize({ width: 320, height: 700 });
+  await open(page, "/settings");
+  for (const link of await page
+    .getByRole("navigation", { name: "Settings pages" })
+    .getByRole("link")
+    .all())
+    await expect(link).toBeInViewport({ ratio: 0.99 });
+});
+
+test("an account is deleted only with the right password", async ({ page, signIn }) => {
+  await signIn("mara");
+  await open(page, "/settings/delete");
+  await page.getByLabel("Your password").fill("wrong-password");
+  await page.getByRole("button", { name: "Delete account" }).click();
+  await expect(page.getByLabel("Your password")).toHaveAttribute("aria-invalid", "true");
+});
+
+test("an admin renames the server and describes it", async ({ page, signIn, browser, baseURL }) => {
+  await signIn("ada");
+  await open(page, "/feed");
+  await page.getByRole("button", { name: "Your account" }).click();
+  await page.getByRole("menuitem", { name: "Server settings" }).click();
+  await expect(page).toHaveURL("/admin");
+  await page.getByLabel("Server name").fill("Night Shift");
+  await page.getByLabel("Description").fill("Music made after midnight.");
+  await page.getByLabel("Contact email").fill("");
+  await expect(page.getByLabel("Main language")).toHaveValue("en");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator(".logo")).toHaveText("Night Shift");
+  await expect(page).toHaveTitle("Server settings | Night Shift");
+
+  const visitor = await browser.newPage({ baseURL });
+  await open(visitor, "/");
+  await expect(visitor.getByRole("heading", { level: 1 })).toContainText("Night Shift");
+  await expect(visitor.getByText("Music made after midnight.").first()).toBeVisible();
+  await visitor.close();
+});
+
+test("an admin sets a logo, and a failed one is not shown", async ({ page, signIn, mock }) => {
+  await signIn("ada");
+  await open(page, "/admin/logo");
+  const file = page.locator(".picker input[type=file]");
+  await mock("fail=1");
+  await file.setInputFiles(svg);
+  await expect(page.locator(".toast")).toBeVisible();
+  await expect(page.locator(".picker-face img")).toHaveCount(0);
+
+  await file.setInputFiles(svg);
+  const logo = page.locator("img.mark");
+  await expect(logo).toBeVisible();
+  const src = (await logo.getAttribute("src"))!;
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", src);
+  const manifest = await (await page.request.get("/site.webmanifest")).json();
+  expect(manifest.icons).toHaveLength(1);
+  await page.getByRole("button", { name: "Remove logo" }).click();
+  await expect(logo).toHaveCount(0);
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "/favicon.svg");
+});
+
+test("an admin closes sign-ups", async ({ page, signIn, browser, baseURL }) => {
+  await signIn("ada");
+  await open(page, "/admin/sign-ups");
+  await page.getByLabel("Let anyone create an account").uncheck();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator(".toast")).toContainText("Saved.");
+  const visitor = await browser.newPage({ baseURL });
+  await open(visitor, "/register");
+  await expect(visitor.getByRole("heading", { name: "Registration is closed" })).toBeVisible();
+  await visitor.close();
+});
+
+test("an admin builds a team; others can't see these pages", async ({ page, signIn }) => {
+  await signIn("ada");
+  await open(page, "/admin/team");
+  const people = page.locator(".blocks li");
+  await expect(people).toHaveCount(1);
+  await expect(people.first()).toContainText("Admin, you");
+  await page.getByLabel("Username").fill("nobody_here");
+  await page.getByRole("button", { name: "Add to team" }).click();
+  await expect(page.getByLabel("Username")).toHaveAttribute("aria-invalid", "true");
+  await page.getByLabel("Username").fill("@listener");
+  await page.getByRole("button", { name: "Add to team" }).click();
+  await expect(people).toHaveCount(2);
+
+  await signIn("listener");
+  expect((await page.goto("/moderation"))!.status()).toBe(200);
+  expect((await page.goto("/admin"))!.status()).toBe(403);
+  await expect(page.getByRole("link", { name: "Logo" })).toHaveCount(0);
+
+  await signIn("ada");
+  await open(page, "/admin/team");
+  await people.getByRole("button", { name: /^Remove/ }).click();
+  await expect(people).toHaveCount(1);
+});

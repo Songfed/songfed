@@ -1,0 +1,44 @@
+@layer pages {
+  @media (max-width: 760px) {
+    .row-2,
+    .track-form,
+    .images {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .track-form .picker,
+    .images .picker.is-round {
+      max-width: 200px;
+    }
+    .drop {
+      padding: 40px 16px;
+    }
+    .card-art .play {
+      opacity: 1;
+      inset: auto 8px 8px auto;
+      width: 40px !important;
+      height: 40px !important;
+      font-size: 18px !important;
+    }
+    .mini-art .play {
+      opacity: 1;
+    }
+    .check {
+      padding-block: 3px;
+    }
+    .note-kind {
+      display: none;
+    }
+    .note-row {
+      grid-template-columns: 40px minmax(0, 1fr) auto;
+      padding-inline: 0;
+    }
+    .note-row.is-new {
+      margin-inline: calc(var(--gutter) * -1);
+      padding-inline: var(--gutter);
+    }
+    .requests li {
+      flex-wrap: wrap;
+      padding-inline: 0;
+    }
+  }
+}

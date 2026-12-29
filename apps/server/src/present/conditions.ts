@@ -1,0 +1,28 @@
+import { and, eq, type SQL, sql } from "drizzle-orm";
+
+import { blocks, type comments, tracks, users } from "../db/schema/index.ts";
+import type { ViewerId } from "./rows.ts";
+
+export const activeUser = sql`(${users.suspendedAt} is null and ${users.deletedAt} is null and ${users.kind} <> 'instance')`;
+
+/** No block between the viewer and the user, in either direction. */
+export function notBlocked(
+  viewer: ViewerId,
+  userId: SQL | typeof users.id | typeof comments.userId = users.id,
+) {
+  if (!viewer) return sql`true`;
+  return sql`not exists (select 1 from ${blocks} b where (b.blocker_id = ${viewer} and b.blocked_id = ${userId}) or (b.blocker_id = ${userId} and b.blocked_id = ${viewer}))`;
+}
+
+/** Tracks that may appear in lists for this viewer. Needs users joined as the owner. */
+export const listedTrack = (viewer: ViewerId) =>
+  and(
+    eq(tracks.visibility, "public"),
+    eq(tracks.state, "ready"),
+    activeUser,
+    notBlocked(viewer),
+  ) as SQL;
+
+/** Tracks that the viewer may open. Needs users joined as the owner. */
+export const viewableTrack = (viewer: ViewerId) =>
+  sql`((${tracks.visibility} <> 'private' and ${tracks.state} = 'ready' and ${activeUser})${viewer ? sql` or ${tracks.userId} = ${viewer}` : sql``})`;

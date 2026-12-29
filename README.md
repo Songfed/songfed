@@ -1,0 +1,54 @@
+# Songfed
+
+An open source place to publish and discover music, connected to the fediverse. Upload tracks, get a waveform with timed comments, make playlists, and follow people on any server that speaks ActivityPub. Anyone can run their own server.
+
+## Try it on your computer
+
+You need [Node.js](https://nodejs.org) 22.18 or newer. PostgreSQL and ffmpeg come with the packages.
+
+```sh
+git clone https://github.com/Songfed/songfed.git
+cd songfed
+corepack enable        # once, to get pnpm; or: npm install -g pnpm@10
+pnpm install
+pnpm demo
+```
+
+This starts two servers that talk to each other, filled with generated music, and prints their addresses and logins. Everything it stores is in `data/demo`.
+
+## Run your own server
+
+See [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md). In short: copy `.env.example` to `.env`, fill in two values, and run `docker compose up -d --build`.
+
+## Work on it
+
+| Command                       | What it does                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------- |
+| `pnpm demo`                   | Everything together, with demo content                                          |
+| `pnpm dev`                    | Server and web UI, restarting on changes (needs your own PostgreSQL and ffmpeg) |
+| `pnpm test`                   | Unit and federation tests; they start their own PostgreSQL                      |
+| `pnpm typecheck`, `pnpm lint` | Types and style                                                                 |
+| `pnpm openapi`                | Rebuild the API description after changing the contract                         |
+
+- [Website](https://songfed.org), with its code in [its own repository](https://github.com/Songfed/songfed-website)
+- [Architecture](docs/ARCHITECTURE.md): how the parts fit together
+- [API](docs/API.md): for apps and bots
+- [Translating](docs/TRANSLATING.md): how to add a language, and where texts belong
+- [Roadmap](ROADMAP.md): what comes next
+- [Contributing](CONTRIBUTING.md) and [security](SECURITY.md)
+
+## Fediverse support
+
+Tested with real Mastodon 5.0, GoToSocial 0.22 and Funkwhale 2.0 servers on a private network. Mastodon works both ways: people there can follow, play, favourite, boost and reply. GoToSocial and Funkwhale work in part. [What works with which server](docs/FEDERATION.md)
+
+## RSS
+
+Every artist has a feed at `/@name/feed.xml`, and every public playlist at `/@name/sets/playlist/feed.xml`. The audio is included, so podcast apps can play them. Only public tracks are in a feed: the newest 100 of an artist, or the whole playlist in its order.
+
+## Written with AI
+
+Most of this code was written with AI (Claude), directed and tested by Tigran. Commits name it in a `Co-Authored-By` line. If you find a mistake, please [open an issue](https://github.com/Songfed/songfed/issues).
+
+## License
+
+[AGPL-3.0-or-later](LICENSE). If you change it and let others use it over a network, share your changes.

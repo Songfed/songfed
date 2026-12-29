@@ -1,0 +1,174 @@
+@layer components {
+  /* Menus and dialogs */
+  .menu {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    min-width: 190px;
+    max-width: min(300px, calc(100vw - 16px));
+    max-height: calc(100dvh - 16px);
+    overflow: auto;
+    padding: 5px 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--page);
+    color: var(--text);
+    box-shadow: var(--shadow);
+    font-size: var(--fs-ui);
+    font-weight: 400;
+  }
+  .on-dark .menu {
+    color-scheme: light dark;
+  }
+  :root[data-theme="light"] .on-dark .menu {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] .on-dark .menu {
+    color-scheme: dark;
+  }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 14px;
+    text-align: left;
+  }
+  .menu-item svg {
+    font-size: var(--fs-lead);
+    color: var(--text-2);
+    flex: none;
+  }
+  .menu-item:hover {
+    background: var(--surface);
+    text-decoration: none;
+    outline: none;
+  }
+  .menu-item:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: -2px;
+  }
+  .menu-item[aria-current] {
+    background: var(--surface-2);
+    font-weight: 700;
+  }
+  .menu-item[aria-current] svg {
+    color: var(--text);
+  }
+  .menu .has-line {
+    position: relative;
+    margin-top: 11px;
+  }
+  .menu .has-line::before {
+    content: "";
+    position: absolute;
+    inset: -6px 0 auto;
+    border-top: 1px solid var(--line);
+  }
+  .menu-switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 40px;
+    padding: 4px 10px 4px 14px;
+  }
+  .switch {
+    display: flex;
+    padding: 2px;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+  }
+  .switch button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 28px;
+    border-radius: 2px;
+    color: var(--text-2);
+    font-size: var(--fs-md);
+  }
+  .switch button:hover {
+    color: var(--text);
+  }
+  .switch button:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: -2px;
+  }
+  .switch [aria-checked="true"] {
+    background: var(--text);
+    color: var(--page);
+  }
+  .switch [aria-checked="true"]:hover {
+    color: var(--page);
+  }
+  .switch [aria-checked="true"]:focus-visible {
+    outline-color: var(--page);
+    outline-offset: -4px;
+  }
+  @media (pointer: coarse) {
+    .switch button {
+      width: 44px;
+      height: 36px;
+    }
+  }
+  .menu-item.is-danger,
+  .menu-item.is-danger svg {
+    color: var(--danger);
+  }
+  .menu-head {
+    padding: 8px 14px 10px;
+    margin-bottom: 5px;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+  }
+  .menu-head span {
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
+  .dialog {
+    margin: auto;
+    width: min(480px, calc(100vw - 32px));
+    max-height: calc(100dvh - 48px);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--page);
+    color: var(--text);
+    box-shadow: var(--shadow);
+    font-size: var(--fs-md);
+    white-space: normal;
+  }
+  .dialog::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+  .dialog-in {
+    padding: 20px 24px 24px;
+    display: grid;
+    gap: 14px;
+  }
+  .dialog header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .dialog h2 {
+    font-size: var(--fs-lg);
+    padding-top: 6px;
+  }
+  .dialog header .icon-btn {
+    margin-right: -8px;
+  }
+  .dialog-actions,
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dialog-actions {
+    justify-content: flex-end;
+    margin-top: 6px;
+  }
+}

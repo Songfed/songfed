@@ -1,0 +1,86 @@
+@layer pages {
+  .drop {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    padding: 60px 24px;
+    border: 2px dashed var(--line-strong);
+    border-radius: var(--radius-lg);
+    text-align: center;
+    transition:
+      background-color 150ms,
+      border-color 150ms;
+  }
+  .drop > svg {
+    font-size: 3rem;
+  }
+  .drop > p {
+    color: var(--text-2);
+  }
+  .drop > .form-error {
+    color: var(--danger);
+  }
+  .drop.is-over {
+    background: var(--surface);
+    border-color: var(--hot);
+  }
+  .drop + .note {
+    margin-top: 16px;
+    max-width: 68ch;
+  }
+  .drop + .note a {
+    text-decoration: underline;
+  }
+  .upload-status {
+    position: sticky;
+    top: calc(var(--header-h) + 8px);
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 12px 14px;
+    margin-bottom: 26px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    font-size: var(--fs-ui);
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+  }
+  .upload-name {
+    flex: 1;
+    min-width: 160px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+  .upload-name svg {
+    font-size: var(--fs-lg);
+    color: var(--ok);
+    flex: none;
+  }
+  .upload-status.is-error,
+  .upload-status.is-error .upload-name svg {
+    color: var(--danger);
+  }
+  .upload-status progress {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: 3px;
+    appearance: none;
+    border: 0;
+    background: var(--line);
+  }
+  .upload-status progress::-webkit-progress-bar {
+    background: var(--line);
+  }
+  .upload-status progress::-webkit-progress-value {
+    background: var(--hot);
+    transition: width 200ms;
+  }
+  .upload-status progress::-moz-progress-bar {
+    background: var(--hot);
+  }
+}

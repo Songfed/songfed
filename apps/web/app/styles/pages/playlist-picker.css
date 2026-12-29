@@ -1,0 +1,45 @@
+@layer pages {
+  .pick-list {
+    display: grid;
+    gap: 8px;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+  .pick-list label {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+    padding: 4px 6px;
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .pick-list label:hover {
+    background: var(--surface);
+  }
+  .pick-list label > span {
+    min-width: 0;
+  }
+  .pick-list b {
+    font-weight: 600;
+  }
+  .pick-list small {
+    display: block;
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
+  .pick-list input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+  }
+  .set-art {
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr);
+    gap: 0 14px;
+    align-items: center;
+  }
+  .set-art .label {
+    grid-column: 1 / -1;
+  }
+}

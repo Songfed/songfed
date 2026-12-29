@@ -1,0 +1,17 @@
+@layer pages {
+  .auth {
+    max-width: calc(420px + var(--gutter) * 2);
+    padding-top: 56px;
+  }
+  .auth h1 {
+    font-size: var(--fs-2xl);
+    margin-bottom: 6px;
+  }
+  .auth p {
+    font-size: var(--fs-ui);
+  }
+  .auth .intent {
+    margin-top: -10px;
+    font-size: var(--fs-md);
+  }
+}

@@ -1,0 +1,91 @@
+/* The server's own name and logo, and the pages where an admin changes them. */
+@layer pages {
+  .logo {
+    min-width: 0;
+  }
+  .logo span {
+    max-width: 14rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.4;
+  }
+  .top-side,
+  .top-nav {
+    flex: none;
+  }
+  img.mark {
+    object-fit: contain;
+  }
+
+  .prose-links a {
+    text-decoration: underline;
+  }
+
+  .logo-settings {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  /* On the colour of the top bar, so a logo that can't be seen there can't be seen here either. */
+  .logo-settings .picker-face {
+    background: var(--bar);
+    color: var(--bar-text);
+  }
+  .logo-settings .picker-face > img {
+    inset: 24px 44px auto;
+    width: calc(100% - 88px);
+    height: calc(100% - 88px);
+    object-fit: contain;
+  }
+  .logo-settings .picker-face > .mark {
+    position: absolute;
+    top: 24px;
+    width: calc(100% - 88px);
+    height: calc(100% - 88px);
+  }
+  .logo-settings .picker-face > span:last-child {
+    background: #3a3634;
+  }
+  .logo-help {
+    display: grid;
+    gap: 10px;
+    max-width: 52ch;
+  }
+
+  .team-roles {
+    max-width: 60ch;
+    margin-bottom: 18px;
+  }
+  .team-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .team-tools select {
+    min-height: 32px;
+    padding: 4px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--page);
+    font-size: var(--fs-ui);
+  }
+
+  @media (max-width: 760px) {
+    /* Two rows when needed, so that no page is hidden past the edge. */
+    .settings > .tabs {
+      flex-wrap: wrap;
+      column-gap: 18px;
+    }
+    .logo-settings {
+      grid-template-columns: minmax(0, 200px);
+    }
+    .logo-help {
+      width: calc(100vw - var(--gutter) * 2);
+    }
+    .team-tools select {
+      min-height: 36px;
+      font-size: 1rem;
+    }
+  }
+}

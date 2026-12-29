@@ -1,0 +1,68 @@
+# Run your own server
+
+## What you need
+
+- A Linux machine with [Docker](https://docs.docker.com/engine/install/) and its Compose plugin. The four parts together used about 310 MB of memory at their peak while one 460 MB file was uploaded and converted. Plan for 1 GB to run it and 2 GB to build it.
+- About 3 GB of disk for the software, plus your music. Each track is stored twice: the original and an MP3 for listening.
+- A domain name that points to the machine, with ports 80 and 443 open. **Pick the domain carefully: other servers remember it, so it can't change later.**
+
+## Start
+
+```sh
+cp .env.example .env
+# Set DOMAIN and POSTGRES_PASSWORD in .env, then:
+docker compose up -d --build
+docker compose exec server node src/cli.ts create-user yourname you@example.com --role admin
+```
+
+The last command prints your password. Open `https://your-domain` and sign in. HTTPS certificates are set up for you.
+
+Then open **Server settings** in the menu under your picture. There you set the server's name, logo, description, contact address and main language, open or close sign-ups, and choose who helps you run it. What you save there wins over `INSTANCE_NAME`, `INSTANCE_DESCRIPTION`, `CONTACT_EMAIL` and `REGISTRATION_OPEN` in `.env`.
+
+With `SMTP_URL`, people confirm their address before they can upload or comment. Without it, no emails are sent: people can still sign up, but can't reset a forgotten password themselves. Run `docker compose exec server node src/cli.ts reset-password theirname` for them.
+
+## Update
+
+Make a backup first. Then get the new version of the code and run:
+
+```sh
+docker compose up -d --build
+```
+
+The database is updated when the server starts.
+
+## Back up and restore
+
+Three things matter: the database, the media and your `.env`. Keep them somewhere other than this machine.
+
+```sh
+# Back up
+docker compose exec -T database pg_dump -U app -Fc app > database.dump
+docker compose cp server:/data/media ./media-backup
+
+# Restore, on a machine where the services were started once
+docker compose stop server web
+docker compose exec -T database dropdb -U app app
+docker compose exec -T database createdb -U app app
+docker compose exec -T database pg_restore -U app -d app --no-owner < database.dump
+docker compose cp ./media-backup/. server:/data/media
+docker compose run --rm --user root --entrypoint chown server -R node:node /data
+docker compose up -d
+```
+
+## Keep an eye on it
+
+- `docker compose logs -f server` shows what happens. Each line is JSON.
+- `https://your-domain/readyz` answers 200 while the server and its database work. Point your uptime monitor there.
+- Reports from people are in the admin pages, where you can also suspend accounts and block other servers.
+
+- Uploads stop when less than 1 GB is free on the disk, so that the database keeps working. Change this with `MIN_FREE_BYTES`.
+- After a crash or restart, a file that was being converted starts again within about two minutes.
+
+## Store media elsewhere
+
+Set the `S3_` values in `.env` to use any S3-compatible storage. Do this before the first upload: files already on the machine are not moved.
+
+## Without Docker
+
+Run `pnpm install`, `pnpm --filter @app/web build`, then `node src/main.ts` in `apps/server` and `NODE_ENV=production node server.ts` in `apps/web`. You need PostgreSQL (tested with 18) and ffmpeg. Settings are the same as in `.env.example`, plus `PUBLIC_URL` and `DATABASE_URL`. Set `TRUST_PROXY=true` only when a reverse proxy of yours is the only way in, and have it set `X-Forwarded-For`.

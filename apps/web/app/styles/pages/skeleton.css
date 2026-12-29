@@ -1,0 +1,17 @@
+@layer pages {
+  .skeleton-rows {
+    display: grid;
+    gap: 8px;
+  }
+  .skeleton-rows i {
+    height: 40px;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    animation: pulse 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes pulse {
+    to {
+      opacity: 0.45;
+    }
+  }
+}

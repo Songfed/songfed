@@ -1,0 +1,224 @@
+@layer components {
+  /* Shelves, grids and lists */
+  .shelf {
+    padding: 24px 0 8px;
+  }
+  .shelf + .shelf {
+    border-top: 1px solid var(--line);
+  }
+  .page-title + .shelf {
+    padding-top: 4px;
+  }
+  .shelf > header,
+  .result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  .shelf h2,
+  .result-head h2 {
+    font-size: var(--fs-xl);
+  }
+  .shelf header a,
+  .result-head a,
+  .side-block header a {
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+  }
+  .shelf-row {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 172px;
+    gap: 18px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding: 4px 4px 14px;
+    margin: -4px -4px 0;
+    scroll-padding-inline: 4px;
+    scrollbar-width: thin;
+  }
+  .shelf-nav {
+    display: flex;
+    align-self: center;
+    margin: -8px 0 -8px auto;
+  }
+  .shelf-nav.is-idle {
+    visibility: hidden;
+  } /* keeps its place, as only the browser knows if the row scrolls */
+  .shelf-row > * {
+    scroll-snap-align: start;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+    gap: 26px 18px;
+    padding: 24px 0;
+  }
+  .card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .card-art {
+    position: relative;
+    margin-bottom: 8px;
+  }
+  .card-art .play {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    opacity: 0;
+    transition:
+      opacity 150ms,
+      background-color 150ms,
+      transform 150ms var(--ease);
+  }
+  .card-art:hover .play,
+  .card .play:focus-visible,
+  .card.is-current .play {
+    opacity: 1;
+  }
+  /* The note makes room for the button that lands on it. */
+  .card-art .is-drawn > svg {
+    transition: opacity 150ms;
+  }
+  @media (min-width: 761px) {
+    .card-art:hover .is-drawn > svg,
+    .card-art:has(.play:focus-visible) .is-drawn > svg,
+    .card.is-current .is-drawn > svg {
+      opacity: 0;
+    }
+  }
+  .card-title {
+    font-weight: 600;
+    line-height: 1.3;
+    font-size: var(--fs-md);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .card.is-current .card-title {
+    color: var(--hot-text);
+  }
+  .card .byline {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 6px;
+  }
+  .card .server {
+    margin-left: 0;
+  }
+  .card-note {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    color: var(--text-2);
+    font-size: var(--fs-xs);
+    margin-top: 3px;
+  }
+  .people {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 26px 18px;
+    padding: 24px 0;
+    text-align: center;
+  }
+  .people li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: start;
+    gap: 2px;
+    min-width: 0;
+  }
+  .people .avatar {
+    margin-bottom: 6px;
+  }
+  .people .handle {
+    justify-self: stretch;
+  } /* Safari lets a centred one overflow */
+  .people .byline {
+    color: var(--text);
+    font-size: var(--fs-md);
+    font-weight: 600;
+  }
+  .handle {
+    overflow-wrap: anywhere;
+    font-size: var(--fs-xs);
+  }
+  .lines {
+    padding: 8px 0;
+  }
+  .line {
+    display: grid;
+    grid-template-columns: 24px 36px minmax(0, 1fr) auto auto auto;
+    gap: 12px;
+    align-items: center;
+    min-height: 48px;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .line-art {
+    position: relative;
+  }
+  .line-art .play {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    opacity: 0;
+  }
+  .line:hover .play,
+  .line.is-current .play,
+  .line .play:focus-visible {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .line-art .play,
+    .mini-art .play {
+      opacity: 1;
+    }
+  }
+  .line-n {
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    text-align: right;
+  }
+  .line-text {
+    display: flex;
+    gap: 8px;
+    min-width: 0;
+    align-items: baseline;
+  }
+  .line-text .byline {
+    flex: 0 1 auto;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 40%;
+  }
+  .line-title {
+    flex: 1;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .line.is-current .line-title {
+    color: var(--hot-text);
+  }
+  .line-time {
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
+  .line-tools,
+  .actions.is-row {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+}

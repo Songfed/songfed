@@ -1,0 +1,21 @@
+@layer pages {
+  @media (prefers-reduced-motion: reduce) {
+    .toast,
+    .skeleton-rows i {
+      animation: none;
+    }
+    .play,
+    .play:hover:not(:disabled) {
+      transition: background-color 150ms;
+      transform: none;
+    }
+    .nav-progress.is-busy {
+      transition: none;
+    }
+    .play.is-loading svg,
+    .spin,
+    .processing.is-busy svg {
+      animation-duration: 2.4s;
+    }
+  }
+}

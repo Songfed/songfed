@@ -1,0 +1,93 @@
+@layer components {
+  /* Forms */
+  .stack {
+    display: grid;
+    gap: 18px;
+  }
+  .stack > * {
+    min-width: 0;
+  }
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .field {
+    display: grid;
+    gap: 6px;
+  }
+  .field > label,
+  legend,
+  .label {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    padding: 0;
+  }
+  legend,
+  .label {
+    margin-bottom: 8px;
+  }
+  :is(.field, .link-row) :is(input, textarea, select),
+  .comment-input input,
+  .search-big input {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--page);
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+  .field textarea {
+    resize: vertical;
+  }
+  :is(.field, .link-row, .comment-input) :is(input, textarea, select):focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: -1px;
+  }
+  .has-error :is(input, textarea, select) {
+    border-color: var(--danger);
+  }
+  ::placeholder {
+    color: var(--text-2);
+    opacity: 1;
+  }
+  .field-hint {
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
+  .field-error,
+  .form-error {
+    color: var(--danger);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  .form-error {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .check input {
+    width: 18px;
+    height: 18px;
+    margin: 2px 0 0;
+    flex: none;
+  }
+  .check small {
+    display: block;
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
+  .radios {
+    display: grid;
+    gap: 10px;
+  }
+}

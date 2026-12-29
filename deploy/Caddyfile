@@ -1,0 +1,7 @@
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy server:3000 {
+		# One address, set by us, so visitors can't make one up.
+		header_up X-Forwarded-For {remote_host}
+	}
+}

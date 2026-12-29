@@ -1,0 +1,29 @@
+import { fileURLToPath } from "node:url";
+
+import { drizzle } from "drizzle-orm/postgres-js";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
+import postgres from "postgres";
+
+import * as schema from "./schema/index.ts";
+
+export function connect(url: string, max: number) {
+  const client = postgres(url, { max, onnotice: () => {} });
+  return { client, db: drizzle(client, { schema }) };
+}
+
+export type Db = ReturnType<typeof connect>["db"];
+/** The database, or a transaction on it. */
+export type Tx = Db | Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+export async function runMigrations(url: string) {
+  const client = postgres(url, { max: 1, onnotice: () => {} });
+  try {
+    // Several instances may start at once; let one migrate at a time.
+    await client`select pg_advisory_lock(727274)`;
+    await migrate(drizzle(client), {
+      migrationsFolder: fileURLToPath(new URL("../../migrations", import.meta.url)),
+    });
+  } finally {
+    await client.end();
+  }
+}

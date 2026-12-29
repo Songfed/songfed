@@ -1,0 +1,223 @@
+@layer components {
+  /* Heroes */
+  .hero,
+  .profile-hero,
+  .welcome {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #2b2827;
+    color: #f4f2f0;
+  }
+  .hero :focus-visible,
+  .welcome :focus-visible,
+  .profile-hero :focus-visible {
+    outline-color: #fff;
+  }
+  /* The artwork, blurred until only its colours are left, dark enough for small text even on a white cover. */
+  .hero-bg {
+    position: absolute;
+    inset: -80px;
+    z-index: -1;
+    background-size: 190%;
+    background-position: 50% 42%;
+    filter: blur(46px) saturate(1.6) brightness(0.34);
+  }
+  .hero-bg.is-drawn {
+    inset: 0;
+    filter: none;
+    background: linear-gradient(
+      115deg,
+      oklch(0.4 0.06 var(--h)),
+      oklch(0.27 0.05 calc(var(--h) + 50))
+    );
+  }
+  .labels {
+    display: grid;
+    gap: 7px;
+    justify-items: start;
+    min-width: 0;
+  }
+  .labels > * > span {
+    background: #111010;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    padding: 3px 8px;
+  }
+  .labels h1 {
+    font-size: var(--fs-2xl);
+    font-weight: 400;
+    line-height: 1.5;
+    text-wrap: wrap;
+  }
+  .labels p {
+    font-size: var(--fs-lead);
+    line-height: 1.6;
+    color: #d8d3cf;
+  }
+  .labels .byline {
+    color: inherit;
+    font-size: inherit;
+  }
+  .labels .byline-name:hover {
+    color: #fff;
+  }
+  .labels p svg {
+    display: inline;
+    vertical-align: -2px;
+  }
+  .hero-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-rows: 1fr auto;
+    gap: 20px 30px;
+    padding-block: 30px;
+  }
+  .hero-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: start;
+  }
+  .hero-meta {
+    display: grid;
+    gap: 8px;
+    justify-items: end;
+    font-size: var(--fs-sm);
+  }
+  .hero-meta .tag,
+  .hero-meta .badge {
+    background: #111010;
+    color: #f4f2f0;
+  }
+  .hero-art {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+  .hero-wave {
+    align-self: end;
+    min-width: 0;
+  }
+  .hero .processing.is-busy {
+    color: #f4f2f0;
+  }
+  .hero :is(.processing.is-failed, .play-error) {
+    width: fit-content;
+    min-height: 0;
+    padding: 8px 12px;
+    background: #111010;
+    color: #ff7d97;
+  }
+  .hero .play-error .text-btn {
+    color: #f4f2f0;
+  }
+  .set-summary {
+    margin-bottom: 14px;
+    font-size: var(--fs-sm);
+  }
+  .set-summary,
+  .hero-meta time {
+    justify-self: end;
+    width: fit-content;
+    padding: 4px 8px;
+    background: #111010;
+    color: #f4f2f0;
+  }
+  .set-summary {
+    justify-self: start;
+    max-width: 100%;
+  }
+
+  .welcome-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+    gap: 36px 60px;
+    padding-block: 52px 28px;
+    align-items: center;
+  }
+  .welcome h1 {
+    font-size: 2.75rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    margin-bottom: 14px;
+  }
+  .welcome-copy > p {
+    max-width: 46ch;
+    font-size: var(--fs-lead);
+    color: #e6e1dd;
+  }
+  .welcome-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 22px 0 16px;
+  }
+  .welcome-copy .welcome-stats {
+    font-size: var(--fs-sm);
+    color: #d8d3cf;
+  }
+  .welcome-track {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 20px;
+    align-items: end;
+  }
+  .welcome-now {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+  }
+  .section-title {
+    font-size: var(--fs-lg);
+    margin: 4px 0 18px;
+  }
+  .hero-titles h2 {
+    font-size: var(--fs-xl);
+  }
+  .hero-titles .byline {
+    color: #d8d3cf;
+  }
+  .hero-titles .byline-name:hover {
+    color: #fff;
+  }
+  .welcome .wave {
+    grid-column: 1 / -1;
+  }
+
+  .profile-banner {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .profile-id {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    min-height: 260px;
+    padding-block: 30px;
+  }
+  .profile-id .avatar {
+    font-size: 4.5rem !important;
+  }
+  .profile-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .profile-bar .tabs {
+    border: 0;
+    margin-bottom: -1px;
+    min-width: 0;
+  }
+  .profile-actions {
+    display: flex;
+    gap: 6px;
+    flex: none;
+  }
+}

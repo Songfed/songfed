@@ -1,0 +1,54 @@
+@layer pages {
+  @media (max-width: 760px) {
+    .top-nav,
+    .top .search,
+    .only-wide {
+      display: none;
+    }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding-inline: 11px;
+    }
+    .btn-md {
+      min-height: 40px;
+    }
+    .me-btn {
+      width: 40px;
+      height: 40px;
+    }
+    .tag {
+      min-height: 32px;
+      padding-inline: 12px;
+      border-radius: 16px;
+    }
+    .byline-name,
+    .card-title,
+    .line-title,
+    .mini-title {
+      padding-block: 5px;
+      margin-block: -5px;
+    }
+    .text-btn {
+      min-height: 36px;
+    }
+    :is(.shelf, .result-head, .side-block) header a,
+    .result-head a,
+    .comment-at,
+    .stats a {
+      padding-block: 8px;
+      margin-block: -8px;
+    }
+    .line-art .play,
+    .mini-art .play {
+      width: 36px !important;
+      height: 36px !important;
+    }
+    .btn.icon-only {
+      padding-inline: 11px;
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@app/contract",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./openapi.json": "./openapi.json"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "openapi": "node src/generate-openapi.ts"
+  },
+  "dependencies": {
+    "@app/brand": "workspace:*",
+    "@app/i18n": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^7.1.2"
+  }
+}

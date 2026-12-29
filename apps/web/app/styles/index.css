@@ -1,0 +1,44 @@
+/*
+ * Every style of the app, in the order the browser applies them.
+ * Later files win over earlier ones in the same @layer, so the order matters:
+ * full-player.css stays last, because it undoes what the small player hides on phones.
+ */
+@import "./tokens.css";
+@import "./base/reset.css";
+@import "./base/base.css";
+@import "./components/layout.css";
+@import "./components/buttons.css";
+@import "./components/small-pieces.css";
+@import "./components/top-bar.css";
+@import "./components/menus-and-dialogs.css";
+@import "./components/forms.css";
+@import "./components/waveform.css";
+@import "./components/posts.css";
+@import "./components/shelves-and-lists.css";
+@import "./components/sidebar.css";
+@import "./components/heroes.css";
+@import "./components/track-page.css";
+@import "./components/dock.css";
+@import "./pages/auth.css";
+@import "./pages/search.css";
+@import "./pages/upload.css";
+@import "./pages/track-form.css";
+@import "./pages/settings.css";
+@import "./pages/server-settings.css";
+@import "./pages/notifications.css";
+@import "./pages/moderation.css";
+@import "./pages/playlist-picker.css";
+@import "./pages/shortcuts.css";
+@import "./pages/published.css";
+@import "./pages/library.css";
+@import "./pages/skeleton.css";
+@import "./responsive/pointer-and-width.css";
+@import "./responsive/tablet.css";
+@import "./responsive/phone-controls.css";
+@import "./responsive/phone-heroes.css";
+@import "./responsive/phone-posts.css";
+@import "./responsive/phone-track-page.css";
+@import "./responsive/phone-forms.css";
+@import "./responsive/phone-player.css";
+@import "./responsive/reduced-motion.css";
+@import "./responsive/full-player.css";

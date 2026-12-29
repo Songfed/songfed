@@ -1,0 +1,9 @@
+{
+  "name": "Songfed",
+  "slug": "songfed",
+  "tagline": "Social audio for the open web",
+  "description": "An open source, self-hosted place to publish, stream and discuss audio, connected to the fediverse through ActivityPub.",
+  "welcome": "Upload your music, follow artists and comment right on the waveform. People on other servers can hear you too.",
+  "repositoryUrl": "https://github.com/Songfed/songfed",
+  "websiteUrl": "https://songfed.org"
+}

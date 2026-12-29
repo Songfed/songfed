@@ -1,0 +1,17 @@
+@layer pages {
+  .reports {
+    display: grid;
+  }
+  .report {
+    display: grid;
+    gap: 8px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .reports > :last-child {
+    border-bottom: 0;
+  }
+  .report .form-actions {
+    margin-top: 4px;
+  }
+}

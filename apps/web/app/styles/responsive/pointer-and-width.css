@@ -1,0 +1,18 @@
+@layer pages {
+  @media (min-width: 761px) {
+    .search-big.has-results,
+    .narrow-only {
+      display: none;
+    }
+  }
+  @media (pointer: coarse) {
+    .mouse-only {
+      display: none;
+    }
+  }
+  @media not (pointer: coarse) {
+    .touch-only {
+      display: none;
+    }
+  }
+}

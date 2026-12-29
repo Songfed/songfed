@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+.react-router/
+.env
+.env.*
+!.env.example
+/data/
+/apps/server/data/
+coverage/
+*.log
+*.tsbuildinfo
+.sync/
+.DS_Store
+packages/i18n/locales/en-XA.json
+.eslintcache
