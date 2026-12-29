@@ -1,0 +1,29 @@
+# Installs a release the way the guide says, with the images that everyone can download.
+name: Try the images
+on:
+  workflow_dispatch:
+    inputs: { tag: { description: "Release, such as v0.2.0", required: true } }
+  workflow_call:
+    inputs: { tag: { type: string, required: true } }
+permissions: { contents: read }
+jobs:
+  install:
+    strategy:
+      matrix: { runner: [ubuntu-24.04, ubuntu-24.04-arm] }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: "${{ inputs.tag }}" }
+      - run: |
+          sed "s/^DOMAIN=.*/DOMAIN=localhost/; s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" .env.example > .env
+          docker compose pull --policy always
+          docker compose up --detach --no-build --wait --wait-timeout 90
+      - run: |
+          curl --insecure --fail --silent --show-error --retry 5 --retry-all-errors https://localhost/readyz
+          curl --insecure --fail --silent --show-error --output /dev/null https://localhost/
+          docker compose exec -T server node src/cli.ts create-user tester tester@example.com > /dev/null
+          docker compose exec -T server ffmpeg -version | head -n 1
+          test "v$(curl --insecure --fail --silent https://localhost/api/v1/instance | jq -r .version)" = "$TAG"
+        env: { TAG: "${{ inputs.tag }}" }
+      - if: failure()
+        run: docker compose logs

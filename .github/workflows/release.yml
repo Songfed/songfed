@@ -50,3 +50,7 @@ jobs:
             docker buildx imagetools create --tag "$image:$version" --tag "$image:latest" \
               "$image:$version-amd64" "$image:$version-arm64"
           done
+  try:
+    needs: combine
+    uses: ./.github/workflows/try-images.yml
+    with: { tag: "${{ github.ref_name }}" }
