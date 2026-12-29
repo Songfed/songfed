@@ -96,3 +96,34 @@ for (const width of [1280, 390])
       }
     });
   }
+
+for (const width of [1280, 390]) {
+  test(`play buttons sit in the middle of their covers at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 860 });
+    // On a phone, cards keep the button in the corner on purpose.
+    const kinds = width > 760 ? ".mini-art, .line-art, .card-art" : ".mini-art, .line-art";
+    const seen = new Set<string>();
+    for (const path of ["/", "/@mara/stairwell-hymn", "/@mara/sets/songs-with-doors-in-them"]) {
+      await open(page, path);
+      const covers = await page.locator(`:is(${kinds})`).evaluateAll((all) =>
+        all
+          .filter((el) => el.checkVisibility() && el.querySelector(".play"))
+          .map((el) => {
+            const art = el.querySelector(".artwork")!.getBoundingClientRect();
+            const play = el.querySelector(".play")!.getBoundingClientRect();
+            return {
+              kind: el.className,
+              x: play.x + play.width / 2 - art.x - art.width / 2,
+              y: play.y + play.height / 2 - art.y - art.height / 2,
+            };
+          }),
+      );
+      for (const { kind, x, y } of covers) {
+        seen.add(kind);
+        expect(Math.abs(x), `${kind} on ${path}, sideways`).toBeLessThan(0.6);
+        expect(Math.abs(y), `${kind} on ${path}, up and down`).toBeLessThan(0.6);
+      }
+    }
+    expect([...seen]).toContain("mini-art");
+  });
+}
