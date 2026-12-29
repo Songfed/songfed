@@ -1,6 +1,6 @@
 # Songfed
 
-An open source place to publish and discover music, connected to the fediverse. Upload tracks, get a waveform with timed comments, make playlists, and follow people on any server that speaks ActivityPub. Anyone can run their own server.
+Songfed is an open source SoundCloud alternative that you can host yourself, connected to the fediverse. Upload tracks, get a waveform with timed comments, make playlists, and follow people on any server that speaks ActivityPub.
 
 **[Live demo](https://music.songfed.org/)**: listen without an account. Sign-ups are closed there.
 
@@ -61,3 +61,5 @@ Most of this code was written with AI (Claude), directed and tested by Tigran. C
 ## License
 
 [AGPL-3.0-or-later](LICENSE). If you change it and let others use it over a network, share your changes.
+
+Songfed is an independent project, not affiliated with SoundCloud.
