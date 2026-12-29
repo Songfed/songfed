@@ -62,6 +62,10 @@ export async function downloadRemote(config: Config, url: string, path: string, 
     }
     if (!response.ok || !response.body)
       throw new Error(`The other server answered ${response.status}`);
+    if (Number(response.headers.get("content-length")) > maxBytes) {
+      await response.body.cancel();
+      throw new Error("The file is too large");
+    }
     await pipeline(
       Readable.fromWeb(response.body as never),
       limitBytes(maxBytes),

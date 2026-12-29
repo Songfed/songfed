@@ -1,10 +1,10 @@
-import { type Audio, Hashtag, Link, type Note } from "@fedify/vocab";
+import { type Audio, Hashtag, Link, type Note, Video } from "@fedify/vocab";
 import { eq } from "drizzle-orm";
 
 import type { App } from "../../app.ts";
 import { tracks } from "../../db/schema/index.ts";
 import { isUniqueViolation } from "../../lib/errors.ts";
-import { cleanHtml, htmlToText, normalizeTag, slugify } from "../../lib/text.ts";
+import { cleanHtml, htmlToText, normalizeTag, slugify, textToHtml } from "../../lib/text.ts";
 import type { TrackRow, UserRow } from "../../present/index.ts";
 import { freeSlug } from "../../services/tracks/slugs.ts";
 import { LICENSE_URLS } from "../objects.ts";
@@ -12,22 +12,27 @@ import { type AudioFile, audioOf } from "./audio.ts";
 import type { Loaders } from "./loaders.ts";
 import { addressing, imageOf, pageOf, text } from "./read.ts";
 
+/** What can become a track, when it has a file with sound. */
+export type Playable = Audio | Note | Video;
+
 const firstLine = (value: string) =>
   value
     .split("\n")
     .find((line) => line.trim() && !/^https?:\/\/\S+$/.test(line.trim()))
     ?.trim() ?? "";
 
-/** Saves a remote Audio, or a post with audio attached, as a track. null when it isn't one. */
+/** Saves a remote Audio, or a post with audio attached, or the sound of a video, as a track. null when it isn't one. */
 export async function persistTrack(
   app: App,
-  object: Audio | Note,
+  object: Playable,
   owner: UserRow,
   loaders: Loaders = {},
 ): Promise<TrackRow | null> {
   const visibility = addressing(object);
-  if (!object.id || !visibility || object.attributionId?.href !== owner.apId || !owner.domain)
-    return null;
+  // A video has two authors: an account and its channel.
+  const authors = object instanceof Video ? object.attributionIds : [object.attributionId];
+  const isTheirs = authors.some((id) => id?.href === owner.apId);
+  if (!object.id || !visibility || !isTheirs || !owner.domain) return null;
   if (object.id.host !== new URL(owner.apId ?? "").host) return null;
   const file = await audioOf(object, loaders);
   if (!file) return null;
@@ -35,7 +40,7 @@ export async function persistTrack(
   const values = {
     ...wordsOf(object, file),
     tags: await tagsOf(object, loaders),
-    license: licenseOf(object),
+    license: file.license ?? licenseOf(object),
     visibility,
     artwork: (await imageOf(object, "image", loaders)) ?? (await imageOf(object, "icon", loaders)),
     url: pageOf(object),
@@ -56,17 +61,22 @@ export async function persistTrack(
 }
 
 /** The title and description. A post has no title, so its first line or the file's name serves. */
-function wordsOf(object: Audio | Note, file: AudioFile) {
-  const html = cleanHtml(text(object.content ?? object.summary, 50_000));
+function wordsOf(object: Playable, file: AudioFile) {
+  const markdown = object.mediaType === "text/markdown" ? text(object.content, 5000) : null;
+  const html =
+    markdown === null
+      ? cleanHtml(text(object.content ?? object.summary, 50_000))
+      : textToHtml(markdown);
   const plain =
-    object.source?.mediaType === "text/plain"
+    markdown?.trim() ??
+    (object.source?.mediaType === "text/plain"
       ? text(object.source.content, 5000)
-      : htmlToText(html).slice(0, 5000);
+      : htmlToText(html).slice(0, 5000));
   const title = text(object.name, 200).trim() || file.name || firstLine(plain) || "Untitled";
   return { title: title.slice(0, 200), description: plain, descriptionHtml: html };
 }
 
-async function tagsOf(object: Audio | Note, loaders: Loaders) {
+async function tagsOf(object: Playable, loaders: Loaders) {
   const tags = new Set<string>();
   for await (const tag of object.getTags({ ...loaders, suppressError: true })) {
     const name = tag instanceof Hashtag ? normalizeTag(tag.name?.toString() ?? "") : null;
@@ -75,7 +85,7 @@ async function tagsOf(object: Audio | Note, loaders: Loaders) {
   return [...tags];
 }
 
-function licenseOf(object: Audio | Note): TrackRow["license"] {
+function licenseOf(object: Playable): TrackRow["license"] {
   const link = object.urls.find((url) => url instanceof Link && url.rel === "license");
   const href = link instanceof Link ? link.href?.href : undefined;
   const known = Object.entries(LICENSE_URLS).find(([, url]) => url === href);

@@ -11,10 +11,18 @@ export async function imageOf(
   kind: "icon" | "image",
   loaders: Loaders,
 ): Promise<string | null> {
-  const image = await (kind === "icon" ? object.getIcon(loaders) : object.getImage(loaders)).catch(
-    () => null,
-  );
-  const url = image?.url;
+  const images = [];
+  const all = { ...loaders, suppressError: true };
+  try {
+    for await (const image of kind === "icon" ? object.getIcons(all) : object.getImages(all))
+      images.push(image);
+  } catch {
+    // Pictures are optional.
+  }
+  // PeerTube lists the same picture in several sizes, the smallest first.
+  const fitting = images.filter((image) => (image.width ?? 0) <= 1000);
+  const best = fitting.sort((a, b) => (b.width ?? 0) - (a.width ?? 0))[0] ?? images[0];
+  const url = best?.url;
   return httpUrl(url instanceof Link ? url.href : url);
 }
 

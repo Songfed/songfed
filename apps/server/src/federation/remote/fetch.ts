@@ -1,5 +1,13 @@
 import { t } from "@app/i18n/node";
-import { Announce, Audio, Create, isActor, Note, type Object as APObject } from "@fedify/vocab";
+import {
+  Announce,
+  Audio,
+  Create,
+  isActor,
+  Note,
+  type Object as APObject,
+  Video,
+} from "@fedify/vocab";
 
 import type { App } from "../../app.ts";
 import { AppError } from "../../lib/errors.ts";
@@ -7,8 +15,9 @@ import type { TrackRow, UserRow } from "../../present/index.ts";
 import { createContext } from "../objects.ts";
 import { queueBackfill } from "./backfill.ts";
 import { signedLoader } from "./loaders.ts";
-import { actorById, persistActor } from "./people.ts";
+import { persistActor } from "./people.ts";
 import { persistTrack } from "./tracks.ts";
+import { ownerOf } from "./videos.ts";
 
 /** Turns `@user@domain` or a URL into something Fedify can look up. */
 async function lookupTarget(app: App, query: string): Promise<string | URL> {
@@ -53,14 +62,8 @@ export async function fetchRemote(
     if (user) await queueBackfill(app, user);
     return user ? { user } : null;
   }
-  if (!(object instanceof Audio || object instanceof Note)) return null;
-  const source = object;
-  const owner = await actorById(
-    app,
-    source.attributionId,
-    () => source.getAttribution(loaders),
-    loaders,
-  );
-  const track = owner && (await persistTrack(app, source, owner, loaders));
+  if (!(object instanceof Audio || object instanceof Note || object instanceof Video)) return null;
+  const owner = await ownerOf(app, object, loaders);
+  const track = owner && (await persistTrack(app, object, owner, loaders));
   return track ? { track, user: owner } : null;
 }

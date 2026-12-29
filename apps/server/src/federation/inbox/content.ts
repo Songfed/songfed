@@ -1,4 +1,4 @@
-import { Audio, type Create, type Delete, isActor, Note, type Update } from "@fedify/vocab";
+import { Audio, type Create, type Delete, isActor, Note, type Update, Video } from "@fedify/vocab";
 import { and, eq } from "drizzle-orm";
 
 import type { App } from "../../app.ts";
@@ -14,6 +14,7 @@ import { signedLoader } from "../remote/loaders.ts";
 import { persistActor } from "../remote/people.ts";
 import { persistTrack } from "../remote/tracks.ts";
 import { type Ctx, sender } from "./context.ts";
+import { receiveVideo, removeVideo } from "./videos.ts";
 
 export async function onCreate(app: App, ctx: Ctx, create: Create) {
   const author = await sender(app, ctx, create);
@@ -22,6 +23,8 @@ export async function onCreate(app: App, ctx: Ctx, create: Create) {
   const object = await create.getObject(loaders);
   if (object instanceof Note && object.replyTargetId) {
     await receiveComment(app, ctx, object, author);
+  } else if (object instanceof Video) {
+    await receiveVideo(app, object, author, loaders);
   } else if (object instanceof Audio || object instanceof Note) {
     // Take tracks only from people that someone here follows.
     if (await hasLocalFollower(app, author.id)) await persistTrack(app, object, author, loaders);
@@ -38,6 +41,8 @@ export async function onUpdate(app: App, ctx: Ctx, update: Update) {
     if (object.id?.href === author.apId) await persistActor(app, object, loaders);
   } else if (object instanceof Note && object.replyTargetId) {
     await receiveComment(app, ctx, object, author);
+  } else if (object instanceof Video) {
+    await receiveVideo(app, object, author, loaders);
   } else if ((object instanceof Audio || object instanceof Note) && object.id) {
     const [known] = await app.db.select().from(tracks).where(eq(tracks.apId, object.id.href));
     if (!known || known.userId !== author.id) return;
@@ -49,6 +54,7 @@ export async function onUpdate(app: App, ctx: Ctx, update: Update) {
 export async function onDelete(app: App, ctx: Ctx, remove: Delete) {
   const id = remove.objectId?.href;
   if (!id || !remove.actorId) return;
+  if (await removeVideo(app, id, remove.actorId)) return;
   const [actor] = await app.db.select().from(users).where(eq(users.apId, remove.actorId.href));
   if (!actor) return;
   if (id === actor.apId) {

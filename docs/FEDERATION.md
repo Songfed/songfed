@@ -16,6 +16,17 @@ Tested on 29 December 2026 on a private network with real servers in their produ
 3. GoToSocial does not support `Audio` objects, so it can't show a track.
 4. Playing needs the Funkwhale server to allow listening without an account ("API requires authentication" switched off there). Otherwise only the title and picture show.
 
+## PeerTube
+
+Follow a PeerTube channel and its videos become tracks here. Only the sound plays, and the track links to the video.
+
+- Newer PeerTube servers can keep the sound in a file of its own, and that is what plays. Without one, the smallest video file with sound plays, so a listener downloads some picture too.
+- Drawing the waveform downloads that file once, unless it is over 200 MB. An hour of music is often around 100 MB. `REMOTE_WAVEFORMS=false` turns this off for all tracks from other servers.
+- Follow the channel rather than the account. The videos of an account you follow show as its reposts, and only from then on.
+- Live streams don't show. Neither do text and image posts from any server.
+
+Finding a channel, its older videos and playing them was tested with a public PeerTube server. New, changed and deleted videos were tested only with a stand-in that sends the same messages. Likes and comments sent to PeerTube are untested.
+
 ## Comments at a moment in the track
 
 A comment pinned to a moment goes out as a reply that starts with the time, linked to that moment. Another Songfed server reads the link and pins the comment to the same second. People elsewhere see the time and the words.

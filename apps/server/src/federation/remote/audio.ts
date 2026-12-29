@@ -1,15 +1,18 @@
-import { type Audio, Document, Link, type Note } from "@fedify/vocab";
+import { type Audio, Document, Link, type Note, Video } from "@fedify/vocab";
 import type { Temporal } from "temporal-polyfill";
 
 import { httpUrl } from "../../lib/text.ts";
+import type { TrackRow } from "../../present/index.ts";
 import type { Loaders } from "./loaders.ts";
 import { text } from "./read.ts";
+import { soundOf } from "./videos.ts";
 
 export type AudioFile = {
   url: string;
   type: string;
   name: string | null;
   durationMs: number | null;
+  license?: TrackRow["license"];
 };
 
 const toMs = (duration: Temporal.Duration | null) => {
@@ -22,7 +25,11 @@ const toMs = (duration: Temporal.Duration | null) => {
   }
 };
 
-export async function audioOf(object: Audio | Note, loaders: Loaders): Promise<AudioFile | null> {
+export async function audioOf(
+  object: Audio | Note | Video,
+  loaders: Loaders,
+): Promise<AudioFile | null> {
+  if (object instanceof Video) return soundOf(object, loaders);
   for (const link of object.urls) {
     if (link instanceof Link && link.mediaType?.startsWith("audio/")) {
       const url = httpUrl(link.href);
