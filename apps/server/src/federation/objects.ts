@@ -205,7 +205,7 @@ export function toNote(
     id: commentUri(ctx, comment),
     attribution: ctx.getActorUri(user.id),
     replyTarget: parent ? commentUri(ctx, parent.comment) : trackUri(ctx, track),
-    content: comment.html.replace(/^<p>/, `<p>${lead}`),
+    content: comment.html.replace(/^<p>/, () => `<p>${lead}`),
     source: new Source({ content: comment.text, mediaType: "text/plain" }),
     url: owner.domain
       ? commentUri(ctx, comment)

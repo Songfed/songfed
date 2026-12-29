@@ -5,8 +5,14 @@ const BLANK = /^(?:\s|&nbsp;|<br ?\/?>)+/;
 /** What is left of a paragraph that held only mentions, up to the start of the next one. */
 const EMPTY_PARAGRAPH = /^<\/p>\s*<p>/;
 
-const MENTION =
-  /^(?:<span class="h-card"[^>]*>\s*)?<a [^>]*class="[^"]*mention[^"]*"[^>]*>.*?<\/a>(?:\s*<\/span>)?/s;
+const LINK = /^(?:<span class="h-card"[^>]*>\s*)?<a ([^>]*)>.*?<\/a>(?:\s*<\/span>)?/s;
+
+/** The mention that the text starts with, or null. Mastodon gives hashtags the class "mention" too. */
+function leadingMention(html: string): string | null {
+  const [found, attributes = ""] = LINK.exec(html) ?? [];
+  const classes = /class="([^"]*)"/.exec(attributes)?.[1] ?? "";
+  return found && classes.includes("mention") && !classes.includes("hashtag") ? found : null;
+}
 
 /** The link to a moment (`…#t=83`) that this software puts in front of a comment. */
 const LINKED_TIME = /^<a [^>]*href="[^"]*#t=(\d{1,6})"[^>]*>[\d:]+<\/a>/;
@@ -26,8 +32,10 @@ export function readComment(html: string, trackDurationMs: number | null) {
   const source = html.trim();
   const open = source.startsWith("<p>") ? "<p>" : "";
   let rest = source.slice(open.length).replace(BLANK, "");
-  for (let i = 0; i < 20 && MENTION.test(rest); i++) {
-    rest = rest.replace(MENTION, "").replace(BLANK, "");
+  for (let i = 0; i < 20; i++) {
+    const mention = leadingMention(rest);
+    if (!mention) break;
+    rest = rest.slice(mention.length).replace(BLANK, "");
     if (open) rest = rest.replace(EMPTY_PARAGRAPH, "").replace(BLANK, "");
   }
 

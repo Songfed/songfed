@@ -92,6 +92,11 @@ describe("remote comments", () => {
       text: "love this\n\nReally",
     });
   });
+  it("keeps a hashtag at the start, which Mastodon also marks as a mention", () => {
+    const tag =
+      '<a href="https://a.example/tags/bass" class="mention hashtag" rel="tag">#<span>bass</span></a>';
+    expect(readComment(mastodon(`${tag} is loud`), null).text).toBe("#bass is loud");
+  });
   it.each([
     "1:12 pm works for me",
     "1:12am works for me",
