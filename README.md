@@ -2,6 +2,8 @@
 
 An open source place to publish and discover music, connected to the fediverse. Upload tracks, get a waveform with timed comments, make playlists, and follow people on any server that speaks ActivityPub. Anyone can run their own server.
 
+**[Live demo](https://music.songfed.org/)**: listen without an account. Sign-ups are closed there.
+
 ## Try it on your computer
 
 You need [Node.js](https://nodejs.org) 22.18 or newer. PostgreSQL and ffmpeg come with the packages.
