@@ -1,0 +1,36 @@
+[Unit]
+Description=Songfed server
+Documentation=https://github.com/Songfed/songfed
+Wants=network-online.target
+After=network-online.target postgresql.service
+StartLimitIntervalSec=0
+# If the music is on another disk, wait for it.
+RequiresMountsFor=/var/lib/songfed/media
+
+[Service]
+User=songfed
+WorkingDirectory=/opt/songfed/app/apps/server
+EnvironmentFile=/etc/songfed/songfed.env
+ExecStart=/opt/songfed/node/bin/node src/main.ts
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+# When the machine is busy, your other services go first.
+CPUWeight=50
+
+# It can only write to /var/lib/songfed.
+StateDirectory=songfed songfed/media songfed/tmp
+StateDirectoryMode=0750
+UMask=0027
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

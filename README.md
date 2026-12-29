@@ -18,7 +18,7 @@ This starts two servers that talk to each other, filled with generated music, an
 
 ## Run your own server
 
-See [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md). In short: copy `.env.example` to `.env`, fill in two values, and run `docker compose up -d --build`.
+See [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md). In short: copy `.env.example` to `.env`, fill in two values, and run `docker compose up -d --build`. Without Docker, follow [docs/DEBIAN.md](docs/DEBIAN.md).
 
 ## Work on it
 

@@ -1,0 +1,94 @@
+#!/bin/sh
+# Installed as /usr/local/bin/songfed. Run it as root:
+#   songfed build              get Node.js, install packages and build the web pages
+#   songfed update             save the database, then get and start the newest version
+#   songfed backup <folder>    save the database, music and settings there
+#   songfed create-user <username> <email> [--role admin]
+#   songfed set-role <username> <user|moderator|admin>
+#   songfed reset-password <username>
+set -eu
+
+root=/opt/songfed
+data=/var/lib/songfed
+
+[ "$(id -u)" = 0 ] || { echo "Run this as root." >&2; exit 1; }
+
+# Runs a command as the songfed user, with Songfed's own Node.js.
+as_songfed() {
+	runuser -u songfed -- env HOME="$data" PATH="$root/node/bin:$PATH" CI=true "$@"
+}
+
+# The newest Node.js 24 goes into /opt/songfed/node. The system's Node.js stays as it is.
+get_node() {
+	case "$(uname -m)" in
+	x86_64) cpu=x64 ;;
+	aarch64) cpu=arm64 ;;
+	*) echo "Node.js has no download for this processor." >&2; exit 1 ;;
+	esac
+	site=https://nodejs.org/dist/latest-v24.x
+	line=$(curl -fsSL "$site/SHASUMS256.txt" | grep -- "-linux-$cpu.tar.xz\$")
+	file=${line##* }
+	if [ "$(cat "$root/node/songfed-version" 2>/dev/null)" != "$file" ]; then
+		echo "Getting $file"
+		new=$(mktemp -d "$root/node.XXXXXX")
+		curl -fsSL -o "$new/$file" "$site/$file"
+		(cd "$new" && echo "$line" | sha256sum --check --quiet)
+		tar -xJf "$new/$file" -C "$new" --strip-components=1 --no-same-owner
+		rm "$new/$file"
+		echo "$file" > "$new/songfed-version"
+		chmod 755 "$new"
+		rm -rf "$root/node"
+		mv "$new" "$root/node"
+	fi
+	pnpm=$(sed -n 's/.*"packageManager": "\(pnpm@[0-9.]*\)".*/\1/p' "$root/app/package.json")
+	PATH="$root/node/bin:$PATH" npm install --global --silent "$pnpm"
+}
+
+build() {
+	get_node
+	cd "$root/app"
+	as_songfed pnpm install --frozen-lockfile --filter "@app/server..." --filter "@app/web..."
+	as_songfed pnpm --filter @app/web build
+}
+
+save_database() { # to the file $1, which appears only once it is complete
+	port=$(sed -n 's/^PGPORT=//p' /etc/songfed/songfed.env)
+	(umask 077 && cd / && runuser -u songfed -- pg_dump --port="${port:-5432}" -Fc songfed > "$1.part")
+	mv "$1.part" "$1"
+}
+
+case "${1:-}" in
+build)
+	build
+	;;
+update)
+	mkdir -p /var/backups/songfed
+	chmod 700 /var/backups/songfed
+	save_database /var/backups/songfed/before-update.dump
+	cd "$root/app"
+	before=$(as_songfed git rev-parse HEAD)
+	as_songfed git pull --ff-only
+	build
+	systemctl restart songfed songfed-web
+	echo "Updated. The database from before is in /var/backups/songfed/before-update.dump"
+	as_songfed git diff --quiet "$before" HEAD -- deploy/debian ||
+		echo "These changed too. Compare them with yours:" "$root/app/deploy/debian"
+	;;
+backup)
+	folder=${2:?Which folder?}
+	mkdir -p "$folder/settings"
+	chmod 700 "$folder"
+	save_database "$folder/database.dump"
+	cp -a /etc/songfed/. "$folder/settings/"
+	rsync -a --delete "$data/media/" "$folder/media/"
+	echo "Saved in $folder"
+	;;
+create-user | set-role | reset-password)
+	cd "$root/app/apps/server"
+	as_songfed node --env-file=/etc/songfed/songfed.env src/cli.ts "$@"
+	;;
+*)
+	sed -n '2,/^set/s/^# \{0,1\}//p' "$0"
+	exit 1
+	;;
+esac

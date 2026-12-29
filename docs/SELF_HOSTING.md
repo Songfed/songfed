@@ -1,5 +1,7 @@
 # Run your own server
 
+This page uses Docker. There is also a guide for [Debian without Docker](DEBIAN.md).
+
 ## What you need
 
 - A Linux machine with [Docker](https://docs.docker.com/engine/install/) and its Compose plugin. The four parts together used about 310 MB of memory at their peak while one 460 MB file was uploaded and converted. Plan for 1 GB to run it and 2 GB to build it.
@@ -80,4 +82,6 @@ Set the `S3_` values in `.env` to use any S3-compatible storage. Do this before 
 
 ## Without Docker
 
-Run `pnpm install`, `pnpm --filter @app/web build`, then `node src/main.ts` in `apps/server` and `NODE_ENV=production node server.ts` in `apps/web`. You need PostgreSQL (tested with 18) with its `pg_trgm` extension, which some systems put in a package named `postgresql-contrib`, and ffmpeg. Settings are the same as in `.env.example`, plus `PUBLIC_URL` and `DATABASE_URL`. Set `TRUST_PROXY=true` only when a reverse proxy of yours is the only way in, and have it set `X-Forwarded-For`.
+[Install on Debian without Docker](DEBIAN.md) goes through it step by step, with ready files for systemd and nginx.
+
+On other systems you need Node.js 22.18 or newer, PostgreSQL 15 or newer with its `pg_trgm` extension, and ffmpeg. Run `pnpm install`, `pnpm --filter @app/web build`, then `node src/main.ts` in `apps/server` and `NODE_ENV=production node server.ts` in `apps/web`. Settings are the same as in `.env.example`, plus `PUBLIC_URL` and `DATABASE_URL`. Set `TRUST_PROXY=true` only when a reverse proxy on another machine is the only way in, and have it set `X-Forwarded-For`.
