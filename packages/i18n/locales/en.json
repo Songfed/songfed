@@ -568,6 +568,18 @@
     "link": "Link",
     "copied": "Link copied."
   },
+  "embed": {
+    "label": "Embed",
+    "title": "Show this on your website",
+    "preview": "Preview: {{name}}",
+    "theme": "Colors",
+    "themeDevice": "Same as the visitor's device",
+    "code": "Code",
+    "hint": "Paste it into the HTML of your page.",
+    "copy": "Copy code",
+    "copied": "Copied",
+    "gone": "This is no longer available."
+  },
   "keys": {
     "letters": "Use the letter keys",
     "lettersHint": "Turn this off if they get in the way of speech input or another tool.",

@@ -1,4 +1,5 @@
 import {
+  Code,
   Copy,
   DotsThree,
   Heart,
@@ -32,6 +33,7 @@ export function PlaylistActions({
   arranging,
   onArrange,
   onEdit,
+  onEmbed,
   onDelete,
 }: {
   playlist: PlaylistDetail;
@@ -39,6 +41,7 @@ export function PlaylistActions({
   arranging: boolean;
   onArrange: () => void;
   onEdit: () => void;
+  onEmbed: () => void;
   onDelete: () => void;
 }) {
   const like = useLikePlaylist(p);
@@ -83,6 +86,7 @@ export function PlaylistActions({
             onSelect: () => addToQueue(p),
           },
           canShare && { label: t("common.copyLink"), icon: <Copy />, onSelect: () => copy(p.path) },
+          canShare && { label: t("embed.label"), icon: <Code />, onSelect: onEmbed },
           p.visibility === "public" && {
             label: t("common.copyRssLink"),
             icon: <Rss />,

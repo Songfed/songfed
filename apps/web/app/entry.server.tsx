@@ -6,10 +6,12 @@ import { isbot } from "isbot";
 import { renderToPipeableStream } from "react-dom/server";
 import { type EntryContext, ServerRouter } from "react-router";
 
+import { isEmbed } from "~/lib/embed";
+
 export const streamTimeout = 10_000;
 
 /** Audio and pictures may come from any connected server; code only ever from this one. */
-const policy = (nonce: string) =>
+const policy = (nonce: string, framedBy: string) =>
   [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}'`,
@@ -21,7 +23,7 @@ const policy = (nonce: string) =>
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",
-    "frame-ancestors 'none'",
+    `frame-ancestors ${framedBy}`,
   ].join("; ");
 
 export default function handleRequest(
@@ -38,7 +40,11 @@ export default function handleRequest(
   headers.set("x-content-type-options", "nosniff");
   headers.set("referrer-policy", "strict-origin-when-cross-origin");
   headers.set("permissions-policy", "camera=(), microphone=(), geolocation=()");
-  if (import.meta.env.PROD) headers.set("content-security-policy", policy(nonce));
+  if (import.meta.env.PROD) {
+    // The server in front reads this too, before it forbids frames in the older way.
+    const framedBy = isEmbed(new URL(request.url).pathname) ? "*" : "'none'";
+    headers.set("content-security-policy", policy(nonce, framedBy));
+  }
   if (request.method === "HEAD") return new Response(null, { status, headers });
 
   return new Promise<Response>((resolve, reject) => {

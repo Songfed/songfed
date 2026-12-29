@@ -40,6 +40,13 @@ Other servers and emails link to these, so the UI must serve them:
 | `/@{handle}/sets/{slug}`  | Playlist                                    |
 | `/reset-password?token=…` | New password form                           |
 | `/verify-email?token=…`   | Confirms the address                        |
+| `/embed/tracks/{id}`, `/embed/playlists/{id}` | The player for other websites. `?theme=dark` or `light` fixes its colors, `?autoplay=1` starts it |
+| `/oembed?url=…`           | [oEmbed](https://oembed.com): the player for the address of a track or playlist |
+
+The two `/embed/` pages are the only ones that other websites may show in a frame. They are drawn
+for a visitor without an account, so they never show anything private, and hold no button that
+acts for someone. In a frame with `sandbox` but no `allow-same-origin`, as WordPress makes for
+sites it doesn't know, the player works but its plays are not counted.
 
 ## Work in the background
 

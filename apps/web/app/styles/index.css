@@ -32,6 +32,7 @@
 @import "./pages/published.css";
 @import "./pages/library.css";
 @import "./pages/skeleton.css";
+@import "./pages/embed.css";
 @import "./responsive/pointer-and-width.css";
 @import "./responsive/tablet.css";
 @import "./responsive/phone-controls.css";

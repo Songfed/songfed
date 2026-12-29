@@ -1,5 +1,6 @@
 import { PlaylistView } from "~/components/playlist/playlist-view";
 import { handleParam, load } from "~/lib/api/server";
+import { embedMeta, embedPlaylist } from "~/lib/embed";
 import { t } from "~/lib/i18n";
 import { pageMeta, rootOf } from "~/lib/meta";
 import { feedLink, feedPath } from "~/lib/rss";
@@ -25,10 +26,14 @@ export const meta: Route.MetaFunction = ({ loaderData: p, matches }) => {
           image: p.artworkUrl,
           type: "music.playlist",
           noindex: p.visibility !== "public",
-          extra:
-            p.visibility === "public"
+          extra: [
+            ...(p.visibility === "public"
               ? [feedLink((root?.origin ?? "") + feedPath(p), p.title)]
-              : undefined,
+              : []),
+            ...(p.visibility === "private"
+              ? []
+              : embedMeta(root?.origin ?? "", p.path, embedPlaylist(p))),
+          ],
         }
       : { title: t("playlist.notFound"), noindex: true },
   );

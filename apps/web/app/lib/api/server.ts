@@ -15,6 +15,13 @@ export function serverApi(request: Request): Client {
   return createApi({ base: origin(), headers, timeout: 15_000 });
 }
 
+/** The same request from nobody: what everyone may see, whoever is signed in. */
+export function anonymous(request: Request): Request {
+  const headers = new Headers(request.headers);
+  headers.delete("cookie");
+  return new Request(request.url, { headers, signal: request.signal });
+}
+
 /** Run loader work, turning API failures into the right page: 401 to login, 404 to not found. */
 export async function load<T>(request: Request, work: (api: Client) => Promise<T>): Promise<T> {
   try {

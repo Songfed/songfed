@@ -1,5 +1,6 @@
 import { TrackView } from "~/components/track/track-view";
 import { handleParam, load } from "~/lib/api/server";
+import { embedMeta, embedTrack } from "~/lib/embed";
 import { licenseUrl, seconds, when } from "~/lib/format";
 import { t } from "~/lib/i18n";
 import { pageMeta, rootOf } from "~/lib/meta";
@@ -53,6 +54,9 @@ export const meta: Route.MetaFunction = ({ loaderData, matches }) => {
         type: "application/activity+json",
         href: track.originalUrl ?? url,
       },
+      ...(track.visibility !== "private" && track.state === "ready"
+        ? embedMeta(root?.origin ?? "", track.path, embedTrack(track))
+        : []),
       ...(track.streamUrl ? [{ property: "og:audio", content: abs(track.streamUrl)! }] : []),
       ...(track.durationMs
         ? [{ property: "music:duration", content: String(Math.round(seconds(track))) }]

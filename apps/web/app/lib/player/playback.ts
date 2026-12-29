@@ -24,6 +24,8 @@ export class Playback {
   /** Where to start once the browser knows the track's length. */
   private pendingSeek: number | null = null;
   private lastSave = 0;
+  /** Whether this browser keeps the queue for the next page. */
+  protected remembers = true;
   private makeAudio: () => HTMLAudioElement;
 
   constructor(
@@ -232,6 +234,6 @@ export class Playback {
 
   protected save() {
     this.lastSave = Date.now();
-    saveSession(this.state, this.time.current);
+    if (this.remembers) saveSession(this.state, this.time.current);
   }
 }

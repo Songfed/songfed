@@ -1,6 +1,7 @@
 import {
   ArrowsClockwise,
   ArrowSquareOut,
+  Code,
   Copy,
   DotsThree,
   DownloadSimple,
@@ -22,7 +23,7 @@ import { useMe } from "~/lib/session";
 import { useLike, useRepost, useRequireLogin } from "~/lib/social";
 import { toast } from "~/lib/toast";
 
-export type TrackDialog = "playlist" | "report" | "delete";
+export type TrackDialog = "playlist" | "embed" | "report" | "delete";
 type Items = (MenuItem | false)[];
 
 /** On phones a list row shows only the menu, so it holds Like and Repost too. */
@@ -69,6 +70,12 @@ function useListenerItems(track: Track, open: (dialog: TrackDialog) => void): It
       icon: <Copy />,
       onSelect: () => copy(track.path),
     },
+    track.visibility !== "private" &&
+      track.state === "ready" && {
+        label: t("embed.label"),
+        icon: <Code />,
+        onSelect: () => open("embed"),
+      },
     !!download && {
       label: t("track.download"),
       icon: <DownloadSimple />,

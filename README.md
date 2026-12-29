@@ -45,6 +45,10 @@ Tested with real Mastodon 5.0, GoToSocial 0.22 and Funkwhale 2.0 servers on a pr
 
 Every artist has a feed at `/@name/feed.xml`, and every public playlist at `/@name/sets/playlist/feed.xml`. The audio is included, so podcast apps can play them. Only public tracks are in a feed: the newest 100 of an artist, or the whole playlist in its order.
 
+## Player for other websites
+
+"Embed" in the menu of a track or playlist gives the code that puts its player on another page, with the waveform and the comments on it. Pasting only the link works too on websites that support [oEmbed](https://oembed.com) for every address. Private tracks have no player, and it sets no cookies.
+
 ## Written with AI
 
 Most of this code was written with AI (Claude), directed and tested by Tigran. Commits name it in a `Co-Authored-By` line. If you find a mistake, please [open an issue](https://github.com/Songfed/songfed/issues).

@@ -57,6 +57,8 @@ async function serveFile(
     "cache-control",
     path.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "public, max-age=3600",
   );
+  // Some websites put the player in a frame without an origin. Its code and fonts then come from "outside".
+  if (path.startsWith("/assets/")) res.setHeader("access-control-allow-origin", "*");
   if (req.headers["if-none-match"] === etag) {
     res.writeHead(304).end();
     return true;

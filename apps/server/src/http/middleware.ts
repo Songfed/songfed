@@ -19,7 +19,9 @@ export function addHeadersAndLog({ config, log }: App): MiddlewareHandler {
         "base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'",
       );
     }
-    if (!headers.has("x-frame-options")) headers.set("x-frame-options", "SAMEORIGIN");
+    // The web UI lets other websites show its small player, and nothing else.
+    const framable = headers.get("content-security-policy")!.includes("frame-ancestors *");
+    if (!framable && !headers.has("x-frame-options")) headers.set("x-frame-options", "SAMEORIGIN");
     if (config.secure) headers.set("strict-transport-security", "max-age=31536000");
 
     const ms = Math.round(performance.now() - start);

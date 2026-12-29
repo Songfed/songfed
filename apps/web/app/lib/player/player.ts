@@ -91,9 +91,15 @@ export class Player extends Playback {
     clearSession();
   }
 
+  /** For a player on another website: it leaves the visitor's own queue alone, and has no volume button. */
+  standAlone() {
+    this.remembers = false;
+    this.volume(1);
+  }
+
   /** Bring back the last track, paused, where it stopped. */
   restore() {
-    if (this.track) return;
+    if (this.track || !this.remembers) return;
     const saved = readSession();
     if (!saved) return;
     const { queue, index } = saved.state;

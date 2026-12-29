@@ -4,9 +4,8 @@ This is what we plan to build next, in the order we have in mind. None of it is 
 
 ## First
 
-1. **Player for other websites.** Put a track or playlist on your own page or blog, with its waveform.
-2. **Statistics for artists.** See plays per day and which tracks do best.
-3. **Moving to another server.** Take your followers with you when you change servers, so that nobody is tied to the server they started on.
+1. **Statistics for artists.** See plays per day and which tracks do best.
+2. **Moving to another server.** Take your followers with you when you change servers, so that nobody is tied to the server they started on.
 
 ## Then: radio
 

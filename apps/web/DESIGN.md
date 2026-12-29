@@ -159,6 +159,9 @@ People from another server always show a globe and their server's name in quiet 
 ### Menus
 Pages first, then settings, then leaving, with a thin line between the parts. The page someone is on is bold on a quiet fill, and the profile picture gets a white ring when it is the only way to that page. A choice such as the theme is one row with a small switch of icons, never a list of items, and it leaves the menu open.
 
+### Player on other websites
+A flat card with a thin line around it, 166px high: artwork on the left, a 44px play button, artist and title, and the 60px waveform with its comments. The server's logo and name stand at the top right. A playlist has its tracks below, 36px each. Under 480px the artwork shrinks to 56px and the waveform takes the full width.
+
 ### Fields
 Outlined with a 3:1 border, label above, hint or error below. An error names the problem and the way out.
 

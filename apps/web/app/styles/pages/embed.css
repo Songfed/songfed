@@ -1,0 +1,184 @@
+@layer pages {
+  /* The player inside other websites. Its height is fixed by the code people paste; see lib/embed.ts. */
+  .embed {
+    flex: none;
+    height: 100dvh;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--page);
+  }
+  .embed-card {
+    flex: none;
+    display: grid;
+    grid-template: "art head" auto "art wave" 1fr / 164px minmax(0, 1fr);
+    column-gap: 16px;
+    height: 164px;
+  }
+  .embed-art {
+    grid-area: art;
+  }
+  .embed-head {
+    grid-area: head;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 14px 0 0;
+  }
+  .embed-titles {
+    flex: 1;
+    min-width: 0;
+  }
+  .embed-titles > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .embed-titles h1 {
+    font-size: var(--fs-lead);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .embed-titles :focus-visible {
+    outline-offset: -2px;
+  }
+  .embed-server {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  .embed-server .mark {
+    width: 20px;
+    height: 20px;
+  }
+  .embed-wave {
+    grid-area: wave;
+    min-width: 0;
+    padding: 12px 14px 0 0;
+  }
+  /* There is one line of room under the waveform. */
+  .embed .wave-bubble {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .embed .play-error {
+    min-height: 0;
+    margin-top: 6px;
+  }
+  .embed-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    border-top: 1px solid var(--line);
+    scrollbar-width: thin;
+  }
+  .embed-track {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 36px;
+    padding: 0 14px 0 8px;
+    text-align: left;
+    font-size: var(--fs-ui);
+  }
+  .embed-track:hover:not(:disabled) {
+    background: var(--surface);
+  }
+  .embed-track:focus-visible {
+    outline-offset: -2px;
+  }
+  .embed-track:disabled {
+    color: var(--text-2);
+    cursor: default;
+  }
+  .embed-track-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .embed-track-title span {
+    margin-right: 8px;
+    color: var(--text-2);
+  }
+  .embed-track-title b {
+    font-weight: 600;
+  }
+  .embed-track.is-current b {
+    color: var(--hot-text);
+  }
+  .embed-gone {
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+  .embed-gone .mark {
+    width: 28px;
+    height: 28px;
+  }
+  .embed-gone h1 {
+    font-size: var(--fs-md);
+    font-weight: 600;
+  }
+
+  @media (max-width: 480px) {
+    .embed-card {
+      grid-template: "art head" auto "wave wave" 1fr / 56px minmax(0, 1fr);
+      column-gap: 12px;
+      padding-left: 12px;
+    }
+    .embed-art {
+      padding-top: 12px;
+    }
+    .embed-head {
+      gap: 10px;
+      padding-right: 12px;
+    }
+    .embed-server span {
+      display: none;
+    }
+    .embed-wave {
+      padding-right: 12px;
+    }
+  }
+  /* Websites may give less room than asked for. */
+  @media (max-height: 150px) {
+    .embed-card {
+      grid-template: "art head" auto / 56px minmax(0, 1fr);
+      height: auto;
+    }
+    .embed-wave,
+    .embed-list {
+      display: none;
+    }
+  }
+
+  .embed-preview {
+    display: block;
+    width: 100%;
+    border: 0;
+  }
+  .field .embed-code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: var(--fs-sm);
+    overflow-wrap: anywhere;
+    resize: none;
+  }
+  @media (pointer: coarse) {
+    /* Smaller text makes phones zoom in. */
+    .field .embed-code {
+      font-size: 1rem;
+    }
+  }
+}

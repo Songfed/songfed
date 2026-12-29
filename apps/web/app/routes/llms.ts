@@ -26,6 +26,7 @@ ${i.name} is a server running ${brand.name}, open source audio sharing software.
 - [API description](${o}/api/openapi.json): OpenAPI 3.1. Public reads need no account.
 - [Newest tracks](${o}/api/v1/tracks/latest?scope=local)
 - RSS with audio: ${o}/@{username}/feed.xml and ${o}/@{username}/sets/{playlist}/feed.xml
+- Player for other websites: oEmbed at ${o}/oembed?url={page address}
 - [Sitemap](${o}/sitemap.xml)
 - ActivityPub: request a profile or track address with \`Accept: application/activity+json\`
 - WebFinger: ${o}/.well-known/webfinger?resource=acct:{username}@${i.domain}

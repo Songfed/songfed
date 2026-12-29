@@ -53,6 +53,8 @@ beforeAll(async () => {
     response.setHeader("set-cookie", ["a=1", "b=2"]);
     if (request.url === "/moved") return response.writeHead(302, { location: "/there" }).end();
     response.setHeader("content-type", "application/json");
+    const framedBy = request.url?.startsWith("/embed/") ? "*" : "'none'";
+    response.setHeader("content-security-policy", `frame-ancestors ${framedBy}`);
     response.end(
       JSON.stringify({
         url: request.url,
@@ -141,6 +143,16 @@ describe("web UI behind the server", () => {
     const moved = await fetch(`${server.origin}/moved`, { redirect: "manual" });
     expect([moved.status, moved.headers.get("location")]).toEqual([302, "/there"]);
     expect((await fetch(server.origin, { method: "HEAD" })).status).toBe(200);
+  });
+});
+
+describe("other websites", () => {
+  it("may show the player and no other page", async () => {
+    const frames = async (path: string) =>
+      (await fetch(server.origin + path)).headers.get("x-frame-options");
+    expect(await frames("/embed/tracks/1")).toBeNull();
+    for (const path of ["/@alice", "/api/v1/instance", "/healthz", "/media/x"])
+      expect(await frames(path), path).toBe("SAMEORIGIN");
   });
 });
 

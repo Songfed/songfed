@@ -1,11 +1,13 @@
 import { useState } from "react";
 
+import { EmbedDialog } from "~/components/embed/embed-dialog";
 import { Colophon } from "~/components/side/colophon";
 import { Avatar } from "~/components/ui/avatar";
 import { Byline } from "~/components/ui/byline";
 import { Confirm } from "~/components/ui/confirm";
 import { Dialog } from "~/components/ui/dialog";
 import type { PlaylistDetail } from "~/lib/api/client";
+import { embedPlaylist } from "~/lib/embed";
 import { t } from "~/lib/i18n";
 import { useMe } from "~/lib/session";
 
@@ -19,7 +21,7 @@ export function PlaylistView({ initial }: { initial: PlaylistDetail }) {
   const me = useMe();
   const { playlist, moveTrack, removeTrack, showSaved, deletePlaylist } =
     usePlaylistEditing(initial);
-  const [dialog, setDialog] = useState<"edit" | "delete" | null>(null);
+  const [dialog, setDialog] = useState<"edit" | "embed" | "delete" | null>(null);
   const [arranging, setArranging] = useState(false);
   const mine = me?.id === playlist.user.id;
   const closeDialog = () => setDialog(null);
@@ -36,6 +38,7 @@ export function PlaylistView({ initial }: { initial: PlaylistDetail }) {
               arranging={arranging}
               onArrange={() => setArranging((on) => !on)}
               onEdit={() => setDialog("edit")}
+              onEmbed={() => setDialog("embed")}
               onDelete={() => setDialog("delete")}
             />
           </div>
@@ -66,6 +69,7 @@ export function PlaylistView({ initial }: { initial: PlaylistDetail }) {
           onCancel={closeDialog}
         />
       </Dialog>
+      <EmbedDialog what={embedPlaylist(playlist)} open={dialog === "embed"} onClose={closeDialog} />
       <Confirm
         open={dialog === "delete"}
         onClose={closeDialog}
