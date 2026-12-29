@@ -2,6 +2,9 @@ import { cleanHtml, htmlToText } from "../../lib/text.ts";
 
 const BLANK = /^(?:\s|&nbsp;|<br ?\/?>)+/;
 
+/** What is left of a paragraph that held only mentions, up to the start of the next one. */
+const EMPTY_PARAGRAPH = /^<\/p>\s*<p>/;
+
 const MENTION =
   /^(?:<span class="h-card"[^>]*>\s*)?<a [^>]*class="[^"]*mention[^"]*"[^>]*>.*?<\/a>(?:\s*<\/span>)?/s;
 
@@ -25,6 +28,7 @@ export function readComment(html: string, trackDurationMs: number | null) {
   let rest = source.slice(open.length).replace(BLANK, "");
   for (let i = 0; i < 20 && MENTION.test(rest); i++) {
     rest = rest.replace(MENTION, "").replace(BLANK, "");
+    if (open) rest = rest.replace(EMPTY_PARAGRAPH, "").replace(BLANK, "");
   }
 
   let timestampMs: number | null = null;

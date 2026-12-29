@@ -84,6 +84,14 @@ describe("remote comments", () => {
     expect(readComment(`<p>${words}</p>`, 4_000_000)).toMatchObject({ timestampMs, text });
     expect(readComment(words, 4_000_000)).toMatchObject({ timestampMs, text });
   });
+  it("reads the time in a paragraph of its own after the mention", () => {
+    const html = `${mastodon("")}<p>1:12 love this</p><p>Really</p>`;
+    expect(readComment(html, 200_000)).toEqual({
+      timestampMs: 72_000,
+      html: "<p>love this</p><p>Really</p>",
+      text: "love this\n\nReally",
+    });
+  });
   it.each([
     "1:12 pm works for me",
     "1:12am works for me",

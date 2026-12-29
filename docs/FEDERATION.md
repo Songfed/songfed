@@ -20,10 +20,11 @@ Tested on 29 December 2026 on a private network with real servers in their produ
 
 A comment pinned to a moment goes out as a reply that starts with the time, linked to that moment. Another Songfed server reads the link and pins the comment to the same second. People elsewhere see the time and the words.
 
-It works from there too. A reply that starts with a time, such as `1:12 love this`, is pinned to that second and the time is taken out of the text. `1:12`, `62:03` and `1:02:03` all work. A time later in the reply, a time of day such as `1:12 pm`, or a time past the end of the track changes nothing.
+It works from there too. A reply that starts with a time, such as `1:12 love this`, is pinned to that second and the time is taken out of the text. `1:12`, `62:03` and `1:02:03` all work. The time may also stand on a line of its own after the mention. A time later in the reply, one in brackets or after an `@`, a time of day such as `1:12 pm`, or a time past the end of the track changes nothing.
 
 ## What other servers see
 
 - Audio and pictures from other servers are not copied. Your visitors' browsers load them from the server they come from, which sees the visitor's IP address.
 - A deletion is a request. A server that is offline for days or ignores it may keep a copy.
+- Making a track private deletes it on other servers. Mastodon never takes back something that was deleted, so after you make the track public again it does not return there. Upload it as a new track instead. Other Songfed servers do show it again.
 - Unlisted tracks are never sent to followers. Someone who opens the link on another server can still see them.
