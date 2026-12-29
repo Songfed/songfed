@@ -4,9 +4,12 @@ import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { useMe } from "./session";
 import { finishIntent, type Intent } from "./social";
 
-/** Only paths on this site, so a crafted link cannot send people elsewhere after sign-in. */
+/**
+ * Only paths on this site, so a crafted link cannot send people elsewhere after sign-in.
+ * Browsers drop tabs and line breaks from addresses, which would turn "/⇥/" into "//".
+ */
 export const safeNext = (value: string | null) =>
-  value && /^\/(?![/\\])/.test(value) ? value : "/feed";
+  value && /^\/(?![/\\])[^\t\r\n]*$/.test(value) ? value : "/feed";
 
 const never = () => () => {};
 

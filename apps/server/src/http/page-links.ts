@@ -1,5 +1,5 @@
 import { Audio } from "@fedify/vocab";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, ne } from "drizzle-orm";
 
 import type { App } from "../app.ts";
 import { comments, tracks, users } from "../db/schema/index.ts";
@@ -31,7 +31,7 @@ export async function activityPubFor(app: App, path: string): Promise<URL | null
   return track ? ctx.getObjectUri(Audio, { id: track.id }) : null;
 }
 
-/** The web page that shows an ActivityPub address. */
+/** The web page that shows an ActivityPub address. A private track's address has its title in it, so it gets none. */
 export async function pageFor(app: App, path: string): Promise<string | null> {
   const [, kind, id] = /^\/ap\/(users|tracks|comments)\/([0-9a-f-]{36})$/.exec(path) ?? [];
   if (!kind || !id) return null;
@@ -49,12 +49,12 @@ export async function pageFor(app: App, path: string): Promise<string | null> {
           .select({ slug: tracks.slug, user: users })
           .from(tracks)
           .innerJoin(users, eq(users.id, tracks.userId))
-          .where(eq(tracks.id, id))
+          .where(and(eq(tracks.id, id), ne(tracks.visibility, "private")))
       : await app.db
           .select({ slug: tracks.slug, user: users })
           .from(comments)
           .innerJoin(tracks, eq(tracks.id, comments.trackId))
           .innerJoin(users, eq(users.id, tracks.userId))
-          .where(eq(comments.id, id));
+          .where(and(eq(comments.id, id), ne(tracks.visibility, "private")));
   return row ? trackPath(row.user, row.slug) + (kind === "comments" ? `#comment-${id}` : "") : null;
 }

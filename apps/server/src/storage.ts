@@ -80,6 +80,8 @@ export class LocalStorage implements Storage {
   }
 }
 
+const SOCKETS = { keepAlive: true, maxSockets: 1000 };
+
 export class S3Storage implements Storage {
   readonly #client: S3Client;
   readonly #bucket: string;
@@ -89,6 +91,8 @@ export class S3Storage implements Storage {
       region: config.S3_REGION,
       endpoint: config.S3_ENDPOINT,
       forcePathStyle: Boolean(config.S3_ENDPOINT),
+      // Everyone who listens holds a connection. The usual 50 would make the 51st wait.
+      requestHandler: { connectionTimeout: 10_000, httpsAgent: SOCKETS, httpAgent: SOCKETS },
       // Many S3-compatible services don't know the newer default checksums.
       requestChecksumCalculation: "WHEN_REQUIRED",
       responseChecksumValidation: "WHEN_REQUIRED",

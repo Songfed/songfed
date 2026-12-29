@@ -90,9 +90,14 @@ export async function createTrack(app: App, userId: string, path: string, filena
       return track.id;
     });
   // Two uploads with one title can pick the same slug; the second try sees the first.
-  const id = await insert().catch((error) => {
-    if (isUniqueViolation(error, "tracks_user_slug")) return insert();
-    throw error;
-  });
+  const id = await insert()
+    .catch((error) => {
+      if (isUniqueViolation(error, "tracks_user_slug")) return insert();
+      throw error;
+    })
+    .catch(async (error) => {
+      await app.storage.delete(originalKey); // no track will ever name it
+      throw error;
+    });
   return getTrack(app, id, userId);
 }

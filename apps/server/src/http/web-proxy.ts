@@ -57,6 +57,8 @@ export async function proxyToWeb(app: App, c: Context): Promise<Response> {
       headers: out,
     });
   } catch (error) {
+    // The visitor left before the page was ready. Nobody reads this answer.
+    if (c.req.raw.signal.aborted) return new Response(null, { status: 499 });
     app.log.warn({ err: error }, "the web UI did not answer");
     return c.html(
       `<!doctype html><meta charset="utf-8"><title>${escapeHtml(brand.name)}</title><p>${escapeHtml(brand.name)} is starting or has a problem. Reload in a moment.</p>`,

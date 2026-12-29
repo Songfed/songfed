@@ -1,9 +1,4 @@
-import { createWriteStream } from "node:fs";
-import { statfs } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { Readable } from "node:stream";
-import { pipeline } from "node:stream/promises";
 
 import { type Endpoint, type EndpointName, endpoints } from "@app/contract";
 import { t } from "@app/i18n/node";
@@ -14,12 +9,11 @@ import type { z } from "zod";
 import type { App } from "../app.ts";
 import { sha256 } from "../lib/crypto.ts";
 import { AppError } from "../lib/errors.ts";
-import { limitBytes, TooLargeError } from "../lib/safe-fetch.ts";
 import { readSession, SESSION_SECONDS, type Viewer } from "../services/auth/sessions.ts";
-import { withTempDir } from "../services/processing.ts";
 import { clientIp } from "./client-ip.ts";
 import { handlers } from "./handlers/index.ts";
 import { issueText } from "./issue-text.ts";
+import { receiveFile } from "./receive-file.ts";
 
 const COOKIE = "session";
 const MAX_JSON_BYTES = 256 * 1024;
@@ -140,53 +134,4 @@ async function readJson(c: Context): Promise<unknown> {
   } catch {
     throw new AppError("validation_failed", t("errors.badJson"));
   }
-}
-
-/** A full disk also stops the database, so uploads end before that. */
-async function assertFreeSpace(app: App, incoming: number) {
-  const places = [tmpdir(), ...(app.config.S3_BUCKET ? [] : [app.config.STORAGE_DIR])];
-  for (const place of places) {
-    const { bavail, bsize } = await statfs(place);
-    if (bavail * bsize - 2 * incoming < app.config.MIN_FREE_BYTES) {
-      app.log.error(
-        { place, freeBytes: bavail * bsize },
-        "refused an upload: the disk is almost full",
-      );
-      throw new AppError("payload_too_large", t("errors.diskFull"));
-    }
-  }
-}
-
-async function receiveFile<T>(
-  app: App,
-  c: Context,
-  kind: "audio" | "image",
-  use: (path: string) => Promise<T>,
-): Promise<T> {
-  const max = kind === "audio" ? app.config.MAX_AUDIO_BYTES : app.config.MAX_IMAGE_BYTES;
-  const tooLarge = () =>
-    new AppError(
-      "payload_too_large",
-      t("errors.fileTooLarge", { size: Math.floor(max / 1024 / 1024) }),
-    );
-  if (Number(c.req.header("content-length") ?? 0) > max) throw tooLarge();
-  const { body } = c.req.raw;
-  if (!body) throw new AppError("validation_failed", t("errors.fileEmpty"));
-  if (kind === "audio") await assertFreeSpace(app, Number(c.req.header("content-length") ?? 0));
-  return withTempDir(async (dir) => {
-    const path = join(dir, "upload");
-    let size = 0;
-    const source = Readable.fromWeb(body as never);
-    source.on("data", (chunk: Buffer) => {
-      size += chunk.length;
-    });
-    try {
-      await pipeline(source, limitBytes(max), createWriteStream(path));
-    } catch (error) {
-      if (error instanceof TooLargeError) throw tooLarge();
-      throw new AppError("validation_failed", t("errors.uploadInterrupted"));
-    }
-    if (size === 0) throw new AppError("validation_failed", t("errors.fileEmpty"));
-    return use(path);
-  });
 }

@@ -28,7 +28,12 @@ const ATTEMPTS: Record<JobType, number> = {
 
 /** A running job renews its lease, so a restart delays it by two minutes at most. */
 const LEASE_SECONDS = 120;
-const SLOW: JobType[] = ["process-track", "remote-waveform"];
+/**
+ * These get workers of their own. Remote audio comes as slowly as another server
+ * likes, and must not keep the uploads of people here waiting.
+ */
+const UPLOADS: JobType[] = ["process-track"];
+const REMOTE: JobType[] = ["remote-waveform"];
 
 /**
  * A small job queue in PostgreSQL. Claiming a job moves its `run_at` past a
@@ -74,12 +79,15 @@ export class Jobs {
   }
 
   /** `giveUp` runs when a job has failed for the last time. */
-  start(handlers: Handlers, slowConcurrency: number, giveUp: GiveUp = {}) {
+  start(handlers: Handlers, uploadsAtOnce: number, giveUp: GiveUp = {}) {
     this.#handlers = handlers;
     this.#giveUp = giveUp;
-    const quick = (Object.keys(ATTEMPTS) as JobType[]).filter((type) => !SLOW.includes(type));
+    const quick = (Object.keys(ATTEMPTS) as JobType[]).filter(
+      (type) => ![...UPLOADS, ...REMOTE].includes(type),
+    );
     this.#loops = [
-      ...Array.from({ length: slowConcurrency }, () => this.#loop(SLOW)),
+      ...Array.from({ length: uploadsAtOnce }, () => this.#loop(UPLOADS)),
+      this.#loop(REMOTE),
       ...Array.from({ length: 3 }, () => this.#loop(quick)),
     ];
   }

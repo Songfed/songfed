@@ -7,7 +7,15 @@ import postgres from "postgres";
 import * as schema from "./schema/index.ts";
 
 export function connect(url: string, max: number) {
-  const client = postgres(url, { max, onnotice: () => {} });
+  const client = postgres(url, {
+    max,
+    onnotice: () => {},
+    connection: {
+      // A query or transaction that hangs must not keep its connection from everyone else.
+      statement_timeout: 60_000,
+      idle_in_transaction_session_timeout: 60_000,
+    },
+  });
   return { client, db: drizzle(client, { schema }) };
 }
 

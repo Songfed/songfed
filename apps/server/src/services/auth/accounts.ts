@@ -6,7 +6,7 @@ import { accounts, users } from "../../db/schema/index.ts";
 import { hashPassword, verifyPassword } from "../../lib/crypto.ts";
 import { AppError, invalidField, isUniqueViolation } from "../../lib/errors.ts";
 import { getSettings } from "../settings.ts";
-import { createKeys } from "../users/keys.ts";
+import { createKeys, makeKeys } from "../users/keys.ts";
 import { sendVerification } from "./email-links.ts";
 import { createSession } from "./sessions.ts";
 
@@ -51,7 +51,8 @@ export async function createAccount(
   if (RESERVED.has(input.username) && !options.allowReserved) {
     throw invalidField("username", t("errors.usernameReserved"));
   }
-  const passwordHash = await hashPassword(input.password);
+  // Slow, so not inside the transaction, where it would hold a database connection.
+  const [passwordHash, keys] = await Promise.all([hashPassword(input.password), makeKeys()]);
   try {
     return await app.db.transaction(async (tx) => {
       const [user] = await tx
@@ -66,7 +67,7 @@ export async function createAccount(
         role: options.role ?? "user",
         emailVerifiedAt: options.verified ? new Date() : null,
       });
-      await createKeys(tx, user.id);
+      await createKeys(tx, user.id, keys);
       return user;
     });
   } catch (error) {
