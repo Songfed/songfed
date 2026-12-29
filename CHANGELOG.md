@@ -2,6 +2,10 @@
 
 Each version lists what changed for people who use or run Songfed. While the number starts with 0, anything can still change between versions. Back up before you update.
 
+## Next
+
+- A server's own primary color now also shows in the lower half of the waveform
+
 ## 0.1.0 (2026-12-29)
 
 The first release, and an early one. It works and is tested, but few people have used it yet.
