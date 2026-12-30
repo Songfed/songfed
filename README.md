@@ -40,6 +40,7 @@ See [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md). In short: get the newest relea
 - [Translating](docs/TRANSLATING.md): how to add a language, and where texts belong
 - [Changelog](CHANGELOG.md): what is in each version
 - [Roadmap](ROADMAP.md): what comes next
+- [Discussions](https://github.com/Songfed/songfed/discussions): questions and ideas
 - [Contributing](CONTRIBUTING.md) and [security](SECURITY.md)
 
 ## Fediverse support
@@ -56,7 +57,7 @@ Every artist has a feed at `/@name/feed.xml`, and every public playlist at `/@na
 
 ## Written with AI
 
-Most of this code was written with AI (Claude), directed and tested by Tigran. Commits name it in a `Co-Authored-By` line. If you find a mistake, please [open an issue](https://github.com/Songfed/songfed/issues).
+Most of this code was written with AI (Claude), directed and tested by Tigran. Commits name it in a `Co-Authored-By` line. If you find a mistake, please [open an issue](https://github.com/Songfed/songfed/issues). For questions, use [Discussions](https://github.com/Songfed/songfed/discussions).
 
 ## License
 
