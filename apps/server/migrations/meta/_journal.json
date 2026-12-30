@@ -78,6 +78,13 @@
       "when": 1798663402754,
       "tag": "0010_fediverse_basics",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798664576190,
+      "tag": "0011_jobs_by_type",
+      "breakpoints": true
     }
   ]
 }

@@ -36,7 +36,7 @@ It works from there too. A reply that starts with a time, such as `1:12 love thi
 ## Accounts, links and lists
 
 - **Act from another server.** Someone with an account elsewhere can type its handle on the sign-in page here, and goes on at their own server. It works when that server offers this in WebFinger, as Mastodon does. The other way round, `/authorize_interaction` opens the person or track here.
-- **Verified links.** A link on a profile gets a check mark when that page links back to the profile with `rel="me"`. Each server checks for itself. The links of people on other servers are checked when someone who is signed in opens their profile, at most once a day.
+- **Verified links.** A link on a profile gets a check mark when that page links back to the profile with `rel="me"`. Each server checks for itself. A link is checked when its owner saves their profile, and again when someone who is signed in opens it, at most once a day. A page that sends visitors on to another site gets no mark, and a page that doesn't answer for two weeks loses its mark.
 - **Who you follow.** The CSV file has the same columns as Mastodon's. Up to 5,000 accounts can be followed from one file, five files a day. Songfed doesn't use the columns about boosts, new posts and languages.
 - **Muting** stays on this server. Nobody else learns of it.
 

@@ -88,16 +88,25 @@ export class Jobs {
     for (const wake of this.#wakers) wake();
   }
 
-  /** Adds many jobs of one kind at once. */
-  async addMany<T extends JobType>(type: T, items: { payload: JobPayloads[T]; key: string }[]) {
+  /**
+   * Adds many jobs of one kind at once. They become ready one after another, so that
+   * someone who comes later with a short list doesn't wait for all of a long one.
+   */
+  async addMany<T extends JobType>(
+    type: T,
+    items: { payload: JobPayloads[T]; key: string }[],
+    everyMs: number,
+  ) {
+    const start = Date.now();
     for (let i = 0; i < items.length; i += 1000) {
       await this.#db
         .insert(jobs)
         .values(
-          items.slice(i, i + 1000).map(({ payload, key }) => ({
+          items.slice(i, i + 1000).map(({ payload, key }, j) => ({
             type,
             payload,
             dedupeKey: `${type}:${key}`,
+            runAt: new Date(start + (i + j) * everyMs),
           })),
         )
         .onConflictDoNothing();

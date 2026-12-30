@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { users } from "../src/db/schema/index.ts";
 import { parseCsv, readColumns, toCsv } from "../src/lib/csv.ts";
-import { pagesOf, relMe, verifyLinks } from "../src/services/users/links.ts";
+import { pagesOf, queueLinkCheck, relMe, verifyLinks } from "../src/services/users/links.ts";
 import {
   failure,
   freePort,
@@ -152,9 +152,35 @@ describe("verified links", () => {
     expect((await linkState(vera)).a).toBe(true);
     await verifyLinks(one.running.app, vera.me.id);
     expect(await linkState(vera)).toMatchObject({ a: true, head: false });
+    // The mark goes when the site stays away, and comes back by itself with the page.
+    const long = new Date(Date.now() - 20 * 86_400_000).toISOString();
+    const [row] = await one.running.app.db.select().from(users).where(eq(users.id, vera.me.id));
+    const links = row!.links.map((link) => ({ ...link, verifiedAt: long, checkedAt: long }));
+    await one.running.app.db.update(users).set({ links }).where(eq(users.id, vera.me.id));
+    await verifyLinks(one.running.app, vera.me.id);
+    expect(await linkState(vera)).toMatchObject({ a: false });
+    pages.set("/a", `<a rel="me" href="${back}">me</a>`);
+    await one.running.app.db.update(users).set({ links }).where(eq(users.id, vera.me.id));
+    await queueLinkCheck(one.running.app, { ...row!, links });
+    await settled(vera, one);
+    await until("the mark to come back", async () => (await linkState(vera)).a);
     // Another address starts without one.
     await vera.api.updateMe({ body: { links: [{ label: "a", url: `${siteOrigin}/norel` }] } });
     expect(await linkState(vera)).toEqual({ a: false });
+  });
+
+  it("doesn't mark a site that only sends visitors on to a page elsewhere", async () => {
+    const mallory = await one.join("mallory");
+    const elsewhere = siteOrigin.replace("localhost", "127.0.0.1");
+    pages.set("/mine", `<a rel="me" href="${one.origin}/@mallory">me</a>`);
+    pages.set("/go", `->${elsewhere}/mine`);
+    pages.set("/near", `->${siteOrigin}/mine`);
+    const names = ["go", "near"];
+    await mallory.api.updateMe({
+      body: { links: names.map((label) => ({ label, url: `${siteOrigin}/${label}` })) },
+    });
+    await settled(mallory, one);
+    expect(await linkState(mallory)).toEqual({ go: false, near: true });
   });
 
   it("checks the links of people on other servers when someone opens their page", async () => {
@@ -166,6 +192,28 @@ describe("verified links", () => {
       return profile.links[0]?.verifiedAt ? profile : null;
     });
     expect(shown.links[0]).toMatchObject({ label: "Site" });
+  });
+
+  it("notices a new name when someone opens the page of a person nobody follows", async () => {
+    const carol = await two.join("carol");
+    await admin.api.resolve({ query: { q: `@carol@${two.domain}` } });
+    await carol.api.updateMe({ body: { displayName: "Carol the Second" } });
+    const long = new Date(Date.now() - 2 * 86_400_000);
+    await until("her tracks to be looked up", async () => {
+      const [row] = await one.running.app.db
+        .select()
+        .from(users)
+        .where(eq(users.username, "carol"));
+      return row?.backfilledAt;
+    });
+    await one.running.app.db
+      .update(users)
+      .set({ fetchedAt: long, backfilledAt: long })
+      .where(eq(users.username, "carol"));
+    await until("the new name", async () => {
+      const profile = await admin.api.getUser(at("carol", two));
+      return profile.displayName === "Carol the Second";
+    });
   });
 
   it("doesn't believe a page address on a server that isn't theirs", () => {
@@ -250,6 +298,22 @@ describe("lists of follows", () => {
     expect(end.failed).toEqual([`ghost@${two.domain}`]);
     expect(await mover.api.getFollowImport()).toEqual({ waiting: 0, failed: [] });
   }, 60_000);
+
+  it("lets a short list in between a long one", async () => {
+    const long = Array.from(
+      { length: 5000 },
+      (_, i) => `person${i}@${"long-name.".repeat(4)}invalid`,
+    );
+    const [first, second] = await Promise.all([one.join("collector"), one.join("newcomer")]);
+    const { waiting } = await first.api.importFollows({ body: { csv: long.join("\n") } });
+    expect(waiting).toBeGreaterThan(4900);
+    await second.api.importFollows({ body: { csv: `chief@${one.domain}` } });
+    await until("the short list", async () => (await second.api.getFollowImport()).waiting === 0);
+    expect((await second.api.getUser({ params: { ref: "chief" } })).viewer?.follow).toBe(
+      "following",
+    );
+    await one.running.app.db.execute(`delete from jobs where type = 'import-follow'`);
+  });
 
   it("refuses files without accounts", async () => {
     for (const csv of ["Account address\n", "hello world", '"'])

@@ -68,6 +68,7 @@ PostgreSQL is the only service besides the two Node processes. It also holds the
   `replaceImage` in `services/files.ts` does this and cleans up when something fails.
 - Ask other servers through a new `signedLoader` for each piece of work. It limits how many
   requests that work may make and how long it may take, whatever the other server sends.
+- When one person can add thousands of jobs at once, use `jobs.addMany`. It spreads them out in time, so that others don't wait behind them.
 - Most lists are paged by the last row seen, not by a page number, and need an index in the same order.
 - Counters are columns that triggers keep. Make a trigger run once for each statement, not for
   each row, or adding many rows at once becomes very slow.

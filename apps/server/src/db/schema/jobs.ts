@@ -19,7 +19,7 @@ export const jobs = pgTable(
   },
   (t) => [
     index("jobs_ready")
-      .on(t.runAt)
+      .on(t.type, t.runAt)
       .where(sql`${t.failedAt} is null`),
     index("jobs_imports")
       .on(sql`(${t.payload}->>'userId')`)

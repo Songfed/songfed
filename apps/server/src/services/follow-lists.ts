@@ -12,6 +12,8 @@ import { follow } from "./social.ts";
 import { userRef } from "./users/find.ts";
 
 const MAX_ACCOUNTS = 5000;
+/** A full list takes about 17 minutes, and other people's lists fit in between. */
+const EVERY_MS = 200;
 /** How many failed accounts are listed. */
 const MAX_FAILED = 200;
 
@@ -56,6 +58,7 @@ export async function importFollows(app: App, userId: string, csv: string) {
       payload: { userId, handle },
       key: `${userId}:${handle}`,
     })),
+    EVERY_MS,
   );
   return followImport(app, userId);
 }

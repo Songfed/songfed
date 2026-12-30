@@ -16,7 +16,8 @@ import { issueText } from "./issue-text.ts";
 import { receiveFile } from "./receive-file.ts";
 
 const COOKIE = "session";
-const MAX_JSON_BYTES = 256 * 1024;
+/** Room for a list of 5,000 accounts or a long list of blocked servers. */
+const MAX_JSON_BYTES = 1024 * 1024;
 
 /** One route for each entry in the contract: checks, then the handler, then the response shape. */
 export function createApi(app: App) {
