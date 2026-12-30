@@ -3,7 +3,13 @@ import { and, desc, inArray, sql } from "drizzle-orm";
 import type { App } from "../../app.ts";
 import { tracks, users } from "../../db/schema/index.ts";
 import { decodeOffset, encodeOffset, paginate } from "../../lib/cursor.ts";
-import { listedTrack, toTracks, trackWithUser, type ViewerId } from "../../present/index.ts";
+import {
+  listedTrack,
+  notMuted,
+  toTracks,
+  trackWithUser,
+  type ViewerId,
+} from "../../present/index.ts";
 import { filters, type ListInput, ownerJoin } from "./filters.ts";
 
 /** Attention divided by age, so new tracks get their chance. */
@@ -46,7 +52,7 @@ export async function trending(app: App, viewer: ViewerId, input: TrendingInput)
     .select(trackWithUser)
     .from(tracks)
     .innerJoin(users, ownerJoin)
-    .where(and(inArray(tracks.id, ids), listedTrack(viewer)))
+    .where(and(inArray(tracks.id, ids), listedTrack(viewer), notMuted(viewer)))
     .orderBy(sql`array_position(${`{${ids.join(",")}}`}::uuid[], ${tracks.id})`)
     .offset(offset)
     .limit(input.limit + 1);

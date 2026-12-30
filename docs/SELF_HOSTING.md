@@ -80,6 +80,7 @@ docker compose up -d
 - `docker compose logs -f server` shows what happens. Each line is JSON.
 - `https://your-domain/readyz` answers 200 while the server and its database work. Point your uptime monitor there.
 - Reports from people are in the admin pages, where you can also suspend accounts and block other servers.
+- The list of blocked servers can be imported and exported as a CSV file in Mastodon's format. Servers that a list only limits are left out, because Songfed can only block. Look through a list from someone else first: people here lose their followers on every server in it, also when you unblock it later.
 - Statistics add about 100 bytes to the database for each track on each day that someone plays it: 650 MB a year on a server where 18,000 different tracks are played every day.
 - Uploads stop when less than 1 GB is free on the disk, so that the database keeps working. Change this with `MIN_FREE_BYTES`.
 - After a crash or restart, a file that was being converted starts again within about two minutes.

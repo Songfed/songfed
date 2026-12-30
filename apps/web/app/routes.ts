@@ -19,6 +19,7 @@ export default [
     route("language", "routes/settings.language.tsx"),
     route("privacy", "routes/settings.privacy.tsx"),
     route("uploads", "routes/settings.uploads.tsx"),
+    route("lists", "routes/settings.lists.tsx"),
     route("sign-in", "routes/settings.sign-in.tsx"),
     route("delete", "routes/settings.delete.tsx"),
   ]),
@@ -29,6 +30,7 @@ export default [
     route("sign-ups", "routes/admin.sign-ups.tsx"),
     route("team", "routes/admin.team.tsx"),
   ]),
+  route("authorize_interaction", "routes/authorize-interaction.ts"),
   route("moderation", "routes/moderation.tsx"),
   layout("routes/auth.tsx", [
     route("login", "routes/login.tsx"),

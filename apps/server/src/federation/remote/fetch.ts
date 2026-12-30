@@ -42,7 +42,11 @@ async function lookupTarget(app: App, query: string): Promise<string | URL> {
 type Found = { user: UserRow } | { track: TrackRow; user: UserRow };
 
 /** Fetches a person or track from another server and saves it. */
-export async function fetchRemote(app: App, query: string): Promise<Found | null> {
+export async function fetchRemote(
+  app: App,
+  query: string,
+  { backfill = true } = {},
+): Promise<Found | null> {
   const ctx = createContext(app);
   const documentLoader = await signedLoader(ctx);
   const loaders = { documentLoader };
@@ -61,7 +65,7 @@ export async function fetchRemote(app: App, query: string): Promise<Found | null
   if (!object) return null;
   if (isActor(object)) {
     const user = await persistActor(app, object, loaders);
-    if (user) await queueBackfill(app, user);
+    if (user && backfill) await queueBackfill(app, user);
     return user ? { user } : null;
   }
   if (!(object instanceof Audio || object instanceof Note || object instanceof Video)) return null;

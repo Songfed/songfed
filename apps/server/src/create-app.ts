@@ -13,6 +13,7 @@ import { Cache } from "./lib/cache.ts";
 import { RateLimiter } from "./lib/rate-limit.ts";
 import { createMailer } from "./mail.ts";
 import { deleteExpired } from "./services/auth/cleanup.ts";
+import { importFollow } from "./services/follow-lists.ts";
 import {
   deleteOldTempDirs,
   drawRemoteWaveform,
@@ -21,6 +22,7 @@ import {
 } from "./services/processing.ts";
 import { getSettings } from "./services/settings.ts";
 import { deleteOldPlays } from "./services/tracks/plays.ts";
+import { verifyLinks } from "./services/users/links.ts";
 import { createStorage } from "./storage.ts";
 
 export type Running = { app: App; startWorkers(): void; stop(): Promise<void> };
@@ -64,6 +66,8 @@ export async function createApp(
           "remote-waveform": ({ trackId }) => drawRemoteWaveform(app, trackId),
           "backfill-user": ({ userId }) => backfillUser(app, userId),
           "withdraw-comments": (gone) => withdrawComments(app, gone),
+          "verify-links": ({ userId }) => verifyLinks(app, userId),
+          "import-follow": ({ userId, handle }) => importFollow(app, userId, handle),
           "delete-files": async ({ keys }) => {
             for (const key of keys) await app.storage.delete(key);
           },

@@ -58,6 +58,25 @@ export const moderationHandlers: Handlers = {
     account.role = (c.body as Pick<Me, "role">).role;
   },
   adminListDomainBlocks: () => ({ items: db.blocksDomains }),
+  adminExportDomainBlocks: () => ({
+    csv: ["#domain,#severity", ...db.blocksDomains.map((b) => `${b.domain},suspend`), ""].join(
+      "\n",
+    ),
+  }),
+  adminImportDomainBlocks: (c) => {
+    const rows = (c.body as { csv: string }).csv
+      .split("\n")
+      .slice(1)
+      .filter(Boolean)
+      .map((line) => line.split(","));
+    const added = rows.filter(
+      ([domain, severity]) =>
+        severity === "suspend" && !db.blocksDomains.some((b) => b.domain === domain),
+    );
+    const createdAt = new Date().toISOString();
+    db.blocksDomains.push(...added.map(([domain]) => ({ domain: domain!, reason: "", createdAt })));
+    return { added: added.length, known: 0, skipped: rows.length - added.length };
+  },
   adminBlockDomain: (c) => {
     const b = {
       domain: c.params.domain!,

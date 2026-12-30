@@ -1,9 +1,11 @@
 import { useRevalidator } from "react-router";
 
+import { CsvDownload, CsvUpload, listName } from "~/components/settings/csv-lists";
 import { Button } from "~/components/ui/button";
 import { Field, FormError } from "~/components/ui/field";
 import { api, type DomainBlock } from "~/lib/api/client";
 import { t } from "~/lib/i18n";
+import { useInstance } from "~/lib/session";
 import { toast, toastError } from "~/lib/toast";
 import { useForm } from "~/lib/use-form";
 
@@ -33,7 +35,47 @@ export function DomainBlocks({ blocks, isAdmin }: { blocks: DomainBlock[]; isAdm
         <p className="note">{t("moderation.servers.none")}</p>
       )}
       {isAdmin && <BlockDomainForm />}
+      {isAdmin && <BlockLists />}
     </section>
+  );
+}
+
+function BlockLists() {
+  const { revalidate } = useRevalidator();
+  const { domain } = useInstance()!;
+  return (
+    <>
+      <h3>{t("moderation.servers.lists")}</h3>
+      <CsvUpload
+        label={t("moderation.servers.file")}
+        hint={t("moderation.servers.fileHint")}
+        act={t("moderation.servers.import")}
+        danger
+        send={async (csv) => {
+          const { added, known, skipped } = await api.adminImportDomainBlocks({ body: { csv } });
+          await revalidate();
+          toast(
+            [
+              t("moderation.servers.added", { count: added }),
+              known > 0 && t("moderation.servers.known", { count: known }),
+              skipped > 0 && t("moderation.servers.skipped", { count: skipped }),
+            ]
+              .filter(Boolean)
+              .join(" "),
+          );
+        }}
+      />
+      <div className="stack">
+        <div>
+          <CsvDownload
+            name={listName("blocked-servers", domain)}
+            get={() => api.adminExportDomainBlocks()}
+          >
+            {t("moderation.servers.export")}
+          </CsvDownload>
+        </div>
+      </div>
+    </>
   );
 }
 

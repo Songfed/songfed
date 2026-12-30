@@ -6,6 +6,8 @@ import {
   Prohibit,
   Rss,
   ShareFat,
+  SpeakerSimpleHigh,
+  SpeakerSimpleSlash,
 } from "@phosphor-icons/react";
 import { Link } from "react-router";
 
@@ -18,6 +20,8 @@ import { safeUrl } from "~/lib/format";
 import { t } from "~/lib/i18n";
 import { feedPath } from "~/lib/rss";
 import { useRequireLogin } from "~/lib/social";
+
+import { useBlock } from "./use-block";
 
 interface ProfileActionsProps {
   user: Profile;
@@ -58,6 +62,8 @@ function ProfileMenu({ user, onBlock, onUnblock, onReport }: ProfileActionsProps
   const isSelf = user.viewer?.isSelf;
   const original = safeUrl(user.originalUrl);
   const blocked = user.viewer?.blocking;
+  const muted = user.viewer?.muting;
+  const { mute, unmute } = useBlock(user);
   return (
     <Menu
       label={t("common.more")}
@@ -74,6 +80,15 @@ function ProfileMenu({ user, onBlock, onUnblock, onReport }: ProfileActionsProps
           icon: <Rss />,
           onSelect: () => copy(feedPath(user)),
         },
+        !isSelf &&
+          !blocked && {
+            label: muted ? t("profile.unmute") : t("profile.mute"),
+            icon: muted ? <SpeakerSimpleHigh /> : <SpeakerSimpleSlash />,
+            onSelect: () => {
+              if (!requireLogin({ to: "mute", name: user.displayName })) return;
+              void (muted ? unmute() : mute());
+            },
+          },
         !isSelf && {
           label: blocked ? t("profile.unblock") : t("profile.block"),
           icon: <Prohibit />,

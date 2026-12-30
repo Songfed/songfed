@@ -40,6 +40,7 @@ Other servers and emails link to these, so the UI must serve them:
 | `/@{handle}/sets/{slug}`  | Playlist                                    |
 | `/reset-password?token=…` | New password form                           |
 | `/verify-email?token=…`   | Confirms the address                        |
+| `/authorize_interaction?uri=…` | Opens a person or track, for people whose handle was typed on another server. WebFinger names it |
 | `/embed/tracks/{id}`, `/embed/playlists/{id}` | The player for other websites. `?theme=dark` or `light` fixes its colors, `?autoplay=1` starts it |
 | `/oembed?url=…`           | [oEmbed](https://oembed.com): the player for the address of a track or playlist |
 
@@ -53,7 +54,7 @@ sites it doesn't know, the player works but its plays are not counted.
 PostgreSQL is the only service besides the two Node processes. It also holds the queues:
 
 - `jobs` holds our own work (`src/jobs.ts`). Converting uploads, fetching audio from other
-  servers, and reading their lists of tracks have workers of their own, so none of them keeps
+  servers, reading their lists of tracks, and following everyone in a list have workers of their own, so none of them keeps
   the rest waiting, such as emails.
 - `fedify_inbox`, `fedify_fanout` and `fedify_message_v2` hold incoming, fan-out and outgoing
   ActivityPub messages. A server that doesn't answer keeps a worker for 30 seconds, so sending

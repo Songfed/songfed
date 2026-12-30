@@ -1,4 +1,5 @@
 import * as auth from "../../services/auth/index.ts";
+import * as lists from "../../services/follow-lists.ts";
 import { clearHistory } from "../../services/history.ts";
 import * as notifications from "../../services/notifications.ts";
 import * as social from "../../services/social.ts";
@@ -30,12 +31,19 @@ export const meHandlers: HandlersOf<"me"> = {
   getHistory: ({ app, viewer, query }) => tracks.listHistory(app, viewer.id, query),
   clearHistory: ({ app, viewer }) => clearHistory(app, viewer.id),
   getStatistics: ({ app, viewer, query }) => tracks.getStatistics(app, viewer.id, query),
+  exportFollows: ({ app, viewer }) => lists.exportFollows(app, viewer.id),
+  importFollows: ({ app, viewer, body }) => {
+    app.limiter.take(`import:${viewer.id}`, 5, 24 * HOUR);
+    return lists.importFollows(app, viewer.id, body.csv);
+  },
+  getFollowImport: ({ app, viewer }) => lists.followImport(app, viewer.id),
   listFollowRequests: ({ app, viewer, query }) => users.listFollowRequests(app, viewer.id, query),
   acceptFollowRequest: ({ app, viewer, params }) =>
     social.answerFollowRequest(app, viewer.id, params.ref, true),
   rejectFollowRequest: ({ app, viewer, params }) =>
     social.answerFollowRequest(app, viewer.id, params.ref, false),
   listBlocks: ({ app, viewer, query }) => users.listBlocks(app, viewer.id, query),
+  listMutes: ({ app, viewer, query }) => users.listMutes(app, viewer.id, query),
   listNotifications: ({ app, viewer, query }) =>
     notifications.listNotifications(app, viewer.id, query),
   markNotificationsRead: ({ app, viewer }) => notifications.markRead(app, viewer.id),

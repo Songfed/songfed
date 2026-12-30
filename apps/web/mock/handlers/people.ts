@@ -73,6 +73,21 @@ export const peopleHandlers: Handlers = {
     db.blocks.get(c.me!.id)?.delete(u.id);
     return showProfile(c.me)(u);
   },
+  mute: (c) => {
+    const u = findUser(c.params.ref!);
+    getOrMake(db.mutes, c.me!.id, () => new Set()).add(u.id);
+    return showProfile(c.me)(u);
+  },
+  unmute: (c) => {
+    const u = findUser(c.params.ref!);
+    db.mutes.get(c.me!.id)?.delete(u.id);
+    return showProfile(c.me)(u);
+  },
+  listMutes: (c) =>
+    paged(
+      [...(db.mutes.get(c.me!.id) ?? [])].map((u) => publicUser(findUser(u))),
+      c.query,
+    ),
   listBlocks: (c) =>
     paged(
       [...(db.blocks.get(c.me!.id) ?? [])].map((u) => publicUser(findUser(u))),

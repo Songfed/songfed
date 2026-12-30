@@ -33,6 +33,15 @@ A comment pinned to a moment goes out as a reply that starts with the time, link
 
 It works from there too. A reply that starts with a time, such as `1:12 love this`, is pinned to that second and the time is taken out of the text. `1:12`, `62:03` and `1:02:03` all work. The time may also stand on a line of its own after the mention. A time later in the reply, one in brackets or after an `@`, a time of day such as `1:12 pm`, or a time past the end of the track changes nothing.
 
+## Accounts, links and lists
+
+- **Act from another server.** Someone with an account elsewhere can type its handle on the sign-in page here, and goes on at their own server. It works when that server offers this in WebFinger, as Mastodon does. The other way round, `/authorize_interaction` opens the person or track here.
+- **Verified links.** A link on a profile gets a check mark when that page links back to the profile with `rel="me"`. Each server checks for itself. The links of people on other servers are checked when someone who is signed in opens their profile, at most once a day.
+- **Who you follow.** The CSV file has the same columns as Mastodon's. Up to 5,000 accounts can be followed from one file, five files a day. Songfed doesn't use the columns about boosts, new posts and languages.
+- **Muting** stays on this server. Nobody else learns of it.
+
+This was tested between Songfed servers and compared with the source code of Mastodon 4.5. It has not been tried with a running Mastodon server yet.
+
 ## What other servers see
 
 - Audio and pictures from other servers are not copied. Your visitors' browsers load them from the server they come from, which sees the visitor's IP address.

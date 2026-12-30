@@ -30,6 +30,7 @@ const pages: [path: string, who?: "mara" | "listener" | "ada"][] = [
   ["/settings", "mara"],
   ["/settings/privacy", "mara"],
   ["/settings/uploads", "mara"],
+  ["/settings/lists", "mara"],
   ["/settings/sign-in", "mara"],
   ["/settings/delete", "mara"],
   ["/admin", "ada"],

@@ -4,7 +4,7 @@ import { api, type Profile } from "~/lib/api/client";
 import { t } from "~/lib/i18n";
 import { toast, toastError } from "~/lib/toast";
 
-/** Blocks and unblocks an account, says so, and loads the page again. */
+/** Blocks, mutes and undoes both, says so, and loads the page again. */
 export function useBlock({ handle, displayName }: Profile) {
   const { revalidate } = useRevalidator();
   const run = async (work: () => Promise<unknown>, message: string, onDone?: () => void) => {
@@ -23,5 +23,7 @@ export function useBlock({ handle, displayName }: Profile) {
       run(() => api.block({ params }), t("profile.blocked", { name: displayName }), onDone),
     unblock: () =>
       run(() => api.unblock({ params }), t("profile.unblocked", { name: displayName })),
+    mute: () => run(() => api.mute({ params }), t("profile.muted", { name: displayName })),
+    unmute: () => run(() => api.unmute({ params }), t("profile.unmuted", { name: displayName })),
   };
 }

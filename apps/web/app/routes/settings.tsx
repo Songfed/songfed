@@ -12,6 +12,7 @@ const pages = () => ({
   ...(languages.length > 1 ? { "/settings/language": t("language.label") } : {}),
   "/settings/privacy": t("settings.pages.privacy"),
   "/settings/uploads": t("settings.pages.uploads"),
+  "/settings/lists": t("settings.pages.lists"),
   "/settings/sign-in": t("settings.pages.signIn"),
   "/settings/delete": t("settings.pages.delete"),
 });

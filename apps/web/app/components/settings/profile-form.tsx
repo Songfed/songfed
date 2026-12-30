@@ -10,6 +10,7 @@ import { toast } from "~/lib/toast";
 import { useDirty } from "~/lib/use-dirty";
 import { useForm } from "~/lib/use-form";
 
+import { LinkBackCode } from "./link-back-code";
 import { LinkRows, readLinks } from "./link-rows";
 
 export function ProfileForm({ me }: { me: Me }) {
@@ -63,6 +64,7 @@ export function ProfileForm({ me }: { me: Me }) {
         {(p) => <textarea {...p} name="bio" rows={5} maxLength={1000} defaultValue={me.bio} />}
       </Field>
       <LinkRows links={me.links} errors={fields} onRows={edits.check} />
+      {me.links.length > 0 && <LinkBackCode path={me.path} />}
       <FormError>{error}</FormError>
       <div className="form-actions">
         <Button type="submit" variant="solid" busy={busy}>

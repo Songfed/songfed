@@ -6,6 +6,7 @@ import {
   comments,
   follows,
   likes,
+  mutes,
   notifications,
   reposts,
   tracks,
@@ -27,6 +28,7 @@ export async function eraseRemoteUser(app: App, user: UserRow) {
       .delete(follows)
       .where(or(eq(follows.followerId, user.id), eq(follows.followeeId, user.id)));
     await tx.delete(blocks).where(or(eq(blocks.blockerId, user.id), eq(blocks.blockedId, user.id)));
+    await tx.delete(mutes).where(eq(mutes.mutedId, user.id));
     await tx
       .update(users)
       .set({

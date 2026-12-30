@@ -18,6 +18,8 @@ export type JobPayloads = {
   "remote-waveform": { trackId: string };
   "backfill-user": { userId: string };
   "withdraw-comments": Withdrawal;
+  "verify-links": { userId: string };
+  "import-follow": { userId: string; handle: string };
   "delete-files": { keys: string[] };
   "send-mail": { to: string; subject: string; text: string };
   cleanup: Record<string, never>;
@@ -32,6 +34,8 @@ const ATTEMPTS: Record<JobType, number> = {
   "remote-waveform": 2,
   "backfill-user": 3,
   "withdraw-comments": 3,
+  "verify-links": 2,
+  "import-follow": 3,
   "delete-files": 8,
   "send-mail": 6,
   cleanup: 3,
@@ -45,7 +49,8 @@ const LEASE_SECONDS = 120;
  */
 const UPLOADS: JobType[] = ["process-track"];
 const WAVEFORMS: JobType[] = ["remote-waveform"];
-const BACKFILLS: JobType[] = ["backfill-user"];
+const BACKFILLS: JobType[] = ["backfill-user", "verify-links"];
+const IMPORTS: JobType[] = ["import-follow"];
 
 /**
  * A small job queue in PostgreSQL. Claiming a job moves its `run_at` past a
@@ -83,6 +88,23 @@ export class Jobs {
     for (const wake of this.#wakers) wake();
   }
 
+  /** Adds many jobs of one kind at once. */
+  async addMany<T extends JobType>(type: T, items: { payload: JobPayloads[T]; key: string }[]) {
+    for (let i = 0; i < items.length; i += 1000) {
+      await this.#db
+        .insert(jobs)
+        .values(
+          items.slice(i, i + 1000).map(({ payload, key }) => ({
+            type,
+            payload,
+            dedupeKey: `${type}:${key}`,
+          })),
+        )
+        .onConflictDoNothing();
+    }
+    for (const wake of this.#wakers) wake();
+  }
+
   /** Forgets jobs that failed for good two weeks ago. */
   async prune() {
     await this.#db
@@ -95,12 +117,13 @@ export class Jobs {
     this.#handlers = handlers;
     this.#giveUp = giveUp;
     const quick = (Object.keys(ATTEMPTS) as JobType[]).filter(
-      (type) => ![...UPLOADS, ...WAVEFORMS, ...BACKFILLS].includes(type),
+      (type) => ![...UPLOADS, ...WAVEFORMS, ...BACKFILLS, ...IMPORTS].includes(type),
     );
     this.#loops = [
       ...Array.from({ length: uploadsAtOnce }, () => this.#loop(UPLOADS)),
       this.#loop(WAVEFORMS),
       ...Array.from({ length: 2 }, () => this.#loop(BACKFILLS)),
+      ...Array.from({ length: 3 }, () => this.#loop(IMPORTS)),
       ...Array.from({ length: 3 }, () => this.#loop(quick)),
     ];
   }

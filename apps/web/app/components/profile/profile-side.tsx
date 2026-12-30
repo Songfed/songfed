@@ -1,4 +1,4 @@
-import { GlobeSimple, LinkSimple } from "@phosphor-icons/react";
+import { GlobeSimple, LinkSimple, SealCheck } from "@phosphor-icons/react";
 
 import { SideBlock } from "~/components/lists/side-block";
 import { Colophon } from "~/components/side/colophon";
@@ -18,8 +18,9 @@ export function ProfileSide({ user, likes }: { user: Profile; likes: Track[] }) 
     <aside className="side" aria-label={t("profile.about", { name: user.displayName })}>
       <ProfileCounts user={user} />
       {user.viewer?.followsYou && <p className="note">{t("profile.followsYou")}</p>}
+      {user.viewer?.muting && <p className="note">{t("profile.isMuted")}</p>}
       {user.bioHtml && <div className="prose" dangerouslySetInnerHTML={{ __html: user.bioHtml }} />}
-      {user.links.length > 0 && <ProfileLinks links={user.links} />}
+      {user.links.length > 0 && <ProfileLinks user={user} />}
       {!user.isLocal && <ProfileOrigin user={user} />}
       {likes.length > 0 && (
         <SideBlock title={t("profile.tab.likes")} to={likesPath}>
@@ -35,18 +36,26 @@ export function ProfileSide({ user, likes }: { user: Profile; likes: Track[] }) 
   );
 }
 
-function ProfileLinks({ links }: { links: Profile["links"] }) {
+/** Only pages of people here say rel="me": for others, their own server does. */
+function ProfileLinks({ user }: { user: Profile }) {
+  const rel = `${user.isLocal ? "me " : ""}nofollow noopener noreferrer`;
+  const verified = t("profile.verified", { name: user.displayName });
   return (
     <ul className="links">
-      {links.map((link) => {
+      {user.links.map((link) => {
         const href = safeUrl(link.url);
         return (
           href && (
             <li key={link.url}>
               <LinkSimple aria-hidden="true" />
-              <a href={href} rel="me nofollow noopener noreferrer" target="_blank">
+              <a href={href} rel={rel} target="_blank">
                 {link.label}
               </a>
+              {link.verifiedAt && (
+                <span className="verified" title={verified}>
+                  <SealCheck weight="fill" role="img" aria-label={verified} />
+                </span>
+              )}
             </li>
           )
         );

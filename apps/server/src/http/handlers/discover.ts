@@ -1,4 +1,5 @@
 import * as discover from "../../services/discover/index.ts";
+import { findRemoteAccount } from "../../services/remote-account.ts";
 import * as tracks from "../../services/tracks/index.ts";
 import * as users from "../../services/users/index.ts";
 import { resolve } from "./resolve.ts";
@@ -14,6 +15,10 @@ export const discoverHandlers: HandlersOf<"discover"> = {
   search: ({ app, viewer, query, ip }) => {
     app.limiter.take(`search:${viewer?.id ?? ip}`, 120, 60);
     return discover.search(app, viewer?.id ?? null, query);
+  },
+  findRemoteAccount: ({ app, query, ip }) => {
+    app.limiter.take(`remote-account:${ip}`, 20, 600);
+    return findRemoteAccount(app, query.account);
   },
   resolve: async ({ app, viewer, query }) => {
     app.limiter.take(`resolve:${viewer.id}`, 30, 60);

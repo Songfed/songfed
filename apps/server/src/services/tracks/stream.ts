@@ -1,10 +1,11 @@
-import { inArray, sql } from "drizzle-orm";
+import { inArray, type SQL, sql } from "drizzle-orm";
 
 import type { App } from "../../app.ts";
-import { follows, reposts, tracks, users } from "../../db/schema/index.ts";
+import { follows, mutes, reposts, tracks, users } from "../../db/schema/index.ts";
 import { afterKeyset, encodeKeyset, type PageInput, paginate } from "../../lib/cursor.ts";
 import {
   listedTrack,
+  notMuted,
   toTracks,
   toUser,
   trackWithUser,
@@ -16,9 +17,10 @@ import { ownerJoin } from "./find.ts";
 /** Tracks and reposts by a set of people, newest first. */
 async function listStream(
   app: App,
-  people: ReturnType<typeof sql>,
+  people: SQL,
   viewer: ViewerId,
   { cursor, limit }: PageInput,
+  only: SQL = sql`true`,
 ) {
   // Each half is limited on its own, so neither reads more rows than a page needs.
   const half = (kind: "track" | "repost") => {
@@ -32,7 +34,7 @@ async function listStream(
         : sql`${reposts} join ${tracks} on ${tracks.id} = ${reposts.trackId}`;
     return sql`(select ${kind} as type, ${at} as at, ${id} as id, ${actor} as actor_id, ${tracks.id} as track_id
       from ${source} join ${users} on ${users.id} = ${tracks.userId}
-      where ${actor} in (${people}) and ${at} is not null and ${listedTrack(viewer)}
+      where ${actor} in (${people}) and ${at} is not null and ${listedTrack(viewer)} and ${only}
       ${kind === "repost" ? sql`and exists (select 1 from users r where r.id = ${actor} and r.suspended_at is null and r.deleted_at is null)` : sql``}
       ${cursor ? sql`and ${afterKeyset(cursor, at, id)}` : sql``}
       order by ${at} desc, ${id} desc limit ${limit + 1})`;
@@ -94,9 +96,11 @@ async function listStream(
 export const listFeed = (app: App, userId: string, page: PageInput) =>
   listStream(
     app,
-    sql`select ${userId}::uuid union all select f.followee_id from ${follows} f where f.follower_id = ${userId} and f.accepted`,
+    sql`select ${userId}::uuid union all select f.followee_id from ${follows} f where f.follower_id = ${userId} and f.accepted
+      and not exists (select 1 from ${mutes} m where m.muter_id = ${userId} and m.muted_id = f.followee_id)`,
     userId,
     page,
+    notMuted(userId),
   );
 export async function listUserStream(app: App, ref: string, viewer: ViewerId, page: PageInput) {
   const person = await findUser(app, ref);

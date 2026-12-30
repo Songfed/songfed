@@ -138,4 +138,22 @@ export const usersEndpoints = {
     params: ref,
     response: s.Profile,
   },
+  mute: {
+    method: "PUT",
+    path: "/users/:ref/mute",
+    auth: "required",
+    tag: "Users",
+    summary: "Hide from your feed, charts, comments and notifications. They are not told",
+    params: ref,
+    response: s.Profile,
+  },
+  unmute: {
+    method: "DELETE",
+    path: "/users/:ref/mute",
+    auth: "required",
+    tag: "Users",
+    summary: "Unmute",
+    params: ref,
+    response: s.Profile,
+  },
 } as const satisfies Record<string, Endpoint>;

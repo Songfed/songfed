@@ -102,6 +102,26 @@ export const blocks = pgTable(
   ],
 );
 
+/** Only the person who mutes knows about it, so it never leaves this server. */
+export const mutes = pgTable(
+  "mutes",
+  {
+    id: id(),
+    muterId: uuid("muter_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    mutedId: uuid("muted_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("mutes_pair").on(t.muterId, t.mutedId),
+    index("mutes_muted").on(t.mutedId),
+    index("mutes_muter").on(t.muterId, t.createdAt),
+  ],
+);
+
 export const notifications = pgTable(
   "notifications",
   {

@@ -11,6 +11,7 @@ import { activeUser, toProfiles, type ViewerId } from "../../present/index.ts";
 import { replaceImage } from "../files.ts";
 import { visibleTo } from "../notifications.ts";
 import { findUser } from "./find.ts";
+import { keepChecks } from "./links.ts";
 
 export async function getProfile(app: App, ref: string, viewer: ViewerId) {
   const [profile] = await toProfiles(app, [await findUser(app, ref)], viewer);
@@ -64,8 +65,9 @@ export type ProfileUpdate = {
 };
 
 export async function updateMe(app: App, userId: string, update: ProfileUpdate) {
-  const { defaultLicense, language, ...profile } = update;
+  const { defaultLicense, language, links, ...rest } = update;
   if (language && !isLanguage(language)) throw invalidField("language", t("errors.badValue"));
+  const profile = { ...rest, ...(links ? { links: await checkedLinks(app, userId, links) } : {}) };
   if (Object.keys(profile).length > 0) {
     await app.db
       .update(users)
@@ -76,6 +78,7 @@ export async function updateMe(app: App, userId: string, update: ProfileUpdate) 
       })
       .where(eq(users.id, userId));
     await deliver.updateActor(app, userId);
+    if (links?.length) await app.jobs.add("verify-links", { userId }, { key: userId });
   }
   if (defaultLicense || language !== undefined) {
     await app.db
@@ -84,6 +87,14 @@ export async function updateMe(app: App, userId: string, update: ProfileUpdate) 
       .where(eq(accounts.userId, userId));
   }
   return getMe(app, userId);
+}
+
+async function checkedLinks(app: App, userId: string, links: ProfileLink[]) {
+  const [before] = await app.db
+    .select({ links: users.links })
+    .from(users)
+    .where(eq(users.id, userId));
+  return keepChecks(before?.links ?? [], links);
 }
 
 export async function setProfileImage(

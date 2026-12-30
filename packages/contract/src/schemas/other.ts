@@ -37,6 +37,11 @@ export const ResolveResult = z.discriminatedUnion("type", [
   z.object({ type: z.literal("track"), track: Track }),
 ]);
 
+export const FollowImport = z.object({
+  waiting: z.number().int().describe("Accounts that are still being looked up."),
+  failed: z.array(z.string()).describe("Accounts that could not be followed."),
+});
+
 export const Instance = z.object({
   name: z.string(),
   description: z.string(),
@@ -73,4 +78,5 @@ export const Instance = z.object({
 export type Notification = z.infer<typeof Notification>;
 export type SearchResults = z.infer<typeof SearchResults>;
 export type ResolveResult = z.infer<typeof ResolveResult>;
+export type FollowImport = z.infer<typeof FollowImport>;
 export type Instance = z.infer<typeof Instance>;

@@ -2,7 +2,13 @@ import { and, desc, ne, type SQL, sql } from "drizzle-orm";
 
 import type { App } from "../../app.ts";
 import { tracks, users } from "../../db/schema/index.ts";
-import { listedTrack, toTracks, trackWithUser, type ViewerId } from "../../present/index.ts";
+import {
+  listedTrack,
+  notMuted,
+  toTracks,
+  trackWithUser,
+  type ViewerId,
+} from "../../present/index.ts";
 import { findTrack } from "../tracks/find.ts";
 import { ownerJoin } from "./filters.ts";
 
@@ -30,7 +36,14 @@ export async function related(app: App, id: string, viewer: ViewerId, limit: num
     .select(trackWithUser)
     .from(tracks)
     .innerJoin(users, ownerJoin)
-    .where(and(sql`${tracks.id} in (${candidates})`, listedTrack(viewer), ne(tracks.id, id)))
+    .where(
+      and(
+        sql`${tracks.id} in (${candidates})`,
+        listedTrack(viewer),
+        notMuted(viewer),
+        ne(tracks.id, id),
+      ),
+    )
     .orderBy(
       desc(
         sql`3 * ${shared} + (case when lower(${tracks.genre}) = ${genre} then 2 else 0 end) + (case when ${tracks.userId} = ${track.userId} then 2 else 0 end)`,

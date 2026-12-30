@@ -7,6 +7,8 @@ import { db, findUser } from "./state.ts";
 
 export const isBlocked = (me: Profile | null, userId: string) =>
   !!me && !!db.blocks.get(me.id)?.has(userId);
+export const isMuted = (me: Profile | null, userId: string) =>
+  !!me && !!db.mutes.get(me.id)?.has(userId);
 /** Whether a list may show the track to this person. */
 export const canSee = (me: Profile | null) => (t: Track) =>
   t.user.id === me?.id ||
@@ -44,6 +46,7 @@ export const showProfile =
       follow: db.follows.get(me.id)?.get(u.id) ?? "none",
       followsYou: db.follows.get(u.id)?.get(me.id) === "following",
       blocking: isBlocked(me, u.id),
+      muting: isMuted(me, u.id),
     },
   });
 export const showMe = (me: Profile): Me => ({

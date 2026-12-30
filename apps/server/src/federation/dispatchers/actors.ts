@@ -5,11 +5,16 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import type { App } from "../../app.ts";
 import { userKeys, users } from "../../db/schema/index.ts";
 import { isUuid } from "../../lib/text.ts";
+import { SUBSCRIBE } from "../../services/remote-account.ts";
 import { instant, toActor } from "../objects.ts";
 import { findLocal } from "./lookup.ts";
 
 /** People as actors: their address, their handle and their public keys. */
 export function serveActors(federation: Federation<void>, getApp: () => App) {
+  // Lets people here follow from other servers' pages, by typing their own handle there.
+  federation.setWebFingerLinksDispatcher(() => [
+    { rel: SUBSCRIBE, template: `${getApp().config.origin}/authorize_interaction?uri={uri}` },
+  ]);
   federation
     .setActorDispatcher("/ap/users/{identifier}", async (ctx, identifier) => {
       const user = await findLocal(getApp(), identifier);

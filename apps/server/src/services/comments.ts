@@ -9,7 +9,7 @@ import * as deliver from "../federation/deliver/index.ts";
 import { afterKeyset, decodeOffset, encodeKeyset, encodeOffset, paginate } from "../lib/cursor.ts";
 import { AppError, invalidField, notFound } from "../lib/errors.ts";
 import { textToHtml } from "../lib/text.ts";
-import { activeUser, type CommentRow, notBlocked, toComment } from "../present/index.ts";
+import { activeUser, type CommentRow, notBlocked, notMuted, toComment } from "../present/index.ts";
 import type { Viewer } from "./auth/sessions.ts";
 import { notify } from "./notifications.ts";
 import { assertNotBlocked } from "./social.ts";
@@ -29,7 +29,13 @@ export async function listComments(
     .from(comments)
     .innerJoin(users, eq(users.id, comments.userId))
     .$dynamic();
-  const base = and(eq(comments.trackId, trackId), activeUser, notBlocked(viewer?.id ?? null));
+  const viewerId = viewer?.id ?? null;
+  const base = and(
+    eq(comments.trackId, trackId),
+    activeUser,
+    notBlocked(viewerId),
+    notMuted(viewerId),
+  );
   let result: { items: Awaited<typeof query>; nextCursor: string | null };
   if (sort === "timestamp") {
     const offset = decodeOffset(cursor);

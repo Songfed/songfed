@@ -1,4 +1,4 @@
-import type { Me, Profile, ProfileLink, User } from "@app/contract";
+import type { Me, Profile, User } from "@app/contract";
 
 import { html, iso, uid } from "./shared.ts";
 
@@ -139,10 +139,10 @@ export const users: Profile[] = people.map(
     location,
     links: (i === 0
       ? [
-          { label: "Tapes and records", url: "https://mara.example/shop" },
-          { label: "Newsletter", url: "https://mara.example/letters" },
+          { label: "Tapes and records", url: "https://mara.example/shop", verifiedAt: iso(20) },
+          { label: "Newsletter", url: "https://mara.example/letters", verifiedAt: null },
         ]
-      : []) as ProfileLink[],
+      : []) as Profile["links"],
     requiresFollowApproval: username === "teo",
     createdAt: iso(9000 - i * 100),
     counts: { tracks: 0, playlists: 0, followers, following },

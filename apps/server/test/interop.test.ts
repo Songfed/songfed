@@ -58,7 +58,9 @@ describe("with a Mastodon-style server", () => {
     });
     const profile = await alice.api.getUser({ params: { ref: mastodon.handle } });
     expect(profile.bioHtml).toBe("<p>Hello there</p>");
-    expect(profile.links).toEqual([{ label: "Web", url: "https://mona.example/" }]);
+    expect(profile.links).toEqual([
+      { label: "Web", url: "https://mona.example/", verifiedAt: null },
+    ]);
   });
 
   it("delivers a track that Mastodon can show and play", async () => {

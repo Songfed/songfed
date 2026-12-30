@@ -16,6 +16,7 @@ test("settings are separate pages, and each one saves on its own", async ({ page
     "Profile",
     "Privacy",
     "Uploads",
+    "Follows",
     "Email and password",
     "Delete account",
   ]);

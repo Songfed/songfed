@@ -64,6 +64,18 @@ export const discoverEndpoints = {
     }),
     response: s.SearchResults,
   },
+  findRemoteAccount: {
+    method: "GET",
+    path: "/remote-account",
+    auth: "none",
+    tag: "Discover",
+    summary:
+      "Where to send someone with an account on another server, to follow or answer from there",
+    query: z.object({ account: z.string().trim().min(3).max(400).describe("`me@other.example`") }),
+    response: z.object({
+      template: z.string().describe("Put the address of the person or track in place of `{uri}`."),
+    }),
+  },
   resolve: {
     method: "GET",
     path: "/resolve",

@@ -1,9 +1,11 @@
+import type { Track } from "@app/contract";
+
 import type { Context, Handlers } from "../context.ts";
 import { publicUser } from "../data/people.ts";
 import { iso } from "../data/shared.ts";
 import { Fail, missing } from "../errors.ts";
 import { db, findUser } from "../state.ts";
-import { canSee, newest, paged, showPlaylist, showProfile, showTrack } from "../views.ts";
+import { canSee, isMuted, newest, paged, showPlaylist, showProfile, showTrack } from "../views.ts";
 
 const publicTracks = (c: Context) => {
   const q = c.query as { tag?: string; genre?: string; scope?: string };
@@ -12,13 +14,14 @@ const publicTracks = (c: Context) => {
       t.visibility === "public" &&
       t.state === "ready" &&
       canSee(c.me)(t) &&
+      !isMuted(c.me, t.user.id) &&
       (!q.tag || t.tags.includes(q.tag)) &&
       (!q.genre || t.genre?.toLowerCase() === q.genre.toLowerCase()) &&
       (q.scope !== "local" || t.isLocal),
   );
 };
 
-const stream = (ids: string[], c: Context) => {
+const stream = (ids: string[], c: Context, show: (t: Track) => boolean = () => true) => {
   const items = [
     ...db.tracks
       .filter((t) => ids.includes(t.user.id) && t.visibility === "public" && t.state === "ready")
@@ -47,7 +50,7 @@ const stream = (ids: string[], c: Context) => {
     ),
   ];
   return paged(
-    items.sort((a, b) => b.at.localeCompare(a.at)),
+    items.filter((item) => show(item.track)).sort((a, b) => b.at.localeCompare(a.at)),
     c.query,
   );
 };
@@ -59,9 +62,11 @@ export const streamsHandlers: Handlers = {
         c.me!.id,
         ...[...(db.follows.get(c.me!.id) ?? [])]
           .filter(([, s]) => s === "following")
-          .map(([u]) => u),
+          .map(([u]) => u)
+          .filter((u) => !isMuted(c.me, u)),
       ],
       c,
+      (t) => !isMuted(c.me, t.user.id),
     ),
   listUserStream: (c) => stream([findUser(c.params.ref!).id], c),
   listLatestTracks: (c) => paged(publicTracks(c).sort(newest).map(showTrack(c.me)), c.query),
@@ -113,6 +118,17 @@ export const streamsHandlers: Handlers = {
           .map(showPlaylist(c.me)),
       ),
     };
+  },
+  findRemoteAccount: (c) => {
+    const { account } = c.query as { account: string };
+    const server = account.split("@").at(-1)!;
+    if (server === "down.example")
+      throw new Fail(
+        502,
+        "remote_unavailable",
+        "down.example doesn't know this account, or it isn't answering.",
+      );
+    return { template: `https://${server}/authorize_interaction?uri={uri}` };
   },
   resolve: async (c) => {
     const q = (c.query as { q: string }).q;

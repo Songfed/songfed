@@ -18,7 +18,8 @@ export function useFollow(user: Profile) {
   const followers = Math.max(0, user.counts.followers + change);
 
   const toggle = async () => {
-    if (!requireLogin({ to: "follow", name: displayName }, { kind: "follow", handle })) return;
+    if (!requireLogin({ to: "follow", name: displayName }, { kind: "follow", handle }, user))
+      return;
     const before = follows.get(handle);
     const following = state === "none";
     follows.set(handle, following ? expected(user) : "none");

@@ -1,9 +1,9 @@
 import { useOutletContext } from "react-router";
 
 import { More } from "~/components/lists/more";
-import { BlockedAccount } from "~/components/settings/blocked-account";
 import { SaveForm } from "~/components/settings/save-form";
-import { api, type Me } from "~/lib/api/client";
+import { SetAsideAccount } from "~/components/settings/set-aside-account";
+import { api, type Me, type User } from "~/lib/api/client";
 import { load } from "~/lib/api/server";
 import { t } from "~/lib/i18n";
 import { pageMeta, rootOf } from "~/lib/meta";
@@ -12,13 +12,22 @@ import { usePages } from "~/lib/use-pages";
 import type { Route } from "./+types/settings.privacy";
 
 export const loader = ({ request }: Route.LoaderArgs) =>
-  load(request, (a) => a.listBlocks({ query: { limit: 50 } }));
+  load(request, async (a) => {
+    const query = { limit: 50 };
+    const [blocks, mutes] = await Promise.all([a.listBlocks({ query }), a.listMutes({ query })]);
+    return { blocks, mutes };
+  });
 export const meta: Route.MetaFunction = ({ matches }) =>
   pageMeta(rootOf(matches), { title: t("settings.privacy.title"), noindex: true });
 
 export default function PrivacySettings({ loaderData }: Route.ComponentProps) {
   const me = useOutletContext<Me>();
-  const blocks = usePages(loaderData, (cursor) => api.listBlocks({ query: { cursor, limit: 50 } }));
+  const blocks = usePages(loaderData.blocks, (cursor) =>
+    api.listBlocks({ query: { cursor, limit: 50 } }),
+  );
+  const mutes = usePages(loaderData.mutes, (cursor) =>
+    api.listMutes({ query: { cursor, limit: 50 } }),
+  );
   return (
     <>
       <section>
@@ -38,18 +47,47 @@ export default function PrivacySettings({ loaderData }: Route.ComponentProps) {
         </SaveForm>
       </section>
       <section>
-        <h2>{t("settings.privacy.blocked")}</h2>
-        {blocks.items.length ? (
-          <ul className="blocks">
-            {blocks.items.map((user) => (
-              <BlockedAccount key={user.id} user={user} />
-            ))}
-          </ul>
-        ) : (
-          <p className="note">{t("settings.privacy.noneBlocked")}</p>
-        )}
-        <More pages={blocks} auto={false} />
+        <h2>{t("settings.privacy.muted")}</h2>
+        <SetAside
+          pages={mutes}
+          none={t("settings.privacy.noneMuted")}
+          label={t("profile.unmute")}
+          undo={api.unmute}
+        />
       </section>
+      <section>
+        <h2>{t("settings.privacy.blocked")}</h2>
+        <SetAside
+          pages={blocks}
+          none={t("settings.privacy.noneBlocked")}
+          label={t("settings.unblock")}
+          undo={api.unblock}
+        />
+      </section>
+    </>
+  );
+}
+
+function SetAside({
+  pages,
+  none,
+  label,
+  undo,
+}: {
+  pages: ReturnType<typeof usePages<User>>;
+  none: string;
+  label: string;
+  undo: typeof api.unblock;
+}) {
+  if (!pages.items.length) return <p className="note">{none}</p>;
+  return (
+    <>
+      <ul className="blocks">
+        {pages.items.map((user) => (
+          <SetAsideAccount key={user.id} user={user} label={label} undo={undo} />
+        ))}
+      </ul>
+      <More pages={pages} auto={false} />
     </>
   );
 }

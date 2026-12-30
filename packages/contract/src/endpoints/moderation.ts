@@ -78,6 +78,27 @@ export const moderationEndpoints = {
     summary: "Blocked servers",
     response: z.object({ items: z.array(s.DomainBlock) }),
   },
+  adminExportDomainBlocks: {
+    method: "GET",
+    path: "/admin/domain-blocks/export",
+    auth: "admin",
+    tag: "Moderation",
+    summary: "Blocked servers, as a CSV file that Mastodon can import",
+    response: z.object({ csv: z.string() }),
+  },
+  adminImportDomainBlocks: {
+    method: "POST",
+    path: "/admin/domain-blocks/import",
+    auth: "admin",
+    tag: "Moderation",
+    summary: "Block every server in a CSV file from Mastodon. Leaves out those it only limits",
+    body: z.object({ csv: z.string().min(1) }),
+    response: z.object({
+      added: z.number().int(),
+      known: z.number().int().describe("Blocked already."),
+      skipped: z.number().int().describe("Limited but not blocked in the file, or not a domain."),
+    }),
+  },
   adminBlockDomain: {
     method: "PUT",
     path: "/admin/domain-blocks/:domain",

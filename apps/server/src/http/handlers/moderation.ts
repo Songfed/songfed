@@ -1,3 +1,5 @@
+import * as servers from "../../services/domain-blocks.ts";
+import * as serverLists from "../../services/domain-lists.ts";
 import * as moderation from "../../services/moderation.ts";
 import { type HandlersOf, HOUR } from "./types.ts";
 
@@ -14,8 +16,9 @@ export const moderationHandlers: HandlersOf<"moderation"> = {
   adminListSuspendedUsers: ({ app, query }) => moderation.listSuspended(app, query),
   adminSetRole: ({ app, viewer, params, body }) =>
     moderation.setRole(app, viewer, params.ref, body.role),
-  adminListDomainBlocks: ({ app }) => moderation.listDomainBlocks(app),
-  adminBlockDomain: ({ app, params, body }) =>
-    moderation.blockDomain(app, params.domain, body.reason),
-  adminUnblockDomain: ({ app, params }) => moderation.unblockDomain(app, params.domain),
+  adminListDomainBlocks: ({ app }) => servers.listDomainBlocks(app),
+  adminExportDomainBlocks: ({ app }) => serverLists.exportDomainBlocks(app),
+  adminImportDomainBlocks: ({ app, body }) => serverLists.importDomainBlocks(app, body.csv),
+  adminBlockDomain: ({ app, params, body }) => servers.blockDomain(app, params.domain, body.reason),
+  adminUnblockDomain: ({ app, params }) => servers.unblockDomain(app, params.domain),
 };

@@ -1,6 +1,6 @@
 import { and, eq, type SQL, sql } from "drizzle-orm";
 
-import { blocks, type comments, tracks, users } from "../db/schema/index.ts";
+import { blocks, type comments, mutes, tracks, users } from "../db/schema/index.ts";
 import type { ViewerId } from "./rows.ts";
 
 export const activeUser = sql`(${users.suspendedAt} is null and ${users.deletedAt} is null and ${users.kind} <> 'instance')`;
@@ -15,6 +15,15 @@ export function notBlocked(
 ) {
   if (!viewer) return sql`true`;
   return sql`not exists (select 1 from ${blocks} b where (b.blocker_id = ${viewer} and b.blocked_id = ${userId}) or (b.blocker_id = ${userId} and b.blocked_id = ${viewer}))`;
+}
+
+/**
+ * The viewer didn't mute the user. For what comes to people by itself, such as the feed,
+ * charts, comments and notifications. A muted person's own pages stay as they are.
+ */
+export function notMuted(viewer: ViewerId, userId: SQL | typeof users.id = users.id) {
+  if (!viewer) return sql`true`;
+  return sql`not exists (select 1 from ${mutes} m where m.muter_id = ${viewer} and m.muted_id = ${userId})`;
 }
 
 /** Tracks that may appear in lists for this viewer. Needs users joined as the owner. */

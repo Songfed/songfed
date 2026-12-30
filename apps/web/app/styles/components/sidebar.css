@@ -149,6 +149,17 @@
     align-items: center;
     gap: 8px;
   }
+  .links li > svg,
+  .verified {
+    flex: none;
+  }
+  .links a {
+    overflow-wrap: anywhere;
+  }
+  .verified {
+    display: flex;
+    font-size: 1rem;
+  }
   .origin {
     display: grid;
     grid-template-columns: auto 1fr;

@@ -3,7 +3,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 
 import type { App } from "../app.ts";
 import type { Config } from "../config.ts";
-import { blocks, follows, playlists, tracks, users } from "../db/schema/index.ts";
+import { blocks, follows, mutes, playlists, tracks, users } from "../db/schema/index.ts";
 import { handleOf, imageUrl, userPath } from "./paths.ts";
 import type { UserRow, ViewerId } from "./rows.ts";
 
@@ -42,7 +42,7 @@ export async function toProfiles(
     })
     .from(users)
     .where(inArray(users.id, ids));
-  const [out, back, blocked] = viewer
+  const [out, back, blocked, muted] = viewer
     ? await Promise.all([
         app.db
           .select()
@@ -62,8 +62,12 @@ export async function toProfiles(
           .select()
           .from(blocks)
           .where(and(eq(blocks.blockerId, viewer), inArray(blocks.blockedId, ids))),
+        app.db
+          .select()
+          .from(mutes)
+          .where(and(eq(mutes.muterId, viewer), inArray(mutes.mutedId, ids))),
       ])
-    : [[], [], []];
+    : [[], [], [], []];
   return rows.map((row) => {
     const count = counts.find((c) => c.id === row.id);
     const follow = out.find((f) => f.followeeId === row.id);
@@ -73,7 +77,11 @@ export async function toProfiles(
       bioHtml: row.bioHtml,
       bannerUrl: imageUrl(app.config, row.banner),
       location: row.location,
-      links: row.links,
+      links: row.links.map(({ label, url, verifiedAt }) => ({
+        label,
+        url,
+        verifiedAt: verifiedAt ?? null,
+      })),
       requiresFollowApproval: row.requiresFollowApproval,
       createdAt: row.createdAt.toISOString(),
       counts: {
@@ -88,6 +96,7 @@ export async function toProfiles(
             follow: followState(follow),
             followsYou: back.some((f) => f.followerId === row.id),
             blocking: blocked.some((b) => b.blockedId === row.id),
+            muting: muted.some((m) => m.mutedId === row.id),
           }
         : null,
     };

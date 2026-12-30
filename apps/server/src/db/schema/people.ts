@@ -14,6 +14,9 @@ import {
 
 import { createdAt, id, time } from "./columns.ts";
 
+/** A link on a profile. `verifiedAt` is when its page was last seen to link back. */
+export type StoredLink = ProfileLink & { verifiedAt?: string; checkedAt?: string };
+
 /** Local and remote people. `domain` is null for local ones. */
 export const users = pgTable(
   "users",
@@ -26,7 +29,7 @@ export const users = pgTable(
     bio: text("bio").notNull().default(""),
     bioHtml: text("bio_html").notNull().default(""),
     location: text("location"),
-    links: jsonb("links").$type<ProfileLink[]>().notNull().default([]),
+    links: jsonb("links").$type<StoredLink[]>().notNull().default([]),
     /** A storage key for local users, a URL for remote ones. */
     avatar: text("avatar"),
     banner: text("banner"),

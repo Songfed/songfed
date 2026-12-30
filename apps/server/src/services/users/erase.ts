@@ -10,6 +10,7 @@ import {
   follows,
   history,
   likes,
+  mutes,
   notifications,
   playlistLikes,
   playlists,
@@ -24,6 +25,7 @@ import { verifyPassword } from "../../lib/crypto.ts";
 import { AppError } from "../../lib/errors.ts";
 import { trackColumns, type TrackRow } from "../../present/index.ts";
 import { buryComments } from "../comments.ts";
+import { dropFollowImport } from "../follow-lists.ts";
 
 /**
  * Removes a local user's content and personal details. The row stays, so that
@@ -70,6 +72,8 @@ export async function eraseUser(app: App, userId: string) {
       .delete(follows)
       .where(or(eq(follows.followerId, userId), eq(follows.followeeId, userId)));
     await tx.delete(blocks).where(or(eq(blocks.blockerId, userId), eq(blocks.blockedId, userId)));
+    await tx.delete(mutes).where(or(eq(mutes.muterId, userId), eq(mutes.mutedId, userId)));
+    await dropFollowImport(tx, userId);
     await tx.delete(plays).where(eq(plays.listener, `user:${userId}`));
     await tx
       .update(users)

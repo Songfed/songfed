@@ -1,9 +1,16 @@
 import { and, asc, desc, eq, type SQL, sql } from "drizzle-orm";
 
 import type { App } from "../../app.ts";
-import { blocks, follows, likes, reposts, tracks, users } from "../../db/schema/index.ts";
+import { blocks, follows, likes, mutes, reposts, tracks, users } from "../../db/schema/index.ts";
 import { afterKeyset, encodeKeyset, type PageInput, paginate } from "../../lib/cursor.ts";
-import { activeUser, notBlocked, toProfiles, toUser, type ViewerId } from "../../present/index.ts";
+import {
+  activeUser,
+  notBlocked,
+  notMuted,
+  toProfiles,
+  toUser,
+  type ViewerId,
+} from "../../present/index.ts";
 import { findUser } from "./find.ts";
 
 /** Users related to someone through a table that has a time and an id. */
@@ -11,7 +18,7 @@ async function listRelated(
   app: App,
   { cursor, limit }: PageInput,
   source: {
-    table: typeof follows | typeof blocks | typeof likes | typeof reposts;
+    table: typeof follows | typeof blocks | typeof mutes | typeof likes | typeof reposts;
     user: SQL;
     where: SQL;
   },
@@ -60,6 +67,12 @@ export const listBlocks = (app: App, userId: string, page: PageInput) =>
     user: sql`${blocks.blockedId}`,
     where: eq(blocks.blockerId, userId),
   });
+export const listMutes = (app: App, userId: string, page: PageInput) =>
+  listRelated(app, page, {
+    table: mutes,
+    user: sql`${mutes.mutedId}`,
+    where: eq(mutes.muterId, userId),
+  });
 export const listReactors = (
   app: App,
   trackId: string,
@@ -83,6 +96,7 @@ export async function suggestUsers(app: App, viewer: ViewerId, limit: number) {
       and(
         activeUser,
         notBlocked(viewer),
+        notMuted(viewer),
         sql`exists (select 1 from ${tracks} t where t.user_id = ${users.id} and t.visibility = 'public' and t.state = 'ready')`,
         viewer
           ? sql`${users.id} <> ${viewer} and not exists (select 1 from ${follows} f where f.follower_id = ${viewer} and f.followee_id = ${users.id})`

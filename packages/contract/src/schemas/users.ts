@@ -33,12 +33,18 @@ export const ProfileLink = z.object({
   url: z.url({ protocol: /^https?$/ }).max(500),
 });
 
+export const ShownLink = ProfileLink.extend({
+  verifiedAt: Timestamp.nullable().describe(
+    'When its page was last seen to link back to this profile with rel="me". null: not verified.',
+  ),
+});
+
 export const Profile = User.extend({
   bio: z.string().describe("Plain text."),
   bioHtml: z.string().describe("Sanitized HTML, safe to render."),
   bannerUrl: z.string().nullable(),
   location: z.string().nullable(),
-  links: z.array(ProfileLink),
+  links: z.array(ShownLink),
   requiresFollowApproval: z.boolean(),
   createdAt: Timestamp,
   counts: z.object({
@@ -53,6 +59,7 @@ export const Profile = User.extend({
       follow: FollowState,
       followsYou: z.boolean(),
       blocking: z.boolean(),
+      muting: z.boolean(),
     })
     .nullable()
     .describe("null when signed out."),
@@ -74,5 +81,6 @@ export const Me = Profile.extend({
 export type User = z.infer<typeof User>;
 export type FollowState = z.infer<typeof FollowState>;
 export type ProfileLink = z.infer<typeof ProfileLink>;
+export type ShownLink = z.infer<typeof ShownLink>;
 export type Profile = z.infer<typeof Profile>;
 export type Me = z.infer<typeof Me>;

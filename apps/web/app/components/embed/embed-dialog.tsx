@@ -8,6 +8,7 @@ import { embedCode, type Embeddable, embedPath } from "~/lib/embed";
 import { t } from "~/lib/i18n";
 import { useOneAtATime } from "~/lib/player/one-at-a-time";
 import { type Theme, useRoot } from "~/lib/session";
+import { useCopied } from "~/lib/use-copied";
 
 /** Shows the player as other websites will, and the code that puts it there. */
 export const EmbedDialog = ({
@@ -27,20 +28,11 @@ export const EmbedDialog = ({
 function EmbedForm({ what }: { what: Embeddable }) {
   const origin = useRoot()?.origin ?? "";
   const [theme, setTheme] = useState<Theme>("system");
-  const [copied, setCopied] = useState(false);
   const code = useRef<HTMLTextAreaElement>(null);
+  const { copied, copy, reset } = useCopied(code);
   // The preview has a player of its own.
   useOneAtATime();
   const text = embedCode(origin, what, theme);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-    } catch {
-      code.current?.select(); // Ready to copy by hand.
-    }
-  };
 
   return (
     <div className="stack">
@@ -58,7 +50,7 @@ function EmbedForm({ what }: { what: Embeddable }) {
             value={theme}
             onChange={(e) => {
               setTheme(e.target.value as Theme);
-              setCopied(false);
+              reset();
             }}
           >
             <option value="system">{t("embed.themeDevice")}</option>
@@ -82,7 +74,11 @@ function EmbedForm({ what }: { what: Embeddable }) {
         )}
       </Field>
       <div className="dialog-actions">
-        <Button variant="solid" icon={copied ? <Check /> : <Copy />} onClick={() => void copy()}>
+        <Button
+          variant="solid"
+          icon={copied ? <Check /> : <Copy />}
+          onClick={() => void copy(text)}
+        >
           <span aria-live="polite">{copied ? t("embed.copied") : t("embed.copy")}</span>
         </Button>
       </div>

@@ -38,8 +38,8 @@ const publicOnly = new Agent({
   bodyTimeout: 30_000,
 });
 
-/** Downloads a file from another server to a local path. */
-export async function downloadRemote(config: Config, url: string, path: string, maxBytes: number) {
+/** Asks another server for something, following redirects. Returns only good answers. */
+async function openRemote(config: Config, url: string, accept: string, timeoutMs: number) {
   let target = new URL(url);
   for (let hop = 0; hop < 5; hop++) {
     if (target.protocol !== "https:" && target.protocol !== "http:")
@@ -50,8 +50,8 @@ export async function downloadRemote(config: Config, url: string, path: string, 
       throw new Error("Not a public address");
     const response = await fetch(target, {
       redirect: "manual",
-      headers: { "user-agent": config.userAgent, accept: "audio/*, */*;q=0.5" },
-      signal: AbortSignal.timeout(10 * 60_000),
+      headers: { "user-agent": config.userAgent, accept },
+      signal: AbortSignal.timeout(timeoutMs),
       ...(config.FEDERATION_ALLOW_PRIVATE ? {} : { dispatcher: publicOnly }),
     });
     const location = response.headers.get("location");
@@ -60,20 +60,40 @@ export async function downloadRemote(config: Config, url: string, path: string, 
       target = new URL(location, target);
       continue;
     }
-    if (!response.ok || !response.body)
+    if (!response.ok || !response.body) {
+      await response.body?.cancel();
       throw new Error(`The other server answered ${response.status}`);
-    if (Number(response.headers.get("content-length")) > maxBytes) {
-      await response.body.cancel();
-      throw new Error("The file is too large");
     }
-    await pipeline(
-      Readable.fromWeb(response.body as never),
-      limitBytes(maxBytes),
-      createWriteStream(path),
-    );
-    return;
+    return { url: target, headers: response.headers, body: response.body };
   }
   throw new Error("Too many redirects");
+}
+
+/** Downloads a file from another server to a local path. */
+export async function downloadRemote(config: Config, url: string, path: string, maxBytes: number) {
+  const { headers, body } = await openRemote(config, url, "audio/*, */*;q=0.5", 10 * 60_000);
+  if (Number(headers.get("content-length")) > maxBytes) {
+    await body.cancel();
+    throw new Error("The file is too large");
+  }
+  await pipeline(Readable.fromWeb(body as never), limitBytes(maxBytes), createWriteStream(path));
+}
+
+/** The start of a page or document on another server, and the address that it was found at. */
+export async function readRemote(
+  config: Config,
+  url: string,
+  { accept, maxBytes }: { accept: string; maxBytes: number },
+) {
+  const { url: foundAt, body } = await openRemote(config, url, accept, 10_000);
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for await (const chunk of body) {
+    chunks.push(chunk as Uint8Array);
+    size += (chunk as Uint8Array).length;
+    if (size >= maxBytes) break; // which also ends the download
+  }
+  return { url: foundAt, text: Buffer.concat(chunks).subarray(0, maxBytes).toString() };
 }
 
 export class TooLargeError extends Error {}

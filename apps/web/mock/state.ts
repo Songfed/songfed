@@ -1,6 +1,7 @@
 import type {
   Comment,
   DomainBlock,
+  FollowImport,
   Instance,
   Me,
   Notification,
@@ -36,6 +37,8 @@ export interface State {
   reposts: Map<string, Set<string>>;
   follows: Map<string, Map<string, "requested" | "following">>;
   blocks: Map<string, Set<string>>;
+  mutes: Map<string, Set<string>>;
+  followImport: FollowImport;
   history: Map<string, { id: string; at: string }[]>;
   requests: Map<string, User[]>;
   me: Map<string, Me>;
@@ -103,6 +106,8 @@ export function reset() {
       ],
     ]),
     blocks: new Map(),
+    mutes: new Map(),
+    followImport: { waiting: 0, failed: [] },
     history: new Map([
       [listener.id, [0, 6, 2, 5].map((i, k) => ({ id: tracks[i]!.id, at: iso(k + 1) }))],
     ]),

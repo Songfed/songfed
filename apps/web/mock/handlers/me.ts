@@ -1,7 +1,7 @@
 import type { Me } from "@app/contract";
 
 import { type Context, type Handlers, storeFile } from "../context.ts";
-import { html } from "../data/shared.ts";
+import { HOST, html } from "../data/shared.ts";
 import { Fail } from "../errors.ts";
 import { db, findUser } from "../state.ts";
 import { paged, showMe, showTrack } from "../views.ts";
@@ -18,8 +18,10 @@ export const meHandlers: Handlers = {
   updateMe: (c) => {
     const u = findUser(c.me!.id);
     const b = c.body as Partial<Me>;
-    const { defaultLicense, language, ...p } = b;
+    const { defaultLicense, language, links, ...p } = b;
+    const marks = new Map(u.links.map((link) => [link.url, link.verifiedAt]));
     Object.assign(u, p);
+    if (links) u.links = links.map((l) => ({ ...l, verifiedAt: marks.get(l.url) ?? null }));
     if (p.displayName === "") u.displayName = u.username;
     if (p.bio !== undefined) u.bioHtml = p.bio ? html(p.bio) : "";
     if (defaultLicense) db.me.get(u.id)!.defaultLicense = defaultLicense;
@@ -60,6 +62,29 @@ export const meHandlers: Handlers = {
     db.sessions.delete(c.token);
     c.setCookie("session=; Path=/; Max-Age=0");
   },
+  exportFollows: (c) => ({
+    csv: [
+      "Account address,Show boosts,Notify on new posts,Languages",
+      ...[...(db.follows.get(c.me!.id)?.keys() ?? [])].map((u) => {
+        const { username, domain } = findUser(u);
+        return `${username}@${domain ?? HOST},true,false,`;
+      }),
+      "",
+    ].join("\n"),
+  }),
+  importFollows: (c) => {
+    const lines = (c.body as { csv: string }).csv.split("\n").filter((line) => line.includes("@"));
+    if (!lines.length)
+      throw new Fail(400, "validation_failed", "This file has no accounts.", {
+        csv: "This file has no accounts.",
+      });
+    db.followImport = { waiting: lines.length, failed: [] };
+    setTimeout(() => {
+      db.followImport = { waiting: 0, failed: ["gone@closed.example"] };
+    }, 1500);
+    return db.followImport;
+  },
+  getFollowImport: () => db.followImport,
   getHistory: (c) =>
     paged(
       (db.history.get(c.me!.id) ?? []).flatMap((h) => {

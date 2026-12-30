@@ -13,6 +13,13 @@
     "blockedBetween": "You can't do this because one of you has blocked the other.",
     "followSelf": "You can't follow yourself.",
     "blockSelf": "You can't block yourself.",
+    "muteSelf": "You can't mute yourself.",
+    "noAccounts": "This file has no accounts. Choose the list of follows that you exported.",
+    "tooManyAccounts_one": "A file can have up to {{count}} account.",
+    "tooManyAccounts_other": "A file can have up to {{count}} accounts.",
+    "noServers": "This file has no servers.",
+    "accountNotFound": "{{server}} doesn't know this account, or it isn't answering.",
+    "noRemoteActions": "{{server}} can't open links like this one. Search for the address there instead.",
     "repostPrivate": "Private tracks can't be reposted.",
     "signIn": "Sign in to continue.",
     "usernameReserved": "That username is reserved. Choose another.",
@@ -500,7 +507,13 @@
     "newHere": "New here? <link>Create an account</link>",
     "noEmail": "{{site}} doesn't send email, so its admin has to reset your password.",
     "writeTo": "Write to <link>{{email}}</link>.",
-    "sentText": "If {{email}} belongs to an account here, a reset link is on its way. Look in spam if it doesn't arrive in a few minutes."
+    "sentText": "If {{email}} belongs to an account here, a reset link is on its way. Look in spam if it doesn't arrive in a few minutes.",
+    "elsewhere": {
+      "title": "Is your account on another server?",
+      "account": "Your handle",
+      "hint": "On Mastodon, for example. We'll open this there, so you can continue with that account.",
+      "act": "Continue on my server"
+    }
   },
   "player": {
     "now": "Now playing",
@@ -654,7 +667,13 @@
     "followers_one": "Follower",
     "followers_other": "Followers",
     "tracks_one": "Track",
-    "tracks_other": "Tracks"
+    "tracks_other": "Tracks",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "muted": "You muted {{name}}. They aren't told.",
+    "unmuted": "You unmuted {{name}}.",
+    "isMuted": "You muted this account. It stays out of your feed, comments and notifications.",
+    "verified": "This page links back to {{name}}"
   },
   "library": {
     "sections": "Library sections",
@@ -768,7 +787,8 @@
       "reply": "Sign in to reply to {{name}}.",
       "lookUp": "Sign in to look this up on {{name}}.",
       "feed": "Sign in to see tracks from the people you follow.",
-      "library": "Sign in to keep a library of likes and playlists."
+      "library": "Sign in to keep a library of likes and playlists.",
+      "mute": "Sign in to mute {{name}}."
     },
     "register": {
       "like": "Create an account to like \"{{name}}\".",
@@ -782,7 +802,8 @@
       "reply": "Create an account to reply to {{name}}.",
       "lookUp": "Create an account to look this up on {{name}}.",
       "feed": "Create an account to see tracks from the people you follow.",
-      "library": "Create an account to keep a library of likes and playlists."
+      "library": "Create an account to keep a library of likes and playlists.",
+      "mute": "Create an account to mute {{name}}."
     }
   },
   "feed": {
@@ -872,7 +893,10 @@
       "labelOf": "Link {{number}} label",
       "addressOf": "Link {{number}} address",
       "remove": "Remove link {{number}}",
-      "add": "Add link"
+      "add": "Add link",
+      "verify": "Get a check mark",
+      "verifyHint": "Put this code on a page you link to, then save your profile. The link gets a check mark here once the page links back.",
+      "codeText": "My music"
     },
     "password": {
       "current": "Current password",
@@ -906,7 +930,8 @@
       "uploads": "Uploads",
       "signIn": "Email and password",
       "delete": "Delete account",
-      "label": "Settings pages"
+      "label": "Settings pages",
+      "lists": "Follows"
     },
     "delete": {
       "title": "Delete your account?",
@@ -920,13 +945,29 @@
       "approve": "Approve followers yourself",
       "approveHint": "New followers wait in your notifications until you accept them.",
       "blocked": "Blocked accounts",
-      "noneBlocked": "You haven't blocked anyone."
+      "noneBlocked": "You haven't blocked anyone.",
+      "muted": "Muted accounts",
+      "noneMuted": "You haven't muted anyone."
     },
     "device": "This device",
     "uploads": {
       "title": "Upload settings",
       "license": "License for new tracks",
       "licenseHint": "You can choose another one for each track. Tracks you already have keep theirs."
+    },
+    "lists": {
+      "importTitle": "Follow people from a list",
+      "file": "CSV file",
+      "fileHint": "For example the list of follows that you exported from Mastodon.",
+      "import": "Follow everyone on it",
+      "waiting_one": "Following {{count}} more account. You can leave this page.",
+      "waiting_other": "Following {{count}} more accounts. You can leave this page.",
+      "done": "Done with your list.",
+      "failed_one": "{{count}} account couldn't be followed",
+      "failed_other": "{{count}} accounts couldn't be followed",
+      "exportTitle": "Export who you follow",
+      "exportHint": "A CSV file that you can import on Mastodon or another Songfed server.",
+      "export": "Download list"
     }
   },
   "moderation": {
@@ -952,7 +993,18 @@
       "domain": "Domain",
       "reason": "Reason",
       "reasonHint": "Moderators see this.",
-      "act": "Block server"
+      "act": "Block server",
+      "lists": "Lists of servers",
+      "file": "CSV file",
+      "fileHint": "In Mastodon's format. Servers that the list only limits are left out.",
+      "import": "Block all on the list",
+      "export": "Download blocked servers",
+      "added_one": "{{count}} server blocked.",
+      "added_other": "{{count}} servers blocked.",
+      "known_one": "{{count}} was blocked already.",
+      "known_other": "{{count}} were blocked already.",
+      "skipped_one": "{{count}} was left out.",
+      "skipped_other": "{{count}} were left out."
     },
     "lifted": "{{name}} is back.",
     "liftOf": "Lift the suspension of {{name}}",

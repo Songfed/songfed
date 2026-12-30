@@ -21,5 +21,8 @@ export const jobs = pgTable(
     index("jobs_ready")
       .on(t.runAt)
       .where(sql`${t.failedAt} is null`),
+    index("jobs_imports")
+      .on(sql`(${t.payload}->>'userId')`)
+      .where(sql`${t.type} = 'import-follow'`),
   ],
 );

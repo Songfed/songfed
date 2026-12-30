@@ -1,5 +1,6 @@
 import { Link, useRevalidator } from "react-router";
 
+import { RemoteAccount } from "~/components/auth/remote-account";
 import { Button } from "~/components/ui/button";
 import { Field, FormError } from "~/components/ui/field";
 import { Rich } from "~/components/ui/rich";
@@ -26,55 +27,64 @@ export default function Login() {
     await revalidate();
   });
   return (
-    <form className="stack" method="post" onSubmit={f.onSubmit}>
-      <h1>{t("auth.signInTo", { site: instance.name })}</h1>
-      {intent && (
-        <p className="intent">
-          {t(`why.signIn.${intent.to}`, { name: intent.name ?? "" })}{" "}
-          {intent.act && t("auth.continues")}
-        </p>
-      )}
-      <Field label={t("auth.login")} error={f.fields.login}>
-        {(p) => (
-          <input
-            {...p}
-            name="login"
-            type="text"
-            required
-            autoComplete="username"
-            autoCapitalize="none"
-            autoFocus
-          />
+    <>
+      <form className="stack" method="post" onSubmit={f.onSubmit}>
+        <h1>{t("auth.signInTo", { site: instance.name })}</h1>
+        {intent && (
+          <p className="intent">
+            {t(`why.signIn.${intent.to}`, { name: intent.name ?? "" })}{" "}
+            {intent.act && t("auth.continues")}
+          </p>
         )}
-      </Field>
-      <Field label={t("auth.password")} error={f.fields.password}>
-        {(p) => (
-          <input {...p} name="password" type="password" required autoComplete="current-password" />
-        )}
-      </Field>
-      <FormError>{f.error}</FormError>
-      <Button type="submit" variant="solid" size="lg" busy={f.busy}>
-        {t("auth.signIn")}
-      </Button>
-      <p>
-        <Link to="/forgot-password">{t("auth.forgot")}</Link>
-      </p>
-      {instance.registrationOpen ? (
+        <Field label={t("auth.login")} error={f.fields.login}>
+          {(p) => (
+            <input
+              {...p}
+              name="login"
+              type="text"
+              required
+              autoComplete="username"
+              autoCapitalize="none"
+              autoFocus
+            />
+          )}
+        </Field>
+        <Field label={t("auth.password")} error={f.fields.password}>
+          {(p) => (
+            <input
+              {...p}
+              name="password"
+              type="password"
+              required
+              autoComplete="current-password"
+            />
+          )}
+        </Field>
+        <FormError>{f.error}</FormError>
+        <Button type="submit" variant="solid" size="lg" busy={f.busy}>
+          {t("auth.signIn")}
+        </Button>
         <p>
-          <Rich
-            text="auth.newHere"
-            tags={{
-              link: (label) => (
-                <Link to={`/register${query}`} state={state}>
-                  {label}
-                </Link>
-              ),
-            }}
-          />
+          <Link to="/forgot-password">{t("auth.forgot")}</Link>
         </p>
-      ) : (
-        <p className="note">{t("auth.closedNote", { site: instance.name })}</p>
-      )}
-    </form>
+        {instance.registrationOpen ? (
+          <p>
+            <Rich
+              text="auth.newHere"
+              tags={{
+                link: (label) => (
+                  <Link to={`/register${query}`} state={state}>
+                    {label}
+                  </Link>
+                ),
+              }}
+            />
+          </p>
+        ) : (
+          <p className="note">{t("auth.closedNote", { site: instance.name })}</p>
+        )}
+      </form>
+      {intent?.address && <RemoteAccount address={intent.address} />}
+    </>
   );
 }

@@ -15,7 +15,8 @@ import { users } from "../../db/schema/index.ts";
 import { isUniqueViolation } from "../../lib/errors.ts";
 import { cleanHtml, htmlToText, httpUrl } from "../../lib/text.ts";
 import type { UserRow } from "../../present/index.ts";
-import { isDomainBlocked } from "../../services/moderation.ts";
+import { isDomainBlocked } from "../../services/domain-blocks.ts";
+import { keepChecks } from "../../services/users/links.ts";
 import type { Loaders } from "./loaders.ts";
 import { imageOf, pageOf, text } from "./read.ts";
 
@@ -46,7 +47,7 @@ export async function persistActor(
     displayName: text(actor.name, 100),
     bioHtml: summary,
     bio: htmlToText(summary),
-    links: await linksOf(actor, loaders),
+    links: keepChecks(known?.links ?? [], await linksOf(actor, loaders)),
     avatar: await imageOf(actor, "icon", loaders),
     banner: await imageOf(actor, "image", loaders),
     requiresFollowApproval: actor.manuallyApprovesFollowers ?? false,

@@ -14,7 +14,7 @@ export type FlagKind = keyof typeof flagCalls;
 
 function useFlag(
   kind: FlagKind,
-  { id, title }: { id: string; title: string },
+  { id, title, page }: { id: string; title: string; page?: Track },
   loaded: boolean,
   loadedCount: number,
 ) {
@@ -25,7 +25,7 @@ function useFlag(
   const count = Math.max(0, loadedCount + Number(on) - Number(loaded));
   const toggle = async () => {
     const to = kind === "repost" ? "repost" : "like";
-    if (!requireLogin({ to, name: title }, { kind, id })) return;
+    if (!requireLogin({ to, name: title }, { kind, id }, page)) return;
     const before = flags.get(key);
     flags.set(key, !on);
     try {
@@ -38,8 +38,9 @@ function useFlag(
   return { on, count, toggle };
 }
 
-export const useLike = (t: Track) => useFlag("like", t, t.viewer?.liked ?? false, t.counts.likes);
+export const useLike = (t: Track) =>
+  useFlag("like", { ...t, page: t }, t.viewer?.liked ?? false, t.counts.likes);
 export const useRepost = (t: Track) =>
-  useFlag("repost", t, t.viewer?.reposted ?? false, t.counts.reposts);
+  useFlag("repost", { ...t, page: t }, t.viewer?.reposted ?? false, t.counts.reposts);
 export const useLikePlaylist = (p: Playlist) =>
   useFlag("set", p, p.viewer?.liked ?? false, p.likes);

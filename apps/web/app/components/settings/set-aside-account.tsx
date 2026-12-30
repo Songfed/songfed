@@ -4,11 +4,19 @@ import { useRevalidator } from "react-router";
 import { Avatar } from "~/components/ui/avatar";
 import { Button } from "~/components/ui/button";
 import { Byline } from "~/components/ui/byline";
-import { api, type User } from "~/lib/api/client";
-import { t } from "~/lib/i18n";
+import type { User } from "~/lib/api/client";
 import { toastError } from "~/lib/toast";
 
-export function BlockedAccount({ user }: { user: User }) {
+/** A blocked or muted account, with the button that takes it back. */
+export function SetAsideAccount({
+  user,
+  label,
+  undo,
+}: {
+  user: User;
+  label: string;
+  undo: (input: { params: { ref: string } }) => Promise<unknown>;
+}) {
   const { revalidate } = useRevalidator();
   const [busy, setBusy] = useState(false);
   return (
@@ -21,7 +29,7 @@ export function BlockedAccount({ user }: { user: User }) {
         onClick={async () => {
           setBusy(true);
           try {
-            await api.unblock({ params: { ref: user.handle } });
+            await undo({ params: { ref: user.handle } });
             await revalidate();
           } catch (err) {
             toastError(err);
@@ -29,7 +37,7 @@ export function BlockedAccount({ user }: { user: User }) {
           }
         }}
       >
-        {t("settings.unblock")}
+        {label}
       </Button>
     </li>
   );

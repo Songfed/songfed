@@ -54,7 +54,12 @@ export function CommentRow({
             className="icon-btn"
             aria-label={t("comments.replyTo", { name: c.user.displayName })}
             title={t("comments.reply")}
-            onClick={() => requireLogin({ to: "reply", name: c.user.displayName }) && onReply()}
+            onClick={() =>
+              requireLogin({ to: "reply", name: c.user.displayName }, undefined, {
+                path: `/ap/comments/${c.id}`,
+                originalUrl: c.originalUrl,
+              }) && onReply()
+            }
           >
             <ArrowBendUpLeft weight="bold" />
           </button>

@@ -42,7 +42,7 @@ export function CommentBox({
     if (parent) input.current?.focus();
   }, [parent]);
 
-  if (!me) return parent ? null : <CommentGate trackTitle={track.title} />;
+  if (!me) return parent ? null : <CommentGate track={track} />;
 
   const label = parent
     ? t("comments.replyTo", { name: parent.user.displayName })

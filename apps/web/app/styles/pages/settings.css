@@ -65,6 +65,36 @@
     align-items: center;
     width: 100%;
   }
+  .copy-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .before-button {
+    margin-bottom: 14px;
+    max-width: 560px;
+  }
+  .import-state {
+    margin-top: 14px;
+  }
+  .import-state:empty {
+    display: none;
+  }
+  .failed-accounts {
+    margin-top: 10px;
+    max-width: 560px;
+    font-size: var(--fs-ui);
+  }
+  .failed-accounts summary {
+    padding: 6px 0;
+    cursor: pointer;
+  }
+  .failed-accounts ul {
+    max-height: 240px;
+    margin-top: 8px;
+    overflow: auto;
+    overflow-wrap: anywhere;
+  }
   .blocks {
     display: grid;
     gap: 10px;

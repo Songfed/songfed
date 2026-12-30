@@ -10,6 +10,14 @@
   .auth p {
     font-size: var(--fs-ui);
   }
+  .auth .elsewhere {
+    margin-top: 32px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+  .auth .elsewhere h2 {
+    font-size: var(--fs-lg);
+  }
   .auth .intent {
     margin-top: -10px;
     font-size: var(--fs-md);

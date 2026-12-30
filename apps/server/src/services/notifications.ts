@@ -7,6 +7,7 @@ import { afterKeyset, encodeKeyset, paginate } from "../lib/cursor.ts";
 import {
   activeUser,
   notBlocked,
+  notMuted,
   toComment,
   toTracks,
   toUser,
@@ -49,6 +50,7 @@ export const visibleTo = (userId: string) =>
     eq(notifications.userId, userId),
     activeUser,
     notBlocked(userId),
+    notMuted(userId),
     or(
       isNull(notifications.trackId),
       sql`exists (select 1 from ${tracks} join ${users} on ${users.id} = ${tracks.userId}

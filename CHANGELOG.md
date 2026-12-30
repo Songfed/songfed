@@ -7,6 +7,11 @@ Each version lists what changed for people who use or run Songfed. While the num
 ### New
 
 - Statistics for artists: plays per day, and which tracks were played most, in the last 7, 30 or 90 days or 52 weeks. Open it from your account menu or from the menu of one of your tracks. Only you see it. Plays are counted by day from the moment a server has this version, so it starts empty. Nothing about who listened is kept.
+- Mute someone from the menu on their profile. Follows stay as they are, but the person no longer shows up in your feed, charts, comments and notifications. They aren't told.
+- Links on a profile get a check mark when the page links back with `rel="me"`, as on Mastodon. The profile settings have the code for your page.
+- Follow, like or comment with an account on another server: type its handle on the sign-in page, and your own server opens the profile or track. People here can do the same on Mastodon.
+- Bring the people you follow from Mastodon or another Songfed server as a CSV file, and take them with you the same way. It is under "Follows" in the settings.
+- Admins can import and export the list of blocked servers, in Mastodon's format
 
 ## 0.2.0 (2026-12-30)
 
