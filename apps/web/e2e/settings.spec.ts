@@ -48,6 +48,19 @@ test("on a phone, every settings page is in view", async ({ page, signIn }) => {
     await expect(link).toBeInViewport({ ratio: 0.99 });
 });
 
+test("the banner is under the avatar and as wide as the other fields", async ({ page, signIn }) => {
+  await signIn("mara");
+  await open(page, "/settings");
+  const box = async (name: RegExp) =>
+    (await page.getByRole("button", { name }).first().boundingBox())!;
+  const avatar = await box(/image: avatar/);
+  const banner = await box(/image: banner/);
+  const field = (await page.getByLabel("Display name").boundingBox())!;
+  expect(banner.y).toBeGreaterThan(avatar.y + avatar.height);
+  expect([avatar.x, banner.x]).toEqual([field.x, field.x]);
+  expect(banner.width).toBe(field.width);
+});
+
 test("an account is deleted only with the right password", async ({ page, signIn }) => {
   await signIn("mara");
   await open(page, "/settings/delete");

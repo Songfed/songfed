@@ -1,12 +1,10 @@
 @layer pages {
   @media (max-width: 760px) {
     .row-2,
-    .track-form,
-    .images {
+    .track-form {
       grid-template-columns: minmax(0, 1fr);
     }
-    .track-form .picker,
-    .images .picker.is-round {
+    .track-form .picker {
       max-width: 200px;
     }
     .drop {
