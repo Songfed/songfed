@@ -25,8 +25,10 @@ function queues(sqlClient: Sql) {
       ),
       workers,
     );
-  // Sending keeps the default table, which held every kind of message before.
-  return { inbox: queue(8, "inbox"), fanout: queue(2, "fanout"), outbox: queue(50) };
+  // Sending keeps the default table, which held every kind of message before. Idle workers all
+  // reach for the same next message, so more than about 32 make sending slower: with 50, it sent
+  // 130 a second to servers that answer at once, and with 32 it sends 420.
+  return { inbox: queue(8, "inbox"), fanout: queue(2, "fanout"), outbox: queue(32) };
 }
 
 /** `getApp` breaks the circle: services need the federation, and handlers need the services. */

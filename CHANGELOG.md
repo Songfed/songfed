@@ -2,6 +2,12 @@
 
 Each version lists what changed for people who use or run Songfed. While the number starts with 0, anything can still change between versions. Back up before you update.
 
+## Not released yet
+
+### Fixed
+
+- New tracks and comments reach followers faster when they are on many different servers
+
 ## 0.3.0 (2026-12-31)
 
 The database is updated by itself when Songfed starts.
