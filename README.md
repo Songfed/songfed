@@ -4,7 +4,20 @@ Songfed is an open source SoundCloud alternative that you can host yourself, con
 
 **[Live demo](https://music.songfed.org/)**: listen without an account. Sign-ups are closed there.
 
+![Someone replies "1:12 love this part" to a track on Mastodon. On Songfed, the comment appears on the waveform and opens when the track reaches 1:12.](docs/images/comment-from-mastodon.gif)
+
+A reply on Mastodon that starts with a time lands on that second of the waveform. This is a real Mastodon 5.0 and a real Songfed, on a private network. [Watch it with sound](https://songfed.org/#mastodon)
+
 **Version 0.2 is an early release.** It works and is tested, but expect changes, and back up before you update. [What is in it](CHANGELOG.md)
+
+## What it looks like
+
+| | |
+| --- | --- |
+| ![A track playing, with a comment open under the waveform](docs/images/track.webp) | ![The feed, with tracks from several servers](docs/images/feed.webp) |
+| A track, with comments on its waveform | The feed, with people from any server |
+| ![An artist's profile in dark colors](docs/images/profile.webp) | ![The form for a new track](docs/images/upload.webp) |
+| A profile, in dark | A new track |
 
 ## Try it on your computer
 
