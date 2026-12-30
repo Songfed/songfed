@@ -40,7 +40,7 @@ It works from there too. A reply that starts with a time, such as `1:12 love thi
 - **Who you follow.** The CSV file has the same columns as Mastodon's. Up to 5,000 accounts can be followed from one file, five files a day. Songfed doesn't use the columns about boosts, new posts and languages.
 - **Muting** stays on this server. Nobody else learns of it.
 
-This was tested between Songfed servers and compared with the source code of Mastodon 4.5. It has not been tried with a running Mastodon server yet.
+All of this was tested between Songfed servers. With a real Mastodon 5.0.4, each server found the right address on the other for a handle typed there, check marks appeared on both sides, and lists of follows went both ways. Not tried with Mastodon: pressing Follow at the end of that path, opening a track that way, and lists of blocked servers.
 
 ## What other servers see
 
