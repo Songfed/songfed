@@ -25,6 +25,7 @@ If you run 0.1, please update: this version closes two privacy leaks. The databa
 - A person looked up twice at the same moment could disappear from the server for good
 - One track that can't be read no longer keeps the other older tracks of a person away
 - Looking up a video on a server that isn't answering now says so, instead of showing an internal error
+- Firefox showed a much too short length for videos from PeerTube, and couldn't jump ahead in them
 
 ## 0.1.0 (2026-12-29)
 

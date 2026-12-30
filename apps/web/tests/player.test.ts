@@ -173,6 +173,58 @@ describe("play counting", () => {
   });
 });
 
+describe("files whose length the browser finds out while loading", () => {
+  /** Firefox with a file from PeerTube. */
+  const grow = (to: number) => {
+    audio.duration = to;
+    audio.fire("durationchange");
+  };
+  beforeEach(async () => {
+    audio.duration = 11;
+    p.play(list[0]!, list);
+    await settle();
+  });
+
+  it("shows the length the server knows until the browser has it", () => {
+    expect(p.time.duration).toBe(100);
+    grow(40);
+    expect(p.time.duration).toBe(100);
+    grow(100.4);
+    expect(p.time.duration).toBe(100.4);
+  });
+  it("waits in silence for a moment that isn't loaded, then plays from there", () => {
+    p.seek(60);
+    expect(audio).toMatchObject({ currentTime: 10, muted: true });
+    audio.fire("playing");
+    audio.listen(1);
+    expect(p.time.current).toBe(60);
+    expect(p.state.status).toBe("loading");
+    grow(40);
+    expect(audio).toMatchObject({ currentTime: 39, muted: true });
+    grow(61);
+    expect(audio).toMatchObject({ currentTime: 60, muted: false });
+    audio.fire("playing");
+    expect(p.state.status).toBe("playing");
+  });
+  it("starts another track at its own beginning, with sound", async () => {
+    p.seek(60);
+    p.next();
+    await settle();
+    expect(p.track?.id).toBe("b");
+    expect(audio).toMatchObject({ currentTime: 0, muted: false });
+  });
+  it("stops waiting when the file turns out to be shorter", () => {
+    vi.useFakeTimers();
+    p.seek(60);
+    grow(40);
+    vi.advanceTimersByTime(9000);
+    vi.useRealTimers();
+    expect(audio).toMatchObject({ currentTime: 39, muted: false });
+    audio.listen(0.5);
+    expect(p.time.current).toBe(39.5);
+  });
+});
+
 describe("failures", () => {
   it("waits quietly when the browser blocks autoplay", async () => {
     audio.blocked = true;

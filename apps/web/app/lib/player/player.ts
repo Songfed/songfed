@@ -53,7 +53,7 @@ export class Player extends Playback {
     this.stateStore.set({ volume, muted: volume === 0 });
     if (this.audio) {
       this.audio.volume = volume;
-      this.audio.muted = volume === 0;
+      this.audio.muted = volume === 0 || this.isSeeking();
     }
     this.save();
   }
@@ -64,10 +64,14 @@ export class Player extends Playback {
       volume: !muted && this.state.volume === 0 ? 0.5 : this.state.volume,
     });
     if (this.audio) {
-      this.audio.muted = muted;
+      this.audio.muted = muted || this.isSeeking();
       this.audio.volume = this.state.volume;
     }
     this.save();
+  }
+  /** Whether it waits, in silence, for a moment that the browser hasn't loaded yet. */
+  private isSeeking() {
+    return this.seeker !== null && this.seeker.target !== null;
   }
   cycleRepeat() {
     this.stateStore.set({ repeat: nextRepeat[this.state.repeat] });
@@ -82,6 +86,7 @@ export class Player extends Playback {
   reset() {
     this.wantsPlay = false;
     if (this.audio) {
+      this.seeker?.start(null);
       this.audio.pause();
       this.audio.removeAttribute("src");
       this.audio.load();

@@ -7,6 +7,7 @@ import { Observable } from "./observable";
 import { PlayCounter } from "./play-counter";
 import { queueFrom, stepIndex } from "./queue";
 import { saveSession } from "./saved-session";
+import { Seeker } from "./seeker";
 import { emptyPlayer, type PlayerState, type TimeState, zeroTime } from "./types";
 
 /**
@@ -21,8 +22,7 @@ export class Playback {
   private counter: PlayCounter;
   /** Whether it should be playing, also while the browser still loads or refuses. */
   protected wantsPlay = false;
-  /** Where to start once the browser knows the track's length. */
-  private pendingSeek: number | null = null;
+  protected seeker: Seeker | null = null;
   private lastSave = 0;
   /** Whether this browser keeps the queue for the next page. */
   protected remembers = true;
@@ -51,10 +51,12 @@ export class Playback {
   private element(): HTMLAudioElement {
     if (this.audio) return this.audio;
     const a = this.makeAudio();
+    const seeker = new Seeker(a, () => this.state.muted);
     a.preload = "metadata";
     a.volume = this.state.volume;
     a.muted = this.state.muted;
     a.addEventListener("playing", () => {
+      if (seeker.target !== null) return;
       this.counter.jumpTo(a.currentTime);
       this.stateStore.set({ status: "playing", error: null });
     });
@@ -66,13 +68,11 @@ export class Playback {
     a.addEventListener("waiting", () => {
       if (this.wantsPlay) this.stateStore.set({ status: "loading" });
     });
-    a.addEventListener("loadedmetadata", () => {
-      if (this.pendingSeek !== null) {
-        a.currentTime = this.pendingSeek;
-        this.pendingSeek = null;
-      }
-      if (Number.isFinite(a.duration)) this.timeStore.set({ duration: a.duration });
-    });
+    for (const event of ["loadedmetadata", "durationchange"])
+      a.addEventListener(event, () => {
+        seeker.tryAgain();
+        this.measure(a.duration);
+      });
     a.addEventListener("timeupdate", () => this.tick());
     a.addEventListener("progress", () =>
       this.timeStore.set({
@@ -92,12 +92,20 @@ export class Playback {
       });
     });
     this.audio = a;
+    this.seeker = seeker;
     return a;
+  }
+
+  /** The browser's length is exact, but can start too short: see Seeker. */
+  private measure(length: number) {
+    if (!this.track || !Number.isFinite(length)) return;
+    const known = seconds(this.track);
+    this.timeStore.set({ duration: length + 1 < known ? known : length });
   }
 
   private tick() {
     const a = this.audio!;
-    if (this.pendingSeek !== null) return;
+    if (this.seeker!.target !== null) return;
     this.timeStore.set({ current: a.currentTime });
     this.counter.playedTo(a.currentTime, this.track);
     if (Date.now() - this.lastSave > 5000) this.save();
@@ -122,7 +130,7 @@ export class Playback {
     if (!track) return;
     const a = this.element();
     this.counter.restart(at);
-    this.pendingSeek = at > 0 ? at : null;
+    this.seeker!.start(at > 0 ? at : null);
     this.wantsPlay = autoplay;
     this.stateStore.set({ index, status: autoplay ? "loading" : "paused", error: null });
     this.timeStore.set({ current: at, duration: seconds(track), buffered: 0 });
@@ -203,9 +211,9 @@ export class Playback {
     if (!this.track) return;
     const max = this.time.duration || seconds(this.track);
     const t = Math.min(Math.max(0, to), Math.max(0, max - 0.25));
-    const a = this.element();
-    if (a.readyState >= 1) a.currentTime = t;
-    else this.pendingSeek = t;
+    this.element();
+    this.seeker!.to(t);
+    if (this.seeker!.target !== null && this.wantsPlay) this.stateStore.set({ status: "loading" });
     this.counter.jumpTo(t);
     this.timeStore.set({ current: t });
   }
