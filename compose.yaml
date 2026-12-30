@@ -22,7 +22,7 @@ services:
 
   server:
     <<: *logging
-    image: ghcr.io/songfed/songfed:0.1.0
+    image: ghcr.io/songfed/songfed:0.2.0
     build: { context: ., target: server }
     restart: unless-stopped
     stop_grace_period: 30s
@@ -39,7 +39,7 @@ services:
 
   web:
     <<: *logging
-    image: ghcr.io/songfed/songfed-web:0.1.0
+    image: ghcr.io/songfed/songfed-web:0.2.0
     build: { context: ., target: web }
     restart: unless-stopped
     environment:

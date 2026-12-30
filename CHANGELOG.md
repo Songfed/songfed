@@ -2,18 +2,29 @@
 
 Each version lists what changed for people who use or run Songfed. While the number starts with 0, anything can still change between versions. Back up before you update.
 
-## Next
+## 0.2.0 (2026-12-30)
+
+If you run 0.1, please update: this version closes two privacy leaks. The database is updated by itself when Songfed starts.
+
+### Security and privacy
+
+- Comments on an unlisted track, and reposts of it that were taken back, no longer tell followers on other servers its address
+- A notification no longer shows the title and description of a track that became private
+- Another server can no longer hold up emails and other work with slow answers or a list that never ends
+
+### New
+
+- Follow channels on PeerTube: their videos show up as tracks and play only the sound, with a link to the video
+- Searching for someone's full handle, or a link, on another server now finds them at once, without pressing "Look it up"
+- Opening the profile of someone on another server while signed in now also brings their newest tracks, at most once a day, or every few minutes while there are none
+- Admins can hide the server's name next to the logo, for logos that already contain it
+
+### Fixed
 
 - A server's own primary color now also shows in the lower half of the waveform
-- Searching for someone's full handle, or a link, on another server now finds them at once, without pressing "Look it up"
-- Follow channels on PeerTube: their videos show up as tracks and play only the sound, with a link to the video
-- Fixed: a person looked up twice at the same moment could disappear from the server for good
-- Admins can hide the server's name next to the logo, for logos that already contain it
-- Opening the profile of someone on another server now also brings their newest tracks, at most once a day, or every few minutes while there are none
-- Fixed: one track that can't be read no longer keeps the other older tracks of a person away
-- Security: comments on an unlisted track, and reposts of it that were taken back, no longer tell followers on other servers its address
-- Security: a notification no longer shows the title and description of a track that became private
-- Security: another server can no longer hold up emails and other work with slow answers or a list that never ends
+- A person looked up twice at the same moment could disappear from the server for good
+- One track that can't be read no longer keeps the other older tracks of a person away
+- Looking up a video on a server that isn't answering now says so, instead of showing an internal error
 
 ## 0.1.0 (2026-12-29)
 

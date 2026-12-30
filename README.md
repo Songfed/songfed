@@ -4,7 +4,7 @@ Songfed is an open source SoundCloud alternative that you can host yourself, con
 
 **[Live demo](https://music.songfed.org/)**: listen without an account. Sign-ups are closed there.
 
-**Version 0.1 is an early release.** It works and is tested, but expect changes, and back up before you update. [What is in it](CHANGELOG.md)
+**Version 0.2 is an early release.** It works and is tested, but expect changes, and back up before you update. [What is in it](CHANGELOG.md)
 
 ## Try it on your computer
 
