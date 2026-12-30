@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { once } from "node:events";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import type { Server } from "node:http";
 import { createServer as createNetServer } from "node:net";
@@ -91,6 +92,7 @@ export async function startInstance(env: Record<string, string> = {}): Promise<I
     port,
     hostname: "localhost",
   }) as Server;
+  if (!server.listening) await once(server, "listening");
   return {
     running,
     origin: config.origin,
