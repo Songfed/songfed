@@ -13,6 +13,7 @@ export const loader = ({ request }: Route.LoaderArgs) =>
         "/library",
         "/settings",
         "/admin",
+        "/stats",
         "/notifications",
         "/moderation",
         "/upload",

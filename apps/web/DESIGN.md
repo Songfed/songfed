@@ -164,6 +164,9 @@ Pages first, then settings, then leaving, with a thin line between the parts. Th
 ### Player on other websites
 A flat card with a thin line around it, 166px high: artwork on the left, a 44px play button, artist and title, and the 60px waveform with its comments. The server's logo and name stand at the top right. A playlist has its tracks below, 36px each. Under 480px the artwork shrinks to 56px and the waveform takes the full width.
 
+### Plays chart
+Columns that stand like the bars of a waveform: vermilion, because they are plays, at most 24px wide with a 3px top. Two thin lines and an axis, one line of text above the column that is pointed at, no box around it. Days that were not counted are hatched, never shown as zero. The same numbers are in a table below.
+
 ### Fields
 Outlined with a 3:1 border, label above, hint or error below. An error names the problem and the way out.
 

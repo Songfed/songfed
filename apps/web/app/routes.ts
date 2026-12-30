@@ -12,6 +12,7 @@ export default [
   route("search", "routes/search.tsx"),
   route("tags/:tag", "routes/tag.tsx"),
   route("upload", "routes/upload.tsx"),
+  route("stats", "routes/stats.tsx"),
   route("notifications", "routes/notifications.tsx"),
   route("settings", "routes/settings.tsx", [
     index("routes/settings.profile.tsx"),

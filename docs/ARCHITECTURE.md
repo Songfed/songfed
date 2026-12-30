@@ -70,6 +70,8 @@ PostgreSQL is the only service besides the two Node processes. It also holds the
 - Most lists are paged by the last row seen, not by a page number, and need an index in the same order.
 - Counters are columns that triggers keep. Make a trigger run once for each statement, not for
   each row, or adding many rows at once becomes very slow.
+- `track_days` holds one number for each track and day, and nothing about who listened. The rows in
+  `plays` that know a listener only stop one person from counting twice, and go after a day.
 - `app.cache` keeps answers that are the same for everyone for some seconds. Never put anything
   in it that depends on who asks.
 

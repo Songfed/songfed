@@ -1,6 +1,7 @@
 import {
   ArrowsClockwise,
   ArrowSquareOut,
+  ChartBar,
   Code,
   Copy,
   DotsThree,
@@ -92,6 +93,7 @@ function useListenerItems(track: Track, open: (dialog: TrackDialog) => void): It
 
 const ownerItems = (track: Track, open: (dialog: TrackDialog) => void): Items => [
   { label: t("track.edit"), icon: <PencilSimple />, to: `${track.path}/edit` },
+  { label: t("stats.title"), icon: <ChartBar />, to: `/stats?track=${track.id}` },
   { label: t("common.delete"), icon: <Trash />, danger: true, onSelect: () => open("delete") },
 ];
 

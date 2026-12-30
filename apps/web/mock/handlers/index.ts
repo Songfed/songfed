@@ -7,6 +7,7 @@ import { moderationHandlers } from "./moderation.ts";
 import { peopleHandlers } from "./people.ts";
 import { playlistsHandlers } from "./playlists.ts";
 import { settingsHandlers } from "./settings.ts";
+import { statisticsHandlers } from "./statistics.ts";
 import { streamsHandlers } from "./streams.ts";
 import { tracksHandlers } from "./tracks.ts";
 
@@ -14,6 +15,7 @@ export const handlers: Handlers = {
   ...accountsHandlers,
   ...meHandlers,
   ...peopleHandlers,
+  ...statisticsHandlers,
   ...streamsHandlers,
   ...tracksHandlers,
   ...likesHandlers,

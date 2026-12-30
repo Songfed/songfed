@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
+  date,
   index,
   integer,
   pgTable,
@@ -89,6 +90,22 @@ export const plays = pgTable(
     playedAt: time("played_at").notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.trackId, t.listener] }), index("plays_time").on(t.playedAt)],
+);
+
+/**
+ * How often each local track was played on each day, in UTC. Kept for good, so it says nothing
+ * about who listened. Days without plays have no row.
+ */
+export const trackDays = pgTable(
+  "track_days",
+  {
+    trackId: uuid("track_id")
+      .notNull()
+      .references(() => tracks.id, { onDelete: "cascade" }),
+    day: date("day").notNull(),
+    plays: integer("plays").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.trackId, t.day] })],
 );
 
 export const history = pgTable(

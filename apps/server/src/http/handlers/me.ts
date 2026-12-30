@@ -29,6 +29,7 @@ export const meHandlers: HandlersOf<"me"> = {
   },
   getHistory: ({ app, viewer, query }) => tracks.listHistory(app, viewer.id, query),
   clearHistory: ({ app, viewer }) => clearHistory(app, viewer.id),
+  getStatistics: ({ app, viewer, query }) => tracks.getStatistics(app, viewer.id, query),
   listFollowRequests: ({ app, viewer, query }) => users.listFollowRequests(app, viewer.id, query),
   acceptFollowRequest: ({ app, viewer, params }) =>
     social.answerFollowRequest(app, viewer.id, params.ref, true),

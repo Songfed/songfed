@@ -2,6 +2,12 @@
 
 Each version lists what changed for people who use or run Songfed. While the number starts with 0, anything can still change between versions. Back up before you update.
 
+## Not released yet
+
+### New
+
+- Statistics for artists: plays per day, and which tracks were played most, in the last 7, 30 or 90 days or 52 weeks. Open it from your account menu or from the menu of one of your tracks. Only you see it. Plays are counted by day from the moment a server has this version, so it starts empty. Nothing about who listened is kept.
+
 ## 0.2.0 (2026-12-30)
 
 If you run 0.1, please update: this version closes two privacy leaks. The database is updated by itself when Songfed starts.

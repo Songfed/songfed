@@ -1,8 +1,10 @@
 import { and, desc, eq, lt, sql } from "drizzle-orm";
 
 import type { App } from "../../app.ts";
-import { history, plays, tracks, users } from "../../db/schema/index.ts";
+import type { Tx } from "../../db/index.ts";
+import { history, plays, trackDays, tracks, users } from "../../db/schema/index.ts";
 import { afterKeyset, encodeKeyset, type PageInput, paginate } from "../../lib/cursor.ts";
+import { utcDay } from "../../lib/days.ts";
 import { toTracks, trackWithUser, viewableTrack, type ViewerId } from "../../present/index.ts";
 import { findTrack, ownerJoin } from "./find.ts";
 
@@ -10,7 +12,7 @@ const PLAY_WINDOW_MS = 30 * 60_000;
 
 /** Counts a play, at most once per listener every half hour. */
 export async function recordPlay(app: App, id: string, viewer: ViewerId, listener: string) {
-  await findTrack(app, id, viewer);
+  const { user: owner } = await findTrack(app, id, viewer);
   await app.db.transaction(async (tx) => {
     const [counted] = await tx
       .insert(plays)
@@ -21,11 +23,7 @@ export async function recordPlay(app: App, id: string, viewer: ViewerId, listene
         setWhere: lt(plays.playedAt, new Date(Date.now() - PLAY_WINDOW_MS)),
       })
       .returning();
-    if (counted)
-      await tx
-        .update(tracks)
-        .set({ playCount: sql`${tracks.playCount} + 1` })
-        .where(eq(tracks.id, id));
+    if (counted) await countPlay(tx, id, owner.domain === null);
     if (viewer) {
       await tx
         .insert(history)
@@ -36,6 +34,22 @@ export async function recordPlay(app: App, id: string, viewer: ViewerId, listene
         });
     }
   });
+}
+
+async function countPlay(tx: Tx, trackId: string, isLocal: boolean) {
+  await tx
+    .update(tracks)
+    .set({ playCount: sql`${tracks.playCount} + 1` })
+    .where(eq(tracks.id, trackId));
+  // Artists elsewhere have no page here that could show it.
+  if (!isLocal) return;
+  await tx
+    .insert(trackDays)
+    .values({ trackId, day: utcDay(new Date()), plays: 1 })
+    .onConflictDoUpdate({
+      target: [trackDays.trackId, trackDays.day],
+      set: { plays: sql`${trackDays.plays} + 1` },
+    });
 }
 
 export async function deleteOldPlays(app: App) {

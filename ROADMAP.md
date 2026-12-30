@@ -6,7 +6,6 @@ We work on small features now. Most of the later ones are bigger and need more t
 
 **For musicians**
 
-- Statistics: see plays per day and which tracks do best.
 - Lyrics on a track's page.
 - A support link on your profile, for example to Ko-fi or Liberapay.
 

@@ -1,0 +1,299 @@
+@layer pages {
+  .stats-one {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+    padding-bottom: 8px;
+  }
+  .stats-one h2 {
+    font-size: var(--fs-lg);
+  }
+  .stats-one > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    color: var(--text-2);
+    font-size: var(--fs-ui);
+  }
+  .stats-total {
+    padding: 24px 0 22px;
+  }
+  .stats-total h2 {
+    font-size: var(--fs-2xl);
+  }
+  .stats-total p span + span {
+    margin-left: 0.6em;
+  }
+  .stats-total p,
+  .stats-note {
+    color: var(--text-2);
+    font-size: var(--fs-ui);
+  }
+  .stats-note {
+    padding-top: 14px;
+    max-width: 68ch;
+  }
+
+  /* The columns stand like the bars of a waveform, in the colour of what was played. */
+  .plays-chart {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 10px;
+    padding-top: 2.2em; /* where the tip shows */
+    container-type: inline-size;
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-2);
+  }
+  .plays-scale {
+    position: relative;
+    min-width: 4ch;
+  }
+  .plays-scale span {
+    position: absolute;
+    right: 0;
+    line-height: 1;
+    transform: translateY(50%);
+  }
+  .plays-columns {
+    position: relative;
+    display: flex;
+    height: 200px;
+    border-bottom: 1px solid var(--line-strong);
+    background:
+      linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat,
+      linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat;
+    touch-action: pan-y;
+  }
+  .plays-columns > span {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .plays-columns i {
+    width: calc(100% - min(2px, 30%));
+    max-width: 24px;
+    min-height: 2px;
+    background: var(--hot);
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .plays-columns > .is-picked {
+    background: var(--surface);
+  }
+  .plays-columns > .is-unknown {
+    background: repeating-linear-gradient(-45deg, var(--line) 0 1px, transparent 1px 6px) fixed;
+  }
+  .plays-columns > .is-unknown.is-picked {
+    background-color: var(--surface);
+  }
+  .plays-tip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    width: max-content;
+    max-width: 100%;
+    font-size: var(--fs-sm);
+    line-height: 1.2;
+    pointer-events: none;
+  }
+  .plays-tip b {
+    color: var(--text);
+    margin-right: 4px;
+  }
+  .plays-dates {
+    grid-column: 2;
+    position: relative;
+    height: 1.6em;
+    margin-top: 6px;
+  }
+  .plays-dates span {
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  /* In the chart's own text size, so that dates also make room for large text. */
+  @container (max-width: 46em) {
+    .plays-dates .is-extra {
+      display: none;
+    }
+  }
+  @container (max-width: 20em) {
+    .plays-dates .is-rare {
+      display: none;
+    }
+    .plays-columns,
+    .plays-scale {
+      margin-top: 1.4em;
+    }
+  }
+  @media (forced-colors: active) {
+    .plays-columns i {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+    .plays-columns > .is-picked {
+      outline: 2px solid Highlight;
+    }
+    .plays-columns > .is-unknown {
+      border-top: 2px dotted GrayText;
+    }
+  }
+
+  .plays-numbers {
+    padding-top: 14px;
+  }
+  .plays-numbers summary {
+    width: fit-content;
+    padding: 4px 0;
+    color: var(--text-2);
+    font-size: var(--fs-ui);
+    cursor: pointer;
+  }
+  .plays-numbers summary:hover {
+    color: var(--text);
+  }
+  .plays-numbers > div {
+    max-width: 420px;
+    max-height: 320px;
+    overflow-y: auto;
+    margin-top: 10px;
+  }
+
+  .stats-tracks {
+    margin-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+  .stats-tracks > h2 {
+    font-size: var(--fs-lg);
+    padding: 22px 0 6px;
+  }
+  .stats-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-ui);
+    font-variant-numeric: tabular-nums;
+  }
+  .stats-table th,
+  .stats-table td {
+    padding: 6px 0 6px 20px;
+    border-bottom: 1px solid var(--line);
+    text-align: right;
+    font-weight: 400;
+  }
+  .stats-table th:first-child {
+    width: 50%;
+    padding-left: 0;
+    text-align: left;
+  }
+  .stats-table thead th {
+    overflow-wrap: normal;
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    vertical-align: bottom;
+  }
+  .stats-table td {
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+  .stats-table .is-main {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .top-tracks {
+    font-size: var(--fs-md);
+  }
+  .top-tracks th:first-child {
+    width: 100%;
+  }
+  .top-tracks td,
+  .top-tracks thead th {
+    padding-left: 28px;
+    white-space: nowrap;
+  }
+  .top-tracks thead tr:first-child th:first-child {
+    padding-left: 0;
+  }
+  .top-tracks thead tr + tr th:first-child {
+    width: auto;
+    padding-left: 28px;
+    text-align: right;
+  }
+  .top-tracks thead th[colspan] {
+    border-bottom: 0;
+    padding-bottom: 0;
+    text-align: left;
+  }
+  .top-track {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    margin-right: 8px;
+    font-weight: 600;
+    vertical-align: middle;
+  }
+  .top-track > span:not(.artwork) {
+    min-width: 5em; /* long words break, short ones don't */
+  }
+  .top-track svg {
+    flex: none;
+    color: var(--text-2);
+  }
+  .top-track .artwork {
+    flex: none;
+  }
+
+  .track-totals {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    max-width: 640px;
+    padding-top: 6px;
+  }
+  .track-totals dt {
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
+  .track-totals dd {
+    font-size: var(--fs-lg);
+    font-weight: 600;
+  }
+  @media (max-width: 760px) {
+    .stats-page .is-extra {
+      display: none;
+    }
+    .plays-columns {
+      height: 160px;
+    }
+    .stats-total p span {
+      display: block;
+    }
+    .stats-total p span + span {
+      margin-left: 0;
+    }
+    .stats-one > a,
+    .plays-numbers summary {
+      min-height: 36px;
+      line-height: 28px;
+    }
+    .track-totals {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .stats-table td,
+    .stats-table thead th,
+    .top-tracks thead tr + tr th:first-child {
+      padding-left: 14px;
+    }
+    .top-tracks thead th[rowspan] {
+      white-space: normal;
+    }
+  }
+  @media (max-width: 359px) {
+    .stats-page .tabs {
+      gap: 12px;
+    }
+  }
+}

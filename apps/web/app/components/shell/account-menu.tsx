@@ -1,4 +1,5 @@
 import {
+  ChartBar,
   GearSix,
   Heart,
   Playlist as PlaylistIcon,
@@ -27,6 +28,7 @@ const pagesOf = (me: Me) => [
   { label: t("nav.profile"), icon: <UserIcon />, to: me.path, menuOnly: true },
   { label: t("nav.likes"), icon: <Heart />, to: "/library/likes" },
   { label: t("nav.playlists"), icon: <PlaylistIcon />, to: "/library/playlists" },
+  { label: t("stats.title"), icon: <ChartBar />, to: "/stats", menuOnly: true },
   { label: t("nav.settings"), icon: <GearSix />, to: "/settings", menuOnly: true },
   ...(me.role === "user"
     ? []

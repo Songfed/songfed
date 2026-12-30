@@ -5,6 +5,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import type { App } from "../app.ts";
 import type { Tx } from "../db/index.ts";
 import { instanceSettings, users } from "../db/schema/index.ts";
+import { utcDay } from "../lib/days.ts";
 import { invalidField } from "../lib/errors.ts";
 import { replaceImage } from "./files.ts";
 
@@ -13,11 +14,20 @@ type Stored = Partial<Omit<typeof instanceSettings.$inferSelect, "id">>;
 /** Almost every request asks for the settings. Other processes notice a change after this time. */
 const CACHE_SECONDS = 5;
 
-/** The server's settings: what an admin chose in the app, or else the environment's values. */
-export async function getSettings(app: App): Promise<InstanceSettings & { logo: string | null }> {
+const storedSettings = async (app: App) => {
   const [row] = await app.cache.get("settings", CACHE_SECONDS, async () =>
     app.db.select().from(instanceSettings),
   );
+  return row;
+};
+
+/** The first day with counts of its own. The migration made the row that holds it. */
+export const dailyPlaysSince = async (app: App) =>
+  (await storedSettings(app))?.dailyPlaysSince ?? utcDay(new Date());
+
+/** The server's settings: what an admin chose in the app, or else the environment's values. */
+export async function getSettings(app: App): Promise<InstanceSettings & { logo: string | null }> {
+  const row = await storedSettings(app);
   const { config } = app;
   return {
     name: row?.name ?? config.INSTANCE_NAME,

@@ -199,6 +199,12 @@
     color: var(--text);
     border-color: var(--text);
   }
+  /* High contrast modes draw transparent lines too, and then every tab looks chosen. */
+  @media (forced-colors: active) {
+    .tabs a:not(.active) {
+      border-color: Canvas;
+    }
+  }
   .tabs a:focus-visible {
     outline-offset: -2px;
   }

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, pgTable, text } from "drizzle-orm/pg-core";
+import { boolean, check, date, pgTable, text } from "drizzle-orm/pg-core";
 
 /** What an admin changed in the app: one row, where null means "as in the environment". */
 export const instanceSettings = pgTable(
@@ -18,6 +18,10 @@ export const instanceSettings = pgTable(
     registrationOpen: boolean("registration_open"),
     /** A storage key. */
     logo: text("logo"),
+    /** The day this server began to count plays for each day. Not a setting: nobody changes it. */
+    dailyPlaysSince: date("daily_plays_since")
+      .notNull()
+      .default(sql`(now() at time zone 'utc')::date`),
   },
   (t) => [check("instance_settings_one_row", sql`${t.id}`)],
 );

@@ -2,6 +2,9 @@ import { currentLanguage, formatCount, t } from "@app/i18n";
 
 export const count = (n: number) => formatCount(n);
 
+/** Every digit, for tables where people compare numbers. */
+export const exact = (n: number) => new Intl.NumberFormat(currentLanguage()).format(n);
+
 /** 0.428 -> "42%". It never says 100% too early. */
 export const percent = (fraction: number) =>
   new Intl.NumberFormat(currentLanguage(), { style: "percent" }).format(

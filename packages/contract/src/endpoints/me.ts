@@ -111,6 +111,15 @@ export const meEndpoints = {
     tag: "Me",
     summary: "Clear history",
   },
+  getStatistics: {
+    method: "GET",
+    path: "/me/statistics",
+    auth: "required",
+    tag: "Me",
+    summary: "Plays per day of your own tracks, and which were played most",
+    query: s.StatisticsQuery,
+    response: s.Statistics,
+  },
   listFollowRequests: {
     method: "GET",
     path: "/me/follow-requests",
