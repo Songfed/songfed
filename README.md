@@ -16,8 +16,8 @@ A reply on Mastodon that starts with a time lands on that second of the waveform
 | --- | --- |
 | ![A track playing, with a comment open under the waveform](docs/images/track.webp) | ![The feed, with tracks from several servers](docs/images/feed.webp) |
 | A track, with comments on its waveform | The feed, with people from any server |
-| ![An artist's profile in dark colors](docs/images/profile.webp) | ![The form for a new track](docs/images/upload.webp) |
-| A profile, in dark | A new track |
+| ![An artist's profile in dark colors](docs/images/profile.webp) | ![The statistics page: plays for each of the last 90 days](docs/images/statistics.webp) |
+| A profile, in dark | Statistics for artists, in the next version |
 
 ## Try it on your computer
 
