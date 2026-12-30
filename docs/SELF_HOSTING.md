@@ -28,7 +28,7 @@ Your connection usually fills up before the processor does. One hour of listenin
 Get the newest release. [The list of releases](https://github.com/Songfed/songfed/releases) shows its number.
 
 ```sh
-git clone --branch v0.2.0 https://github.com/Songfed/songfed.git
+git clone --branch v0.3.0 https://github.com/Songfed/songfed.git
 cd songfed
 cp .env.example .env
 # Set DOMAIN and POSTGRES_PASSWORD in .env, then:
@@ -46,11 +46,11 @@ With `SMTP_URL`, people confirm their address before they can upload or comment.
 
 ## Update
 
-Read [what changed](https://github.com/Songfed/songfed/releases) and make a backup. Then get the new version, here 0.2.0:
+Read [what changed](https://github.com/Songfed/songfed/releases) and make a backup. Then get the new version, here 0.3.0:
 
 ```sh
 git fetch --tags
-git checkout v0.2.0
+git checkout v0.3.0
 docker compose up -d
 ```
 

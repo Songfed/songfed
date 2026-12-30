@@ -8,7 +8,7 @@ Songfed is an open source SoundCloud alternative that you can host yourself, con
 
 A reply on Mastodon that starts with a time lands on that second of the waveform. This is a real Mastodon 5.0 and a real Songfed, on a private network. [Watch it with sound](https://songfed.org/#mastodon)
 
-**Version 0.2 is an early release.** It works and is tested, but expect changes, and back up before you update. [What is in it](CHANGELOG.md)
+**Version 0.3 is an early release.** It works and is tested, but expect changes, and back up before you update. [What is in it](CHANGELOG.md)
 
 ## What it looks like
 
@@ -17,7 +17,7 @@ A reply on Mastodon that starts with a time lands on that second of the waveform
 | ![A track playing, with a comment open under the waveform](docs/images/track.webp) | ![The feed, with tracks from several servers](docs/images/feed.webp) |
 | A track, with comments on its waveform | The feed, with people from any server |
 | ![An artist's profile in dark colors](docs/images/profile.webp) | ![The statistics page: plays for each of the last 90 days](docs/images/statistics.webp) |
-| A profile, in dark | Statistics for artists, in the next version |
+| A profile, in dark | Statistics for artists |
 
 ## Try it on your computer
 

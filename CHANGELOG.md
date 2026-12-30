@@ -2,7 +2,9 @@
 
 Each version lists what changed for people who use or run Songfed. While the number starts with 0, anything can still change between versions. Back up before you update.
 
-## Not released yet
+## 0.3.0 (2026-12-31)
+
+The database is updated by itself when Songfed starts.
 
 ### New
 
@@ -12,6 +14,10 @@ Each version lists what changed for people who use or run Songfed. While the num
 - Follow, like or comment with an account on another server: type its handle on the sign-in page, and your own server opens the profile or track. People here can do the same on Mastodon.
 - Bring the people you follow from Mastodon or another Songfed server as a CSV file, and take them with you the same way. It is under "Follows" in the settings.
 - Admins can import and export the list of blocked servers, in Mastodon's format
+
+### Changed
+
+- In the profile settings, the banner is now under the picture, in line with the other fields
 
 ### Fixed
 
