@@ -10,7 +10,8 @@ import {
   trackWithUser,
   type ViewerId,
 } from "../../present/index.ts";
-import { filters, type ListInput, ownerJoin } from "./filters.ts";
+import { ownerJoin } from "../tracks/find.ts";
+import { filters, type ListInput } from "./filters.ts";
 
 export async function latest(app: App, viewer: ViewerId, input: ListInput) {
   const rows = await app.db

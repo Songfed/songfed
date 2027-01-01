@@ -1,4 +1,4 @@
-import { Announce, Like, PUBLIC_COLLECTION, Undo } from "@fedify/vocab";
+import { Announce, Like, PUBLIC_COLLECTION } from "@fedify/vocab";
 import { Temporal } from "temporal-polyfill";
 
 import type { App } from "../../app.ts";
@@ -6,7 +6,7 @@ import type { likes } from "../../db/schema/index.ts";
 import type { TrackRow, UserRow } from "../../present/index.ts";
 import { actorUri, createContext, type Ctx, trackUri } from "../objects.ts";
 import { remoteFollowers } from "./audience.ts";
-import { fragment, type Remote, send } from "./send.ts";
+import { fragment, type Remote, send, undo } from "./send.ts";
 
 type Reaction = Pick<typeof likes.$inferSelect, "id" | "userId" | "createdAt">;
 
@@ -79,19 +79,13 @@ export async function unreact(
   }
 
   const ctx = createContext(app);
-  const object = reactionActivity(ctx, kind, row, track, owner);
+  const activity = reactionActivity(ctx, kind, row, track, owner);
 
   await send(
     ctx,
     row.userId,
     await reactionAudience(app, kind, row.userId, owner),
-    new Undo({
-      id: new URL(`${object.id?.href}/undo`),
-      actor: ctx.getActorUri(row.userId),
-      object,
-      tos: object.toIds,
-      ccs: object.ccIds,
-    }),
+    undo(activity),
     `${row.userId}:${track.id}`,
   );
 }

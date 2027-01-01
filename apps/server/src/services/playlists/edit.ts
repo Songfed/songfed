@@ -3,7 +3,7 @@ import { t } from "@app/i18n/node";
 import { and, eq, inArray, sql } from "drizzle-orm";
 
 import type { App } from "../../app.ts";
-import type { Tx } from "../../db/index.ts";
+import { inserted, type Tx } from "../../db/index.ts";
 import { playlists, playlistTracks, tracks, users } from "../../db/schema/index.ts";
 import { AppError, isUniqueViolation, notFound } from "../../lib/errors.ts";
 import { type PlaylistRow, viewableTrack } from "../../present/index.ts";
@@ -51,14 +51,12 @@ export async function createPlaylist(
   const ids = await assertUsable(app.db, userId, trackIds);
   const insert = () =>
     app.db.transaction(async (tx) => {
-      const [playlist] = await tx
-        .insert(playlists)
-        .values({ ...input, userId, slug: await freeSlug(tx, userId, input.title, "playlists") })
-        .returning();
-
-      if (!playlist) {
-        throw new Error("insert returned nothing");
-      }
+      const playlist = inserted(
+        await tx
+          .insert(playlists)
+          .values({ ...input, userId, slug: await freeSlug(tx, userId, input.title, "playlists") })
+          .returning(),
+      );
 
       await insertTracks(tx, playlist.id, ids);
 

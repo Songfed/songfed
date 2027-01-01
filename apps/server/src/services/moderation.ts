@@ -3,11 +3,13 @@ import { t } from "@app/i18n/node";
 import { and, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 
 import type { App } from "../app.ts";
-import { accounts, comments, reports, sessions, tracks, users } from "../db/schema/index.ts";
-import { afterKeyset, encodeKeyset, paginate } from "../lib/cursor.ts";
+import { inserted } from "../db/index.ts";
+import { accounts, comments, reports, sessions, users } from "../db/schema/index.ts";
+import { afterKeyset, encodeKeyset, type PageInput, paginate } from "../lib/cursor.ts";
 import { AppError, notFound } from "../lib/errors.ts";
-import { toComment, toTracks, toUser, trackWithUser } from "../present/index.ts";
+import { toComment, toTracks, toUser } from "../present/index.ts";
 import type { Viewer } from "./auth/sessions.ts";
+import { commentsById, tracksById } from "./by-id.ts";
 import { findTrack } from "./tracks/find.ts";
 import { userRef } from "./users/find.ts";
 
@@ -27,22 +29,20 @@ export async function createReport(app: App, reporterId: string, input: ReportCr
     targetUserId = "userId" in row ? row.userId : row.id;
   }
 
-  const [report] = await app.db
-    .insert(reports)
-    .values({
-      reporterId,
-      targetUserId,
-      targetType: input.targetType,
-      trackId: input.targetType === "track" ? input.targetId : null,
-      commentId: input.targetType === "comment" ? input.targetId : null,
-      reason: input.reason,
-      details: input.details,
-    })
-    .returning({ id: reports.id });
-
-  if (!report) {
-    throw new Error("insert returned nothing");
-  }
+  const report = inserted(
+    await app.db
+      .insert(reports)
+      .values({
+        reporterId,
+        targetUserId,
+        targetType: input.targetType,
+        trackId: input.targetType === "track" ? input.targetId : null,
+        commentId: input.targetType === "comment" ? input.targetId : null,
+        reason: input.reason,
+        details: input.details,
+      })
+      .returning({ id: reports.id }),
+  );
 
   return report;
 }
@@ -54,21 +54,9 @@ async function present(app: App, rows: (typeof reports.$inferSelect)[]) {
     ? await app.db.select().from(users).where(inArray(users.id, userIds))
     : [];
   const trackIds = pick(rows.map((r) => r.trackId));
-  const trackRows = trackIds.length
-    ? await app.db
-        .select(trackWithUser)
-        .from(tracks)
-        .innerJoin(users, eq(users.id, tracks.userId))
-        .where(inArray(tracks.id, trackIds))
-    : [];
+  const trackRows = await tracksById(app, trackIds);
   const commentIds = pick(rows.map((r) => r.commentId));
-  const commentRows = commentIds.length
-    ? await app.db
-        .select({ comment: comments, user: users })
-        .from(comments)
-        .innerJoin(users, eq(users.id, comments.userId))
-        .where(inArray(comments.id, commentIds))
-    : [];
+  const commentRows = await commentsById(app, commentIds);
   const presented = await toTracks(app, trackRows, null);
   const person = (id: string | null) => {
     const row = people.find((user) => user.id === id);
@@ -96,11 +84,7 @@ async function present(app: App, rows: (typeof reports.$inferSelect)[]) {
 
 export async function listReports(
   app: App,
-  {
-    cursor,
-    limit,
-    status,
-  }: { cursor?: string; limit: number; status: "open" | "resolved" | "dismissed" },
+  { cursor, limit, status }: PageInput & { status: "open" | "resolved" | "dismissed" },
 ) {
   const rows = await app.db
     .select()
@@ -173,10 +157,7 @@ export async function unsuspend(app: App, ref: string) {
   await app.db.update(users).set({ suspendedAt: null }).where(eq(users.id, user.id));
 }
 
-export async function listSuspended(
-  app: App,
-  { cursor, limit }: { cursor?: string; limit: number },
-) {
+export async function listSuspended(app: App, { cursor, limit }: PageInput) {
   const rows = await app.db
     .select()
     .from(users)

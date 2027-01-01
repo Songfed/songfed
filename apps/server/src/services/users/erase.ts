@@ -23,7 +23,7 @@ import {
 import * as deliver from "../../federation/deliver/index.ts";
 import { verifyPassword } from "../../lib/crypto.ts";
 import { AppError } from "../../lib/errors.ts";
-import { trackColumns, type TrackRow } from "../../present/index.ts";
+import { isStored, trackColumns, type TrackRow } from "../../present/index.ts";
 import { buryComments } from "../comments.ts";
 import { dropFollowImport } from "../follow-lists.ts";
 
@@ -52,7 +52,7 @@ export async function eraseContent(app: App, userId: string) {
       user.banner,
       ...files.flatMap((t) => [t.artwork, t.streamKey, t.originalKey]),
       ...sets.map((p) => p.artwork),
-    ].filter((key): key is string => key !== null && !/^https?:/.test(key));
+    ].filter(isStored);
 
     if (keys.length > 0) {
       await app.jobs.add("delete-files", { keys }, { tx });

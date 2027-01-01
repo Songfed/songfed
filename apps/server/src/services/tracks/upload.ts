@@ -5,6 +5,7 @@ import { t } from "@app/i18n/node";
 import { eq, sql } from "drizzle-orm";
 
 import type { App } from "../../app.ts";
+import { inserted } from "../../db/index.ts";
 import { accounts, tracks } from "../../db/schema/index.ts";
 import { randomToken } from "../../lib/crypto.ts";
 import { AppError, isUniqueViolation } from "../../lib/errors.ts";
@@ -75,26 +76,24 @@ export async function createTrack(app: App, userId: string, path: string, filena
   await app.storage.putFile(originalKey, path, "application/octet-stream");
   const insert = () =>
     app.db.transaction(async (tx) => {
-      const [track] = await tx
-        .insert(tracks)
-        .values({
-          userId,
-          title,
-          originalKey,
-          slug: await freeSlug(tx, userId, title),
-          genre: info.genre?.slice(0, 50) ?? null,
-          license: account?.defaultLicense,
-          visibility: "private",
-          state: "processing",
-          originalName: filename,
-          bytes: size,
-          durationMs: info.durationMs || null,
-        })
-        .returning({ id: tracks.id });
-
-      if (!track) {
-        throw new Error("insert returned nothing");
-      }
+      const track = inserted(
+        await tx
+          .insert(tracks)
+          .values({
+            userId,
+            title,
+            originalKey,
+            slug: await freeSlug(tx, userId, title),
+            genre: info.genre?.slice(0, 50) ?? null,
+            license: account?.defaultLicense,
+            visibility: "private",
+            state: "processing",
+            originalName: filename,
+            bytes: size,
+            durationMs: info.durationMs || null,
+          })
+          .returning({ id: tracks.id }),
+      );
 
       await app.jobs.add("process-track", { trackId: track.id }, { tx });
 

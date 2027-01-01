@@ -4,7 +4,7 @@ import { and, eq, inArray } from "drizzle-orm";
 
 import type { App } from "../app.ts";
 import { likes, reposts } from "../db/schema/index.ts";
-import { imageUrl, trackPath } from "./paths.ts";
+import { audioUrl, imageUrl, trackPath } from "./paths.ts";
 import type { TrackWithUser, ViewerId } from "./rows.ts";
 import { toUser } from "./users.ts";
 
@@ -31,9 +31,7 @@ export async function toTracks(
   return rows.map(({ track, user }) => {
     const isLocal = user.domain === null;
     const isOwner = viewer === track.userId;
-    const audioUrl = isLocal
-      ? `${origin}/media/tracks/${track.id}/audio.mp3`
-      : track.remoteAudioUrl;
+    const streamUrl = isLocal ? audioUrl(app.config, track.id) : track.remoteAudioUrl;
 
     return {
       id: track.id,
@@ -46,7 +44,7 @@ export async function toTracks(
       artworkUrl: imageUrl(app.config, track.artwork),
       durationMs: track.durationMs,
       waveform: track.waveform,
-      streamUrl: track.state === "ready" ? audioUrl : null,
+      streamUrl: track.state === "ready" ? streamUrl : null,
       downloadUrl:
         isLocal && track.originalKey && (track.downloadable || isOwner)
           ? `${origin}/media/tracks/${track.id}/original`

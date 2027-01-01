@@ -59,3 +59,6 @@ export const notFound = (what: keyof Texts["errors"]["notFound"]) =>
   new AppError("not_found", t(`errors.notFound.${what}`));
 export const invalidField = (field: string, message: string) =>
   new AppError("validation_failed", message, { fields: { [field]: message } });
+/** For a name or address that somebody else has. */
+export const takenField = (field: string, message: string) =>
+  new AppError("conflict", message, { fields: { [field]: message } });

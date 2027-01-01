@@ -1,11 +1,11 @@
-import { Accept, Follow, Reject, Undo } from "@fedify/vocab";
+import { Accept, Follow, Reject } from "@fedify/vocab";
 import { inArray } from "drizzle-orm";
 
 import type { App } from "../../app.ts";
 import { follows } from "../../db/schema/index.ts";
 import type { UserRow } from "../../present/index.ts";
 import { actorUri, createContext, type Ctx } from "../objects.ts";
-import { fragment, pairKey, sendTo } from "./send.ts";
+import { fragment, pairKey, sendTo, undo } from "./send.ts";
 
 type FollowRow = typeof follows.$inferSelect;
 const followActivity = (ctx: Ctx, row: FollowRow, target: UserRow) => {
@@ -33,20 +33,9 @@ export async function follow(app: App, row: FollowRow, target: UserRow) {
 
 export async function unfollow(app: App, row: FollowRow, target: UserRow) {
   const ctx = createContext(app);
-  const object = followActivity(ctx, row, target);
+  const activity = followActivity(ctx, row, target);
 
-  await sendTo(
-    ctx,
-    row.followerId,
-    target,
-    new Undo({
-      id: new URL(`${object.id?.href}/undo`),
-      actor: ctx.getActorUri(row.followerId),
-      object,
-      to: actorUri(ctx, target),
-    }),
-    pairKey(row.followerId, target.id),
-  );
+  await sendTo(ctx, row.followerId, target, undo(activity), pairKey(row.followerId, target.id));
 }
 
 export async function answerFollow(

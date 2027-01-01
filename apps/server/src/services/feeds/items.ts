@@ -1,5 +1,5 @@
 import type { App } from "../../app.ts";
-import { imageUrl, trackPath, type TrackWithUser } from "../../present/index.ts";
+import { audioUrl, imageUrl, trackPath, type TrackWithUser } from "../../present/index.ts";
 import type { Item } from "./rss.ts";
 
 const MAX_KNOWN_SIZES = 10_000;
@@ -48,9 +48,7 @@ async function findAudio(app: App, { track, user }: TrackWithUser): Promise<Item
     return null;
   }
 
-  const url = `${app.config.origin}/media/tracks/${track.id}/audio.mp3`;
-
-  return { url, type: "audio/mpeg", bytes };
+  return { url: audioUrl(app.config, track.id), type: "audio/mpeg", bytes };
 }
 
 async function toItem(app: App, row: TrackWithUser): Promise<Item[]> {

@@ -2,6 +2,7 @@ import { t } from "@app/i18n/node";
 import { and, eq, inArray, isNull, type SQL, sql } from "drizzle-orm";
 
 import type { App } from "../app.ts";
+import { inserted } from "../db/index.ts";
 import { domainBlocks, users } from "../db/schema/index.ts";
 import * as deliver from "../federation/deliver/index.ts";
 import { AppError, notFound } from "../lib/errors.ts";
@@ -45,15 +46,13 @@ export async function blockDomain(app: App, domain: string, reason: string) {
     throw new AppError("validation_failed", t("errors.blockOwnServer"));
   }
 
-  const [row] = await app.db
-    .insert(domainBlocks)
-    .values({ domain, reason })
-    .onConflictDoUpdate({ target: domainBlocks.domain, set: { reason } })
-    .returning();
-
-  if (!row) {
-    throw new Error("insert returned nothing");
-  }
+  const row = inserted(
+    await app.db
+      .insert(domainBlocks)
+      .values({ domain, reason })
+      .onConflictDoUpdate({ target: domainBlocks.domain, set: { reason } })
+      .returning(),
+  );
 
   const hidden = await app.db
     .update(users)

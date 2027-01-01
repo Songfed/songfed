@@ -2,6 +2,7 @@ import type { App } from "../app.ts";
 import type { Tx } from "../db/index.ts";
 import { randomToken } from "../lib/crypto.ts";
 import { processImage, processLogo } from "../media/images.ts";
+import { isStored } from "../present/index.ts";
 
 type Kind = "avatar" | "banner" | "artwork" | "logo";
 
@@ -34,7 +35,7 @@ export async function replaceImage(
     await app.db.transaction(async (tx) => {
       const previous = await save(tx, key);
 
-      if (previous && !/^https?:/.test(previous)) {
+      if (isStored(previous)) {
         await app.jobs.add("delete-files", { keys: [previous] }, { tx });
       }
     });

@@ -14,7 +14,7 @@ import {
   type ViewerId,
 } from "../../present/index.ts";
 import { searchPlaylists } from "../playlists/lists.ts";
-import { ownerJoin } from "./filters.ts";
+import { ownerJoin } from "../tracks/find.ts";
 
 type SearchInput = {
   q: string;

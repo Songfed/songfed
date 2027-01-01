@@ -3,10 +3,17 @@ import { t } from "@app/i18n/node";
 import { and, asc, desc, eq, isNull, type SQL, sql } from "drizzle-orm";
 
 import type { App } from "../app.ts";
-import type { Tx } from "../db/index.ts";
+import { inserted, type Tx } from "../db/index.ts";
 import { comments, tombstones, tracks, users } from "../db/schema/index.ts";
 import * as deliver from "../federation/deliver/index.ts";
-import { afterKeyset, decodeOffset, encodeKeyset, encodeOffset, paginate } from "../lib/cursor.ts";
+import {
+  afterKeyset,
+  decodeOffset,
+  encodeKeyset,
+  encodeOffset,
+  type PageInput,
+  paginate,
+} from "../lib/cursor.ts";
 import { AppError, invalidField, notFound } from "../lib/errors.ts";
 import { textToHtml } from "../lib/text.ts";
 import { activeUser, type CommentRow, notBlocked, notMuted, toComment } from "../present/index.ts";
@@ -15,7 +22,7 @@ import { notify } from "./notifications.ts";
 import { assertNotBlocked } from "./social.ts";
 import { findTrack } from "./tracks/find.ts";
 
-type ListInput = { cursor?: string; limit: number; sort: "newest" | "oldest" | "timestamp" };
+type ListInput = PageInput & { sort: "newest" | "oldest" | "timestamp" };
 
 export async function listComments(
   app: App,
@@ -110,21 +117,19 @@ export async function createComment(
     await assertNotBlocked(app, viewer.id, parent.userId);
   }
 
-  const [comment] = await app.db
-    .insert(comments)
-    .values({
-      trackId,
-      userId: viewer.id,
-      parentId: parent ? (parent.parentId ?? parent.id) : null,
-      text: input.text,
-      html: textToHtml(input.text),
-      timestampMs: input.timestampMs,
-    })
-    .returning();
-
-  if (!comment) {
-    throw new Error("insert returned nothing");
-  }
+  const comment = inserted(
+    await app.db
+      .insert(comments)
+      .values({
+        trackId,
+        userId: viewer.id,
+        parentId: parent ? (parent.parentId ?? parent.id) : null,
+        text: input.text,
+        html: textToHtml(input.text),
+        timestampMs: input.timestampMs,
+      })
+      .returning(),
+  );
 
   await notifyAboutComment(app, comment, owner.id, parent?.userId);
   await deliver.createComment(app, comment, track, owner, parent);

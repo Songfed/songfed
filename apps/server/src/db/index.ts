@@ -24,6 +24,15 @@ export type Db = ReturnType<typeof connect>["db"];
 /** The database, or a transaction on it. */
 export type Tx = Db | Parameters<Parameters<Db["transaction"]>[0]>[0];
 
+/** The row of an insert with `returning()` that can't be refused quietly. */
+export function inserted<T>([row]: T[]): T {
+  if (!row) {
+    throw new Error("insert returned nothing");
+  }
+
+  return row;
+}
+
 export async function runMigrations(url: string) {
   const client = postgres(url, { max: 1, onnotice: () => {} });
 

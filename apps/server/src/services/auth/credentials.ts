@@ -4,7 +4,7 @@ import { and, eq, ne } from "drizzle-orm";
 import type { App } from "../../app.ts";
 import { accounts, emailTokens, sessions } from "../../db/schema/index.ts";
 import { hashPassword, sha256, verifyPassword } from "../../lib/crypto.ts";
-import { AppError, invalidField, isUniqueViolation } from "../../lib/errors.ts";
+import { invalidField, isUniqueViolation, takenField } from "../../lib/errors.ts";
 import { sendVerification } from "./email-links.ts";
 
 async function requirePassword(app: App, userId: string, password: string, field: string) {
@@ -49,9 +49,7 @@ export async function changeEmail(app: App, userId: string, password: string, em
     });
   } catch (error) {
     if (isUniqueViolation(error, "accounts_email")) {
-      const message = t("errors.emailUsed");
-
-      throw new AppError("conflict", message, { fields: { email: message } });
+      throw takenField("email", t("errors.emailUsed"));
     }
 
     throw error;

@@ -10,7 +10,8 @@ import {
   trackWithUser,
   type ViewerId,
 } from "../../present/index.ts";
-import { filters, type ListInput, ownerJoin } from "./filters.ts";
+import { ownerJoin } from "../tracks/find.ts";
+import { filters, type ListInput } from "./filters.ts";
 
 /** Attention divided by age, so new tracks get their chance. */
 const heat = sql`(${tracks.playCount} + 3 * ${tracks.likeCount} + 5 * ${tracks.repostCount} + 2 * ${tracks.commentCount} + 1) / power(extract(epoch from now() - ${tracks.publishedAt}) / 3600 + 12, 1.3)`;

@@ -9,8 +9,7 @@ import {
   trackWithUser,
   type ViewerId,
 } from "../../present/index.ts";
-import { findTrack } from "../tracks/find.ts";
-import { ownerJoin } from "./filters.ts";
+import { findTrack, ownerJoin } from "../tracks/find.ts";
 
 /** How many of the newest tracks of each kind are compared. */
 const CANDIDATES = 200;

@@ -5,9 +5,15 @@ import { and, eq, isNull, ne, sql } from "drizzle-orm";
 import type { App } from "../../app.ts";
 import { tombstones, tracks } from "../../db/schema/index.ts";
 import * as deliver from "../../federation/deliver/index.ts";
-import { AppError, invalidField, isUniqueViolation, notFound } from "../../lib/errors.ts";
+import {
+  AppError,
+  invalidField,
+  isUniqueViolation,
+  notFound,
+  takenField,
+} from "../../lib/errors.ts";
 import { textToHtml } from "../../lib/text.ts";
-import type { TrackRow } from "../../present/index.ts";
+import { isStored, type TrackRow } from "../../present/index.ts";
 import type { Viewer } from "../auth/sessions.ts";
 import { buryComments } from "../comments.ts";
 import { replaceImage } from "../files.ts";
@@ -45,9 +51,7 @@ export async function updateTrack(app: App, id: string, userId: string, update: 
       .where(eq(tracks.id, id));
   } catch (error) {
     if (isUniqueViolation(error, "tracks_user_slug")) {
-      const message = t("errors.addressUsed");
-
-      throw new AppError("conflict", message, { fields: { slug: message } });
+      throw takenField("slug", t("errors.addressUsed"));
     }
 
     throw error;
@@ -98,9 +102,7 @@ export async function removeTrack(app: App, track: TrackRow) {
   }
 
   await app.db.transaction(async (tx) => {
-    const keys = [track.artwork, track.streamKey, track.originalKey].filter(
-      (key): key is string => key !== null && !/^https?:/.test(key),
-    );
+    const keys = [track.artwork, track.streamKey, track.originalKey].filter(isStored);
 
     if (keys.length > 0) {
       await app.jobs.add("delete-files", { keys }, { tx });

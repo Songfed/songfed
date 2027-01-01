@@ -3,16 +3,9 @@ import { inArray, type SQL, sql } from "drizzle-orm";
 import type { App } from "../../app.ts";
 import { follows, mutes, reposts, tracks, users } from "../../db/schema/index.ts";
 import { afterKeyset, encodeKeyset, type PageInput, paginate } from "../../lib/cursor.ts";
-import {
-  listedTrack,
-  notMuted,
-  toTracks,
-  toUser,
-  trackWithUser,
-  type ViewerId,
-} from "../../present/index.ts";
+import { listedTrack, notMuted, toTracks, toUser, type ViewerId } from "../../present/index.ts";
+import { tracksById } from "../by-id.ts";
 import { findUser } from "../users/find.ts";
-import { ownerJoin } from "./find.ts";
 
 /** Tracks and reposts by a set of people, newest first. */
 async function listStream(
@@ -57,16 +50,10 @@ async function listStream(
     return { items: [], nextCursor: null };
   }
 
-  const trackRows = await app.db
-    .select(trackWithUser)
-    .from(tracks)
-    .innerJoin(users, ownerJoin)
-    .where(
-      inArray(
-        tracks.id,
-        items.map((row) => row.track_id),
-      ),
-    );
+  const trackRows = await tracksById(
+    app,
+    items.map((row) => row.track_id),
+  );
   const actors = await app.db
     .select()
     .from(users)

@@ -2,7 +2,7 @@ import { and, desc, eq, type SQL } from "drizzle-orm";
 
 import type { App } from "../../app.ts";
 import { playlists, playlistTracks, users } from "../../db/schema/index.ts";
-import { afterKeyset, encodeKeyset, paginate } from "../../lib/cursor.ts";
+import { afterKeyset, encodeKeyset, type PageInput, paginate } from "../../lib/cursor.ts";
 import { activeUser, notBlocked, type ViewerId } from "../../present/index.ts";
 import { findUser } from "../users/find.ts";
 import { toPlaylists } from "./present.ts";
@@ -11,7 +11,7 @@ export async function listUserPlaylists(
   app: App,
   ref: string,
   viewer: ViewerId,
-  { cursor, limit }: { cursor?: string; limit: number },
+  { cursor, limit }: PageInput,
 ) {
   const owner = await findUser(app, ref);
   const rows = await app.db

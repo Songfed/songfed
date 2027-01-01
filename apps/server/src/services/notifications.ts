@@ -1,9 +1,9 @@
-import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
 
 import type { App } from "../app.ts";
 import type { Tx } from "../db/index.ts";
-import { comments, notifications, tracks, users } from "../db/schema/index.ts";
-import { afterKeyset, encodeKeyset, paginate } from "../lib/cursor.ts";
+import { notifications, tracks, users } from "../db/schema/index.ts";
+import { afterKeyset, encodeKeyset, type PageInput, paginate } from "../lib/cursor.ts";
 import {
   activeUser,
   notBlocked,
@@ -11,9 +11,9 @@ import {
   toComment,
   toTracks,
   toUser,
-  trackWithUser,
   viewableTrack,
 } from "../present/index.ts";
+import { commentsById, tracksById } from "./by-id.ts";
 
 type NewNotification = Omit<typeof notifications.$inferInsert, "id" | "createdAt" | "readAt">;
 
@@ -66,11 +66,7 @@ export const visibleTo = (userId: string) =>
     ),
   );
 
-export async function listNotifications(
-  app: App,
-  userId: string,
-  { cursor, limit }: { cursor?: string; limit: number },
-) {
+export async function listNotifications(app: App, userId: string, { cursor, limit }: PageInput) {
   const rows = await app.db
     .select({
       notification: notifications,
@@ -86,20 +82,8 @@ export async function listNotifications(
   const { items, nextCursor } = paginate(rows, limit, encodeKeyset);
   const trackIds = items.flatMap((row) => row.notification.trackId ?? []);
   const commentIds = items.flatMap((row) => row.notification.commentId ?? []);
-  const trackRows = trackIds.length
-    ? await app.db
-        .select(trackWithUser)
-        .from(tracks)
-        .innerJoin(users, eq(users.id, tracks.userId))
-        .where(inArray(tracks.id, trackIds))
-    : [];
-  const commentRows = commentIds.length
-    ? await app.db
-        .select({ comment: comments, user: users })
-        .from(comments)
-        .innerJoin(users, eq(users.id, comments.userId))
-        .where(inArray(comments.id, commentIds))
-    : [];
+  const trackRows = await tracksById(app, trackIds);
+  const commentRows = await commentsById(app, commentIds);
   const presented = await toTracks(app, trackRows, userId);
 
   return {

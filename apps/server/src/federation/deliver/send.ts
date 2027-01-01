@@ -1,4 +1,4 @@
-import type { Activity, Recipient } from "@fedify/vocab";
+import { type Activity, type Recipient, Undo } from "@fedify/vocab";
 
 import type { UserRow } from "../../present/index.ts";
 import type { Ctx } from "../objects.ts";
@@ -60,3 +60,13 @@ export async function sendTo(
 
 export const fragment = (base: URL, name: string) => new URL(`#${name}`, base);
 export const pairKey = (a: string, b: string) => `${a}:${b}`;
+
+/** Takes an activity back. It goes to the same people. */
+export const undo = (activity: Activity) =>
+  new Undo({
+    id: new URL(`${activity.id?.href}/undo`),
+    actor: activity.actorId,
+    object: activity,
+    tos: activity.toIds,
+    ccs: activity.ccIds,
+  });

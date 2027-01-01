@@ -2,9 +2,10 @@ import { t } from "@app/i18n/node";
 import { and, eq, isNull, sql } from "drizzle-orm";
 
 import type { App } from "../../app.ts";
+import { inserted } from "../../db/index.ts";
 import { accounts, users } from "../../db/schema/index.ts";
 import { hashPassword, verifyPassword } from "../../lib/crypto.ts";
-import { AppError, invalidField, isUniqueViolation } from "../../lib/errors.ts";
+import { AppError, invalidField, isUniqueViolation, takenField } from "../../lib/errors.ts";
 import { hasTerms } from "../policies.ts";
 import { getSettings } from "../settings.ts";
 import { createKeys, makeKeys } from "../users/keys.ts";
@@ -59,14 +60,12 @@ export async function createAccount(
 
   try {
     return await app.db.transaction(async (tx) => {
-      const [user] = await tx
-        .insert(users)
-        .values({ username: input.username, displayName: input.displayName ?? "" })
-        .returning();
-
-      if (!user) {
-        throw new Error("insert returned nothing");
-      }
+      const user = inserted(
+        await tx
+          .insert(users)
+          .values({ username: input.username, displayName: input.displayName ?? "" })
+          .returning(),
+      );
 
       await tx.insert(accounts).values({
         userId: user.id,
@@ -82,15 +81,11 @@ export async function createAccount(
     });
   } catch (error) {
     if (isUniqueViolation(error, "users_local_username")) {
-      throw new AppError("conflict", t("errors.usernameTaken"), {
-        fields: { username: t("errors.usernameTaken") },
-      });
+      throw takenField("username", t("errors.usernameTaken"));
     }
 
     if (isUniqueViolation(error, "accounts_email")) {
-      const message = t("errors.emailExists");
-
-      throw new AppError("conflict", message, { fields: { email: message } });
+      throw takenField("email", t("errors.emailExists"));
     }
 
     throw error;

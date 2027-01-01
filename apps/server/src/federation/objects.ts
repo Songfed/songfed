@@ -21,6 +21,7 @@ import { Temporal } from "temporal-polyfill";
 import type { App } from "../app.ts";
 import { escapeHtml, formatTime } from "../lib/text.ts";
 import {
+  audioUrl,
   type CommentRow,
   imageUrl,
   trackPath,
@@ -102,7 +103,7 @@ const audience = (ctx: Ctx, userId: string, isPublic: boolean) =>
  */
 export function toAudio(app: App, ctx: Ctx, track: TrackRow, user: UserRow): Audio {
   const { origin } = app.config;
-  const file = new URL(`${origin}/media/tracks/${track.id}/audio.mp3`);
+  const file = new URL(audioUrl(app.config, track.id));
   const duration = track.durationMs
     ? Temporal.Duration.from({ seconds: Math.max(1, Math.round(track.durationMs / 1000)) })
     : null;
