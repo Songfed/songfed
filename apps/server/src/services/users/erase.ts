@@ -50,8 +50,8 @@ export async function eraseContent(app: App, userId: string) {
     const keys = [
       user.avatar,
       user.banner,
-      ...files.flatMap((t) => [t.artwork, t.streamKey, t.originalKey]),
-      ...sets.map((p) => p.artwork),
+      ...files.flatMap((track) => [track.artwork, track.streamKey, track.originalKey]),
+      ...sets.map((playlist) => playlist.artwork),
     ].filter(isStored);
 
     if (keys.length > 0) {

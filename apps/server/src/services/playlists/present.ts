@@ -60,8 +60,8 @@ export async function toPlaylists(app: App, rows: Row[], viewer: ViewerId) {
     .groupBy(playlistLikes.playlistId);
 
   return rows.map(({ playlist, user }) => {
-    const total = totals.find((t) => t.id === playlist.id);
-    const like = likes.find((l) => l.id === playlist.id);
+    const total = totals.find((row) => row.id === playlist.id);
+    const like = likes.find((row) => row.id === playlist.id);
 
     return {
       id: playlist.id,
@@ -75,10 +75,10 @@ export async function toPlaylists(app: App, rows: Row[], viewer: ViewerId) {
       artworkUrl: imageUrl(app.config, playlist.artwork ?? total?.artwork ?? null),
       covers: playlist.artwork
         ? []
-        : (total?.covers ?? []).map((c) => ({
-            id: c.id,
-            artworkUrl: imageUrl(app.config, c.artwork),
-            title: c.title,
+        : (total?.covers ?? []).map((cover) => ({
+            id: cover.id,
+            artworkUrl: imageUrl(app.config, cover.artwork),
+            title: cover.title,
           })),
       trackCount: total?.count ?? 0,
       durationMs: Number(total?.duration ?? 0),

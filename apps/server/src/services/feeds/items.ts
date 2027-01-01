@@ -60,6 +60,7 @@ async function toItem(app: App, row: TrackWithUser): Promise<Item[]> {
   }
 
   const { origin } = app.config;
+  const genres = track.genre ? [track.genre] : [];
   const page = `${origin}${trackPath(user, track.slug)}`;
 
   return [
@@ -73,7 +74,7 @@ async function toItem(app: App, row: TrackWithUser): Promise<Item[]> {
       audio,
       durationMs: track.durationMs,
       publishedAt: track.publishedAt ?? track.createdAt,
-      categories: [...(track.genre ? [track.genre] : []), ...track.tags],
+      categories: [...genres, ...track.tags],
     },
   ];
 }

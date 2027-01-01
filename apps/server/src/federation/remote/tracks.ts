@@ -120,9 +120,10 @@ async function updateTrack(
   file: AudioFile,
 ): Promise<TrackRow | null> {
   const newAudio = known.remoteAudioUrl !== file.url;
+  const changes = newAudio ? { ...values, waveform: null, durationMs: file.durationMs } : values;
   const [saved] = await app.db
     .update(tracks)
-    .set({ ...values, ...(newAudio ? { waveform: null, durationMs: file.durationMs } : {}) })
+    .set(changes)
     .where(eq(tracks.id, known.id))
     .returning();
 

@@ -42,5 +42,8 @@ export const listedTrack = (viewer: ViewerId) =>
   ) as SQL;
 
 /** Tracks that the viewer may open. Needs users joined as the owner. */
-export const viewableTrack = (viewer: ViewerId) =>
-  sql`((${tracks.visibility} <> 'private' and ${tracks.state} = 'ready' and ${activeUser})${viewer ? sql` or ${tracks.userId} = ${viewer}` : sql``})`;
+export function viewableTrack(viewer: ViewerId) {
+  const open = sql`(${tracks.visibility} <> 'private' and ${tracks.state} = 'ready' and ${activeUser})`;
+
+  return viewer ? sql`(${open} or ${tracks.userId} = ${viewer})` : open;
+}

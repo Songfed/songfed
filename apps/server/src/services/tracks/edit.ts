@@ -27,28 +27,30 @@ export async function updateTrack(app: App, id: string, userId: string, update: 
     throw invalidField("slug", t("errors.addressReserved"));
   }
 
-  const publishing = update.visibility && update.visibility !== "private" && !before.publishedAt;
+  const changes: Partial<typeof tracks.$inferInsert> = { ...update, updatedAt: new Date() };
+  const isPublished = before.publishedAt !== null;
+  const newTitle = update.title === before.title ? undefined : update.title;
+  const becomesVisible = update.visibility !== undefined && update.visibility !== "private";
+
   // Until it is published nobody has the link, so the address follows the title.
-  const slug =
-    update.slug ??
-    (update.title && update.title !== before.title && !before.publishedAt
-      ? await freeSlug(app.db, userId, update.title)
-      : before.slug);
+  if (!update.slug && newTitle && !isPublished) {
+    changes.slug = await freeSlug(app.db, userId, newTitle);
+  }
+
+  if (update.genre !== undefined) {
+    changes.genre = update.genre || null;
+  }
+
+  if (update.description !== undefined) {
+    changes.descriptionHtml = textToHtml(update.description);
+  }
+
+  if (becomesVisible && !isPublished && before.state === "ready") {
+    changes.publishedAt = new Date();
+  }
 
   try {
-    await app.db
-      .update(tracks)
-      .set({
-        ...update,
-        slug,
-        ...(update.genre !== undefined ? { genre: update.genre || null } : {}),
-        ...(update.description !== undefined
-          ? { descriptionHtml: textToHtml(update.description) }
-          : {}),
-        ...(publishing && before.state === "ready" ? { publishedAt: new Date() } : {}),
-        updatedAt: new Date(),
-      })
-      .where(eq(tracks.id, id));
+    await app.db.update(tracks).set(changes).where(eq(tracks.id, id));
   } catch (error) {
     if (isUniqueViolation(error, "tracks_user_slug")) {
       throw takenField("slug", t("errors.addressUsed"));
@@ -68,9 +70,10 @@ export async function setTrackArtwork(app: App, id: string, userId: string, file
   await replaceImage(app, "artwork", file, async (tx, artwork) => {
     const [before] = await tx.select().from(tracks).where(eq(tracks.id, id)).for("update");
 
+    // Deleted meanwhile.
     if (!before) {
       throw notFound("track");
-    } // deleted meanwhile
+    }
 
     await tx.update(tracks).set({ artwork, updatedAt: new Date() }).where(eq(tracks.id, id));
 

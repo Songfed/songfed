@@ -104,9 +104,10 @@ export async function startMastodon(username = "mona") {
   ) {
     const header = headers.signature;
 
+    // The newer standard isn't understood.
     if (typeof header !== "string" || !header.includes("keyId=")) {
       return false;
-    } // the newer standard: not understood
+    }
 
     const part = Object.fromEntries(
       [...header.matchAll(/(\w+)="([^"]*)"/g)].map((m) => [m[1], m[2] ?? ""]),

@@ -19,17 +19,19 @@ export async function related(app: App, id: string, viewer: ViewerId, limit: num
   const tags = sql`${`{${track.tags.map((tag) => JSON.stringify(tag)).join(",")}}`}::text[]`;
   const genre = (track.genre ?? "").toLowerCase();
   // Each part finds its rows through an index, so this doesn't grow with the number of tracks.
-  const newest = (where?: SQL) =>
-    sql`(select ${tracks.id} from ${tracks} where ${tracks.visibility} = 'public' and ${tracks.state} = 'ready' and ${tracks.publishedAt} is not null ${where ? sql`and ${where}` : sql``} order by ${tracks.publishedAt} desc limit ${CANDIDATES})`;
-  const candidates = sql.join(
-    [
-      newest(),
-      newest(sql`${tracks.userId} = ${track.userId}`),
-      ...(track.tags.length > 0 ? [newest(sql`${tracks.tags} && ${tags}`)] : []),
-      ...(genre ? [newest(sql`lower(${tracks.genre}) = ${genre}`)] : []),
-    ],
-    sql` union `,
-  );
+  const newest = (where: SQL = sql`true`) =>
+    sql`(select ${tracks.id} from ${tracks} where ${tracks.visibility} = 'public' and ${tracks.state} = 'ready' and ${tracks.publishedAt} is not null and ${where} order by ${tracks.publishedAt} desc limit ${CANDIDATES})`;
+  const parts = [newest(), newest(sql`${tracks.userId} = ${track.userId}`)];
+
+  if (track.tags.length > 0) {
+    parts.push(newest(sql`${tracks.tags} && ${tags}`));
+  }
+
+  if (genre) {
+    parts.push(newest(sql`lower(${tracks.genre}) = ${genre}`));
+  }
+
+  const candidates = sql.join(parts, sql` union `);
   const shared = sql`cardinality(array(select unnest(${tracks.tags}) intersect select unnest(${tags})))`;
   const rows = await app.db
     .select(trackWithUser)

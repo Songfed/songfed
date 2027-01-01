@@ -79,5 +79,11 @@ export async function pageFor(app: App, path: string): Promise<string | null> {
           .innerJoin(users, eq(users.id, tracks.userId))
           .where(and(eq(comments.id, id), ne(tracks.visibility, "private")));
 
-  return row ? trackPath(row.user, row.slug) + (kind === "comments" ? `#comment-${id}` : "") : null;
+  if (!row) {
+    return null;
+  }
+
+  const page = trackPath(row.user, row.slug);
+
+  return kind === "comments" ? `${page}#comment-${id}` : page;
 }

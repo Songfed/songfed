@@ -83,17 +83,22 @@ export async function updateMe(app: App, userId: string, update: ProfileUpdate) 
     throw invalidField("language", t("errors.badValue"));
   }
 
-  const profile = { ...rest, ...(links ? { links: await checkedLinks(app, userId, links) } : {}) };
+  const profile: Partial<typeof users.$inferInsert> = { ...rest };
+
+  if (links) {
+    profile.links = await checkedLinks(app, userId, links);
+  }
+
+  if (rest.location !== undefined) {
+    profile.location = rest.location || null;
+  }
+
+  if (rest.bio !== undefined) {
+    profile.bioHtml = textToHtml(rest.bio);
+  }
 
   if (Object.keys(profile).length > 0) {
-    await app.db
-      .update(users)
-      .set({
-        ...profile,
-        ...(profile.location !== undefined ? { location: profile.location || null } : {}),
-        ...(profile.bio !== undefined ? { bioHtml: textToHtml(profile.bio) } : {}),
-      })
-      .where(eq(users.id, userId));
+    await app.db.update(users).set(profile).where(eq(users.id, userId));
     await deliver.updateActor(app, userId);
 
     if (links?.length) {

@@ -25,12 +25,16 @@ async function listStream(
       kind === "track"
         ? sql`${tracks}`
         : sql`${reposts} join ${tracks} on ${tracks.id} = ${reposts.trackId}`;
+    const activeActor =
+      kind === "track"
+        ? sql`true`
+        : sql`exists (select 1 from users r where r.id = ${actor} and r.suspended_at is null and r.deleted_at is null)`;
+    const onThisPage = afterKeyset(cursor, at, id) ?? sql`true`;
 
     return sql`(select ${kind} as type, ${at} as at, ${id} as id, ${actor} as actor_id, ${tracks.id} as track_id
       from ${source} join ${users} on ${users.id} = ${tracks.userId}
       where ${actor} in (${people}) and ${at} is not null and ${listedTrack(viewer)} and ${only}
-      ${kind === "repost" ? sql`and exists (select 1 from users r where r.id = ${actor} and r.suspended_at is null and r.deleted_at is null)` : sql``}
-      ${cursor ? sql`and ${afterKeyset(cursor, at, id)}` : sql``}
+      and ${activeActor} and ${onThisPage}
       order by ${at} desc, ${id} desc limit ${limit + 1})`;
   };
   const rows = await app.db.execute<{

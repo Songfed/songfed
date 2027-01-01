@@ -78,7 +78,8 @@ export function pickFile(links: unknown): { url: string; type: string } | null {
       }
 
       const facts = list<{ name?: unknown; value?: unknown }>(link.attachment);
-      const values = (name: string) => facts.filter((f) => f.name === name).map((f) => f.value);
+      const values = (name: string) =>
+        facts.filter((fact) => fact.name === name).map((fact) => fact.value);
       const codecs = values("ffprobe_codec_type");
 
       return {

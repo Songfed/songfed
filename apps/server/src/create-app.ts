@@ -73,7 +73,7 @@ export async function createApp(
       abort.abort();
       await Promise.race([
         Promise.all([app.jobs.stop(), queue]),
-        new Promise((r) => setTimeout(r, 25_000).unref()),
+        new Promise((resolve) => setTimeout(resolve, 25_000).unref()),
       ]);
       await Promise.all([client.end({ timeout: 5 }), queueClient.end({ timeout: 5 })]);
     },

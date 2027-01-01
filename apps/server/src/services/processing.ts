@@ -101,9 +101,10 @@ export async function processTrack(app: App, trackId: string) {
         .returning({ artwork: tracks.artwork });
       const unused: string[] = [];
 
+      // Deleted meanwhile.
       if (!saved) {
         unused.push(streamKey);
-      } // deleted meanwhile
+      }
 
       if (artwork) {
         // The owner may have picked artwork while this ran.
@@ -123,9 +124,10 @@ export async function processTrack(app: App, trackId: string) {
       }
     });
   } catch (error) {
+    // Storage or database trouble: try again.
     if (!(error instanceof MediaError)) {
       throw error;
-    } // storage or database trouble: try again
+    }
 
     app.log.warn({ err: error, trackId }, "could not process a track");
     await failTrack(app, trackId, "damaged");

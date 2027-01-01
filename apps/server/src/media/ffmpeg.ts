@@ -70,7 +70,7 @@ export async function probe(config: Config, path: string): Promise<Probe> {
     streams?: { codec_type?: string; duration?: string; tags?: Record<string, string> }[];
     format?: { duration?: string; tags?: Record<string, string> };
   };
-  const audio = streams.find((s) => s.codec_type === "audio");
+  const audio = streams.find((stream) => stream.codec_type === "audio");
 
   if (!audio) {
     throw new MediaError("There is no audio in this file.");
@@ -78,9 +78,9 @@ export async function probe(config: Config, path: string): Promise<Probe> {
 
   // Ogg keeps its tags on the stream. Tag names vary in case.
   const tags = Object.fromEntries(
-    Object.entries({ ...audio.tags, ...format.tags }).map(([k, v]) => [
-      k.toLowerCase(),
-      v.replaceAll("\0", "").trim(),
+    Object.entries({ ...audio.tags, ...format.tags }).map(([name, value]) => [
+      name.toLowerCase(),
+      value.replaceAll("\0", "").trim(),
     ]),
   );
 
@@ -88,7 +88,7 @@ export async function probe(config: Config, path: string): Promise<Probe> {
     durationMs: Math.round(Number(format.duration ?? audio.duration ?? 0) * 1000) || 0,
     title: tags.title || null,
     genre: tags.genre || null,
-    hasCover: streams.some((s) => s.codec_type === "video"),
+    hasCover: streams.some((stream) => stream.codec_type === "video"),
   };
 }
 

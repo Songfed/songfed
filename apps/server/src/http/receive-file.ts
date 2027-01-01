@@ -26,7 +26,11 @@ async function withFreeSpace<T>(app: App, incoming: number, work: () => Promise<
   promised += needed;
 
   try {
-    const places = [tmpdir(), ...(app.config.S3_BUCKET ? [] : [app.config.STORAGE_DIR])];
+    const places = [tmpdir()];
+
+    if (!app.config.S3_BUCKET) {
+      places.push(app.config.STORAGE_DIR);
+    }
 
     for (const place of places) {
       const { bavail, bsize } = await statfs(place);

@@ -18,12 +18,18 @@ async function commentAudience(
   owner: UserRow,
   parentAuthor?: UserRow,
 ) {
-  return [
-    // Telling the author's followers would spread the link to an unlisted track.
-    ...(track.visibility === "public" ? await remoteFollowers(app, comment.userId) : []),
-    ...(owner.domain ? [owner] : await trackAudience(app, track)),
-    ...(parentAuthor?.domain ? [parentAuthor] : []),
-  ];
+  const people: Remote[] = owner.domain ? [owner] : await trackAudience(app, track);
+
+  // Telling the author's followers would spread the link to an unlisted track.
+  if (track.visibility === "public") {
+    people.push(...(await remoteFollowers(app, comment.userId)));
+  }
+
+  if (parentAuthor?.domain) {
+    people.push(parentAuthor);
+  }
+
+  return people;
 }
 
 export async function createComment(
@@ -138,7 +144,9 @@ export async function planWithdrawal(app: App, tx: Tx, track: TrackRow, where?: 
       )
     : await trackAudience(app, track, tx);
   // One person on each server is enough.
-  const perServer = new Map(people.map((p) => [p.sharedInbox ?? p.inbox, p.id]));
+  const perServer = new Map(
+    people.map((person) => [person.sharedInbox ?? person.inbox, person.id]),
+  );
   const audience = [...perServer.values()];
 
   for (let i = 0; i < ours.length; i += 100) {

@@ -66,11 +66,11 @@ export async function listSuspended(app: App, { cursor, limit }: PageInput) {
     )
     .orderBy(desc(users.suspendedAt), desc(users.id))
     .limit(limit + 1);
-  const { items, nextCursor } = paginate(rows, limit, (u) =>
-    encodeKeyset({ at: u.suspendedAt ?? u.createdAt, id: u.id }),
+  const { items, nextCursor } = paginate(rows, limit, (user) =>
+    encodeKeyset({ at: user.suspendedAt ?? user.createdAt, id: user.id }),
   );
 
-  return { items: items.map((u) => toUser(app.config, u)), nextCursor };
+  return { items: items.map((user) => toUser(app.config, user)), nextCursor };
 }
 
 export async function setRole(

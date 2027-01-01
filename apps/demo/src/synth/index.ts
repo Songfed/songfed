@@ -116,13 +116,15 @@ function playRhythm({ band, next, style, root, beat, chord }: Bar, step: number,
     band.kick(time, 0.75);
   }
 
+  // Snare.
   if (style !== "techno" && step % 8 === 4) {
     band.noise(time, 0.22, 16, 0.05);
-  } // snare
+  }
 
+  // Hat.
   if (style === "house" ? step % 4 === 2 : step % 2 === 0) {
     band.noise(time, 0.09, 60, 0.25);
-  } // hat
+  }
 
   if (style === "techno" && next() < 0.3) {
     band.noise(time, 0.05, 90, -0.4);

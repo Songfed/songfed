@@ -44,6 +44,8 @@ export async function getStatistics(
       .orderBy(desc(played), trackDays.trackId)
       .limit(TOP_TRACKS),
   ]);
+  // One track without plays is still shown, with a zero.
+  const listed = top.length === 0 && trackId ? [{ id: trackId, plays: 0 }] : top;
   const byDay = new Map(perDay.map(({ day, plays }) => [day, plays]));
   const list = days.map((day) => ({ day, plays: byDay.get(day) ?? 0 }));
 
@@ -52,7 +54,7 @@ export async function getStatistics(
     plays: list.reduce((sum, { plays }) => sum + plays, 0),
     days: list,
     hasTracks: top.length > 0 || (await hasTracks(app, userId)),
-    tracks: await describe(app, top.length === 0 && trackId ? [{ id: trackId, plays: 0 }] : top),
+    tracks: await describe(app, listed),
   };
 }
 

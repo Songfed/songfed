@@ -192,8 +192,10 @@ export async function removeComment(app: App, comment: CommentRow) {
     .from(comments)
     .where(and(eq(comments.parentId, comment.id), isNull(comments.apId)));
 
-  for (const ours of comment.apId ? replies : [...replies, comment]) {
-    await deliver.deleteComment(app, ours);
+  const ours = comment.apId ? replies : [...replies, comment];
+
+  for (const gone of ours) {
+    await deliver.deleteComment(app, gone);
   }
 
   await app.db.transaction(async (tx) => {

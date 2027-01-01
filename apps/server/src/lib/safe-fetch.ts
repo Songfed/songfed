@@ -68,7 +68,7 @@ async function openRemote(config: Config, url: string, accept: string, timeoutMs
       redirect: "manual",
       headers: { "user-agent": config.userAgent, accept },
       signal: AbortSignal.timeout(timeoutMs),
-      ...(config.FEDERATION_ALLOW_PRIVATE ? {} : { dispatcher: publicOnly }),
+      dispatcher: config.FEDERATION_ALLOW_PRIVATE ? undefined : publicOnly,
     });
     const location = response.headers.get("location");
 
@@ -115,9 +115,10 @@ export async function readRemote(
     chunks.push(chunk as Uint8Array);
     size += (chunk as Uint8Array).length;
 
+    // Leaving the loop also ends the download.
     if (size >= maxBytes) {
       break;
-    } // which also ends the download
+    }
   }
 
   return { url: foundAt, text: Buffer.concat(chunks).subarray(0, maxBytes).toString() };

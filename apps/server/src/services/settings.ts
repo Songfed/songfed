@@ -61,10 +61,14 @@ export async function updateSettings(app: App, changes: Partial<InstanceSettings
     throw invalidField("language", t("errors.badLanguage"));
   }
 
-  await store(app.db, {
-    ...rest,
-    ...(contactEmail === undefined ? {} : { contactEmail: contactEmail ?? "" }),
-  });
+  const stored: Stored = rest;
+
+  // Empty means none. Without a value the environment's address would count again.
+  if (contactEmail !== undefined) {
+    stored.contactEmail = contactEmail ?? "";
+  }
+
+  await store(app.db, stored);
   app.cache.delete("settings");
 
   // Other servers see this name on requests that no person makes.

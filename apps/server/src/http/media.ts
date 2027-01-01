@@ -14,9 +14,10 @@ import { getViewer } from "./session.ts";
 export function parseRange(header: string | undefined, size: number): Range | "invalid" | null {
   const match = /^bytes=(\d*)-(\d*)$/.exec(header?.trim() ?? "");
 
+  // Several ranges, or another unit: the whole file is a valid answer.
   if (!match) {
     return null;
-  } // several ranges, or another unit: the whole file is a valid answer
+  }
 
   const [, from = "", to = ""] = match;
 
@@ -57,6 +58,7 @@ export function createMedia(app: App) {
     }
 
     const range = parseRange(c.req.header("range"), size);
+    const status = range ? 206 : 200;
 
     if (range === "invalid") {
       c.header("content-range", `bytes */${size}`);
@@ -73,18 +75,20 @@ export function createMedia(app: App) {
     }
 
     if (c.req.method === "HEAD") {
-      return c.body(null, range ? 206 : 200);
+      return c.body(null, status);
     }
 
     const stream = await app.storage.read(key, range ?? undefined);
 
-    return c.body(Readable.toWeb(stream) as ReadableStream, range ? 206 : 200);
+    return c.body(Readable.toWeb(stream) as ReadableStream, status);
   };
 
   media.get("/images/:name{[A-Za-z0-9_-]+\\.(?:jpg|png)}", (c) => {
     const name = c.req.param("name");
 
-    return sendFile(c, `images/${name}`, name.endsWith(".png") ? "image/png" : "image/jpeg", {
+    const type = name.endsWith(".png") ? "image/png" : "image/jpeg";
+
+    return sendFile(c, `images/${name}`, type, {
       "cache-control": "public, max-age=31536000, immutable",
     });
   });

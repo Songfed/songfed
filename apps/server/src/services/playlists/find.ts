@@ -14,8 +14,11 @@ import {
 import { findUser } from "../users/find.ts";
 import { type Row, toPlaylists } from "./present.ts";
 
-export const viewablePlaylist = (viewer: ViewerId) =>
-  sql`((${playlists.visibility} <> 'private' and ${activeUser})${viewer ? sql` or ${playlists.userId} = ${viewer}` : sql``})`;
+export function viewablePlaylist(viewer: ViewerId) {
+  const open = sql`(${playlists.visibility} <> 'private' and ${activeUser})`;
+
+  return viewer ? sql`(${open} or ${playlists.userId} = ${viewer})` : open;
+}
 
 async function detail(app: App, where: SQL | undefined, viewer: ViewerId) {
   const [row] = await app.db
@@ -42,6 +45,7 @@ async function detail(app: App, where: SQL | undefined, viewer: ViewerId) {
 
 export const getPlaylist = (app: App, id: string, viewer: ViewerId) =>
   detail(app, eq(playlists.id, id), viewer);
+
 export async function getPlaylistBySlug(app: App, ref: string, slug: string, viewer: ViewerId) {
   const owner = await findUser(app, ref);
 

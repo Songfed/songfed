@@ -109,6 +109,16 @@ export function toAudio(app: App, ctx: Ctx, track: TrackRow, user: UserRow): Aud
     : null;
   const artwork = jpeg(imageUrl(app.config, track.artwork));
   const license = LICENSE_URLS[track.license];
+  const urls = [
+    new Link({ href: new URL(trackPath(user, track.slug), origin), mediaType: "text/html" }),
+    new Link({ href: file, mediaType: "audio/mpeg" }),
+  ];
+
+  if (license) {
+    urls.push(new Link({ href: new URL(license), rel: "license" }));
+  }
+
+  const changed = track.announcedAt !== null && track.updatedAt > track.announcedAt;
 
   return new Audio({
     id: trackUri(ctx, track),
@@ -117,11 +127,7 @@ export function toAudio(app: App, ctx: Ctx, track: TrackRow, user: UserRow): Aud
     content: track.descriptionHtml,
     summary: track.descriptionHtml || null,
     source: new Source({ content: track.description, mediaType: "text/plain" }),
-    urls: [
-      new Link({ href: new URL(trackPath(user, track.slug), origin), mediaType: "text/html" }),
-      new Link({ href: file, mediaType: "audio/mpeg" }),
-      ...(license ? [new Link({ href: new URL(license), rel: "license" })] : []),
-    ],
+    urls,
     duration,
     image: artwork,
     icon: artwork,
@@ -142,8 +148,7 @@ export function toAudio(app: App, ctx: Ctx, track: TrackRow, user: UserRow): Aud
         }),
     ),
     published: instant(track.publishedAt ?? track.createdAt),
-    updated:
-      track.announcedAt && track.updatedAt > track.announcedAt ? instant(track.updatedAt) : null,
+    updated: changed ? instant(track.updatedAt) : null,
     ...audience(ctx, user.id, track.visibility === "public"),
   });
 }
@@ -208,6 +213,13 @@ export function toNote(
     lead += `<a href="${escapeHtml(moment.href)}">${formatTime(comment.timestampMs)}</a> `;
   }
 
+  const people = mentioned.map((person) => actorUri(ctx, person));
+  // Under an unlisted track a comment stays out of public timelines too.
+  const addressed =
+    track.visibility === "public"
+      ? { tos: [PUBLIC_COLLECTION], ccs: [ctx.getFollowersUri(user.id), ...people] }
+      : { tos: people, ccs: [PUBLIC_COLLECTION] };
+
   return new Note({
     id: commentUri(ctx, comment),
     attribution: ctx.getActorUri(user.id),
@@ -225,12 +237,6 @@ export function toNote(
           name: `@${person.username}@${person.domain ?? app.config.domain}`,
         }),
     ),
-    // Under an unlisted track a comment stays out of public timelines too.
-    ...(track.visibility === "public"
-      ? {
-          tos: [PUBLIC_COLLECTION],
-          ccs: [ctx.getFollowersUri(user.id), ...mentioned.map((person) => actorUri(ctx, person))],
-        }
-      : { tos: mentioned.map((person) => actorUri(ctx, person)), ccs: [PUBLIC_COLLECTION] }),
+    ...addressed,
   });
 }

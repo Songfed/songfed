@@ -46,13 +46,13 @@ export async function createReport(app: App, reporterId: string, input: ReportCr
 
 async function present(app: App, rows: (typeof reports.$inferSelect)[]) {
   const pick = (ids: (string | null)[]) => ids.filter((id): id is string => id !== null);
-  const userIds = pick(rows.flatMap((r) => [r.reporterId, r.targetUserId]));
+  const userIds = pick(rows.flatMap((report) => [report.reporterId, report.targetUserId]));
   const people = userIds.length
     ? await app.db.select().from(users).where(inArray(users.id, userIds))
     : [];
-  const trackIds = pick(rows.map((r) => r.trackId));
+  const trackIds = pick(rows.map((report) => report.trackId));
   const trackRows = await tracksById(app, trackIds);
-  const commentIds = pick(rows.map((r) => r.commentId));
+  const commentIds = pick(rows.map((report) => report.commentId));
   const commentRows = await commentsById(app, commentIds);
   const presented = await toTracks(app, trackRows, null);
   const person = (id: string | null) => {
@@ -61,20 +61,20 @@ async function present(app: App, rows: (typeof reports.$inferSelect)[]) {
     return row ? toUser(app.config, row) : null;
   };
 
-  return rows.map((r) => {
-    const comment = commentRows.find((c) => c.comment.id === r.commentId);
+  return rows.map((report) => {
+    const comment = commentRows.find((row) => row.comment.id === report.commentId);
 
     return {
-      id: r.id,
-      reporter: person(r.reporterId),
-      targetType: r.targetType,
-      targetUser: person(r.targetUserId),
-      track: presented.find((t) => t.id === r.trackId) ?? null,
+      id: report.id,
+      reporter: person(report.reporterId),
+      targetType: report.targetType,
+      targetUser: person(report.targetUserId),
+      track: presented.find((track) => track.id === report.trackId) ?? null,
       comment: comment ? toComment(app.config, comment, { id: "", isModerator: true }, "") : null,
-      reason: r.reason,
-      details: r.details,
-      status: r.status,
-      createdAt: r.createdAt.toISOString(),
+      reason: report.reason,
+      details: report.details,
+      status: report.status,
+      createdAt: report.createdAt.toISOString(),
     };
   });
 }
@@ -89,8 +89,8 @@ export async function listReports(
     .where(and(eq(reports.status, status), afterKeyset(cursor, reports.createdAt, reports.id)))
     .orderBy(desc(reports.createdAt), desc(reports.id))
     .limit(limit + 1);
-  const { items, nextCursor } = paginate(rows, limit, (r) =>
-    encodeKeyset({ at: r.createdAt, id: r.id }),
+  const { items, nextCursor } = paginate(rows, limit, (report) =>
+    encodeKeyset({ at: report.createdAt, id: report.id }),
   );
 
   return { items: await present(app, items), nextCursor };

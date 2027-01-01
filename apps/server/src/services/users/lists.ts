@@ -113,7 +113,7 @@ export async function suggestUsers(app: App, viewer: ViewerId, limit: number) {
   return {
     items: await toProfiles(
       app,
-      rows.map((r) => r.user),
+      rows.map((row) => row.user),
       viewer,
     ),
   };

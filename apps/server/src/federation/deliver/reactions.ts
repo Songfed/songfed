@@ -34,12 +34,18 @@ function reactionActivity(
 }
 
 /** A like concerns only the owner; a repost also goes to followers. */
-const reactionAudience = async (
+async function reactionAudience(
   app: App,
   kind: "like" | "repost",
   userId: string,
   owner: UserRow,
-): Promise<Remote[]> => [owner, ...(kind === "repost" ? await remoteFollowers(app, userId) : [])];
+): Promise<Remote[]> {
+  if (kind === "like") {
+    return [owner];
+  }
+
+  return [owner, ...(await remoteFollowers(app, userId))];
+}
 
 /** Whether a repost would tell followers about an unlisted track that they don't know. */
 const spreadsLink = (kind: "like" | "repost", track: TrackRow, owner: UserRow) =>

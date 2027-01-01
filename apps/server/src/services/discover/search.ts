@@ -62,19 +62,22 @@ function searchTracks(app: App, viewer: ViewerId, pattern: string, input: Search
   // One index answers each part. Joined with "or", they would all need a look at every track.
   const matches = (where: SQL) =>
     sql`(select ${tracks.id} from ${tracks} where ${where} limit ${MATCHES})`;
-  const found = sql.join(
-    [
-      ...(words.length > 0
-        ? [matches(sql`${tracks.search} @@ to_tsquery('simple', ${query})`)]
-        : []),
-      ...(tag ? [matches(sql`${tracks.tags} @> array[${tag}]::text[]`)] : []),
-      matches(sql`${tracks.title} ilike ${pattern}`),
-      matches(
-        sql`${tracks.userId} in (select ${users.id} from ${users} where ${users.displayName} ilike ${pattern})`,
-      ),
-    ],
-    sql` union `,
-  );
+  const parts = [
+    matches(sql`${tracks.title} ilike ${pattern}`),
+    matches(
+      sql`${tracks.userId} in (select ${users.id} from ${users} where ${users.displayName} ilike ${pattern})`,
+    ),
+  ];
+
+  if (words.length > 0) {
+    parts.push(matches(sql`${tracks.search} @@ to_tsquery('simple', ${query})`));
+  }
+
+  if (tag) {
+    parts.push(matches(sql`${tracks.tags} @> array[${tag}]::text[]`));
+  }
+
+  const found = sql.join(parts, sql` union `);
 
   return app.db
     .select(trackWithUser)

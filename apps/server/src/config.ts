@@ -8,12 +8,18 @@ const flag = (fallback: boolean) =>
   z
     .enum(["true", "false", "1", "0", ""])
     .optional()
-    .transform((v) => (v === undefined || v === "" ? fallback : v === "true" || v === "1"));
+    .transform((value) => {
+      if (value === undefined || value === "") {
+        return fallback;
+      }
+
+      return value === "true" || value === "1";
+    });
 const number = (fallback: number) => z.coerce.number().int().positive().default(fallback);
 const optional = z
   .string()
   .optional()
-  .transform((v) => v || undefined);
+  .transform((value) => value || undefined);
 
 const Env = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -69,18 +75,22 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     throw new Error(`Invalid configuration:\n${z.prettifyError(parsed.error)}`);
   }
 
-  const e = parsed.data;
-  const url = new URL(e.PUBLIC_URL);
+  const values = parsed.data;
+  const url = new URL(values.PUBLIC_URL);
 
   if (url.pathname !== "/" || url.search || url.hash) {
     throw new Error("PUBLIC_URL must be an origin without a path, e.g. https://music.example");
   }
 
-  if (e.S3_BUCKET && !(e.S3_ACCESS_KEY_ID && e.S3_SECRET_ACCESS_KEY)) {
+  if (values.S3_BUCKET && !(values.S3_ACCESS_KEY_ID && values.S3_SECRET_ACCESS_KEY)) {
     throw new Error("S3_BUCKET also needs S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY");
   }
 
-  if (e.NODE_ENV === "production" && url.protocol === "https:" && e.FEDERATION_ALLOW_PRIVATE) {
+  if (
+    values.NODE_ENV === "production" &&
+    url.protocol === "https:" &&
+    values.FEDERATION_ALLOW_PRIVATE
+  ) {
     throw new Error("FEDERATION_ALLOW_PRIVATE is only for local testing");
   }
 
@@ -91,8 +101,8 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   };
 
   return {
-    ...e,
-    STORAGE_DIR: resolve(e.STORAGE_DIR),
+    ...values,
+    STORAGE_DIR: resolve(values.STORAGE_DIR),
     origin: url.origin,
     domain: url.host,
     secure: url.protocol === "https:",

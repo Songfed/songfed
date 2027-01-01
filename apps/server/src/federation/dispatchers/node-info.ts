@@ -6,6 +6,8 @@ import type { App } from "../../app.ts";
 import { comments, tracks, users } from "../../db/schema/index.ts";
 import { getSettings } from "../../services/settings.ts";
 
+const addressOrNone = (url: string) => (url ? new URL(url) : undefined);
+
 /** Public facts about this server, which directories of servers read. */
 export function serveNodeInfo(federation: Federation<void>, getApp: () => App) {
   federation.setNodeInfoDispatcher("/nodeinfo/2.1", async () => {
@@ -32,8 +34,8 @@ export function serveNodeInfo(federation: Federation<void>, getApp: () => App) {
       software: {
         name: brand.slug,
         version: config.version,
-        ...(brand.repositoryUrl ? { repository: new URL(brand.repositoryUrl) } : {}),
-        ...(brand.websiteUrl ? { homepage: new URL(brand.websiteUrl) } : {}),
+        repository: addressOrNone(brand.repositoryUrl),
+        homepage: addressOrNone(brand.websiteUrl),
       },
       protocols: ["activitypub" as const],
       openRegistrations: settings.registrationOpen,

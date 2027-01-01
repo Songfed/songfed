@@ -87,21 +87,21 @@ export async function listNotifications(app: App, userId: string, { cursor, limi
   const presented = await toTracks(app, trackRows, userId);
 
   return {
-    items: items.map(({ notification: n, actor }) => {
-      const track = presented.find((t) => t.id === n.trackId) ?? null;
-      const comment = commentRows.find((c) => c.comment.id === n.commentId);
+    items: items.map(({ notification, actor }) => {
+      const track = presented.find(({ id }) => id === notification.trackId) ?? null;
+      const comment = commentRows.find((row) => row.comment.id === notification.commentId);
 
       return {
-        id: n.id,
-        type: n.type,
+        id: notification.id,
+        type: notification.type,
         actor: toUser(app.config, actor),
         track,
         comment:
           comment && track
             ? toComment(app.config, comment, { id: userId, isModerator: false }, track.user.id)
             : null,
-        read: n.readAt !== null,
-        createdAt: n.createdAt.toISOString(),
+        read: notification.readAt !== null,
+        createdAt: notification.createdAt.toISOString(),
       };
     }),
     nextCursor,

@@ -76,8 +76,8 @@ export async function toProfiles(
     : [[], [], [], []];
 
   return rows.map((row) => {
-    const count = counts.find((c) => c.id === row.id);
-    const follow = out.find((f) => f.followeeId === row.id);
+    const count = counts.find((other) => other.id === row.id);
+    const follow = out.find((other) => other.followeeId === row.id);
 
     return {
       ...toUser(app.config, row),
@@ -102,9 +102,9 @@ export async function toProfiles(
         ? {
             isSelf: viewer === row.id,
             follow: followState(follow),
-            followsYou: back.some((f) => f.followerId === row.id),
-            blocking: blocked.some((b) => b.blockedId === row.id),
-            muting: muted.some((m) => m.mutedId === row.id),
+            followsYou: back.some((other) => other.followerId === row.id),
+            blocking: blocked.some((other) => other.blockedId === row.id),
+            muting: muted.some((other) => other.mutedId === row.id),
           }
         : null,
     };

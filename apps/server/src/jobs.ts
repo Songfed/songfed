@@ -161,7 +161,7 @@ export class Jobs {
 
     await Promise.race([
       Promise.all(this.#loops),
-      new Promise((r) => setTimeout(r, timeoutMs).unref()),
+      new Promise((resolve) => setTimeout(resolve, timeoutMs).unref()),
     ]);
   }
 
@@ -218,7 +218,9 @@ export class Jobs {
         .set({
           lastError: String(error).slice(0, 2000),
           runAt: new Date(Date.now() + 5000 * 4 ** (job.attempts - 1)),
-          ...(final ? { failedAt: new Date(), dedupeKey: null } : {}),
+          // What is undefined stays as it is.
+          failedAt: final ? new Date() : undefined,
+          dedupeKey: final ? null : undefined,
         })
         .where(and(mine, isNull(jobs.failedAt)));
 
