@@ -8,7 +8,7 @@ import { fetchRemote } from "../federation/remote/fetch.ts";
 import { readColumns, toCsv } from "../lib/csv.ts";
 import { invalidField, notFound } from "../lib/errors.ts";
 import { activeUser } from "../present/index.ts";
-import { follow } from "./social.ts";
+import { follow } from "./social/index.ts";
 import { userRef } from "./users/find.ts";
 
 const MAX_ACCOUNTS = 5000;

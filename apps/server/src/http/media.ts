@@ -8,7 +8,7 @@ import { notFound } from "../lib/errors.ts";
 import { isUuid } from "../lib/text.ts";
 import { findTrack } from "../services/tracks/find.ts";
 import type { Range } from "../storage.ts";
-import { getViewer } from "./api.ts";
+import { getViewer } from "./session.ts";
 
 /** Reads one byte range. "invalid" means 416; null means the whole file. */
 export function parseRange(header: string | undefined, size: number): Range | "invalid" | null {

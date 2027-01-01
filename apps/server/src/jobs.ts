@@ -27,8 +27,8 @@ export type JobPayloads = {
 };
 
 export type JobType = keyof JobPayloads;
-type Handlers = { [T in JobType]: (payload: JobPayloads[T]) => Promise<void> };
-type GiveUp = { [T in JobType]?: (payload: JobPayloads[T]) => Promise<void> };
+export type Handlers = { [T in JobType]: (payload: JobPayloads[T]) => Promise<void> };
+export type GiveUp = { [T in JobType]?: (payload: JobPayloads[T]) => Promise<void> };
 
 const ATTEMPTS: Record<JobType, number> = {
   "process-track": 6,

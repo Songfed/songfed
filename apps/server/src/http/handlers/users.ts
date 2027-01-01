@@ -1,7 +1,7 @@
 import { queueBackfill } from "../../federation/remote/backfill.ts";
 import * as mutes from "../../services/mutes.ts";
 import * as playlists from "../../services/playlists/index.ts";
-import * as social from "../../services/social.ts";
+import * as social from "../../services/social/index.ts";
 import * as tracks from "../../services/tracks/index.ts";
 import * as users from "../../services/users/index.ts";
 import { type HandlersOf, HOUR } from "./types.ts";

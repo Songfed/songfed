@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm";
 import type { App } from "../../app.ts";
 import { follows } from "../../db/schema/index.ts";
 import { notify } from "../../services/notifications.ts";
-import { isBlocked } from "../../services/social.ts";
+import { isBlocked } from "../../services/social/index.ts";
 import * as deliver from "../deliver/index.ts";
 import { queueBackfill } from "../remote/backfill.ts";
 import { type Ctx, localUser, sender } from "./context.ts";

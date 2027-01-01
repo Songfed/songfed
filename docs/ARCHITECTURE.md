@@ -53,7 +53,7 @@ sites it doesn't know, the player works but its plays are not counted.
 
 PostgreSQL is the only service besides the two Node processes. It also holds the queues:
 
-- `jobs` holds our own work (`src/jobs.ts`). Converting uploads, fetching audio from other
+- `jobs` holds our own work (`src/jobs.ts`, and what each job does in `src/job-handlers.ts`). Converting uploads, fetching audio from other
   servers, reading their lists of tracks, and following everyone in a list have workers of their own, so none of them keeps
   the rest waiting, such as emails.
 - `fedify_inbox`, `fedify_fanout` and `fedify_message_v2` hold incoming, fan-out and outgoing

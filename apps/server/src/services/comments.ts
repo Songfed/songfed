@@ -19,7 +19,7 @@ import { textToHtml } from "../lib/text.ts";
 import { activeUser, type CommentRow, notBlocked, notMuted, toComment } from "../present/index.ts";
 import type { Viewer } from "./auth/sessions.ts";
 import { notify } from "./notifications.ts";
-import { assertNotBlocked } from "./social.ts";
+import { assertNotBlocked } from "./social/index.ts";
 import { findTrack } from "./tracks/find.ts";
 
 type ListInput = PageInput & { sort: "newest" | "oldest" | "timestamp" };

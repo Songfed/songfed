@@ -2,7 +2,7 @@ import * as auth from "../../services/auth/index.ts";
 import * as lists from "../../services/follow-lists.ts";
 import { clearHistory } from "../../services/history.ts";
 import * as notifications from "../../services/notifications.ts";
-import * as social from "../../services/social.ts";
+import * as social from "../../services/social/index.ts";
 import * as tracks from "../../services/tracks/index.ts";
 import * as users from "../../services/users/index.ts";
 import { type HandlersOf, HOUR } from "./types.ts";

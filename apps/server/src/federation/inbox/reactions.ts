@@ -3,7 +3,7 @@ import { type Announce, Audio, type Like, Note, Video } from "@fedify/vocab";
 import type { App } from "../../app.ts";
 import { likes, reposts } from "../../db/schema/index.ts";
 import { notify } from "../../services/notifications.ts";
-import { hasLocalFollower, isBlocked } from "../../services/social.ts";
+import { hasLocalFollower, isBlocked } from "../../services/social/index.ts";
 import { signedLoader } from "../remote/loaders.ts";
 import { persistTrack } from "../remote/tracks.ts";
 import { isFromVideo, ownerOf } from "../remote/videos.ts";

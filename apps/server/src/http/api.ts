@@ -1,23 +1,15 @@
-import { Readable } from "node:stream";
-
 import { type Endpoint, type EndpointName, endpoints } from "@app/contract";
 import { t } from "@app/i18n/node";
-import { type Context, Hono } from "hono";
-import { deleteCookie, getCookie, setCookie } from "hono/cookie";
-import type { z } from "zod";
+import { Hono } from "hono";
 
 import type { App } from "../app.ts";
 import { sha256 } from "../lib/crypto.ts";
 import { AppError } from "../lib/errors.ts";
-import { readSession, SESSION_SECONDS, type Viewer } from "../services/auth/sessions.ts";
 import { clientIp } from "./client-ip.ts";
 import { handlers } from "./handlers/index.ts";
-import { issueText } from "./issue-text.ts";
+import { check, readJson } from "./read-input.ts";
 import { receiveFile } from "./receive-file.ts";
-
-const COOKIE = "session";
-/** Room for a list of 5,000 accounts or a long list of blocked servers. */
-const MAX_JSON_BYTES = 1024 * 1024;
+import { authorize, getViewer, writeSession } from "./session.ts";
 
 /** One route for each entry in the contract: checks, then the handler, then the response shape. */
 export function createApi(app: App) {
@@ -86,107 +78,4 @@ export function createApi(app: App) {
   });
 
   return api;
-}
-
-export async function getViewer(
-  app: App,
-  c: Context,
-): Promise<{ viewer: Viewer | null; token: string }> {
-  const token = getCookie(c, COOKIE) ?? "";
-  const session = token ? await readSession(app, token) : null;
-
-  if (session?.renewed) {
-    writeSession(app, c, token);
-  }
-
-  return { viewer: session?.viewer ?? null, token };
-}
-
-function writeSession(app: App, c: Context, token: string | null) {
-  const options = {
-    path: "/",
-    httpOnly: true,
-    sameSite: "Lax",
-    secure: app.config.secure,
-  } as const;
-
-  if (token) {
-    setCookie(c, COOKIE, token, { ...options, maxAge: SESSION_SECONDS });
-  } else {
-    deleteCookie(c, COOKIE, options);
-  }
-}
-
-function authorize(needed: "required" | "moderator" | "admin", viewer: Viewer | null) {
-  if (!viewer) {
-    throw new AppError("unauthorized", t("errors.signIn"));
-  }
-
-  if (
-    (needed === "moderator" && !viewer.isModerator) ||
-    (needed === "admin" && viewer.role !== "admin")
-  ) {
-    throw new AppError("forbidden", t("errors.noPermission"));
-  }
-}
-
-/** PostgreSQL can't store a NUL character in text. */
-const hasNul = (value: unknown): boolean =>
-  typeof value === "string"
-    ? value.includes("\0")
-    : typeof value === "object" && value !== null && Object.values(value).some(hasNul);
-
-function check(schema: z.ZodType | undefined, value: unknown): unknown {
-  if (!schema) {
-    return undefined;
-  }
-
-  if (hasNul(value)) {
-    throw new AppError("validation_failed", t("errors.badCharacter"));
-  }
-
-  const parsed = schema.safeParse(value);
-
-  if (parsed.success) {
-    return parsed.data;
-  }
-
-  const fields: Record<string, string> = {};
-
-  for (const issue of parsed.error.issues) {
-    fields[issue.path.join(".") || "body"] ??= issueText(issue);
-  }
-
-  throw new AppError("validation_failed", Object.values(fields)[0] ?? t("errors.checkValues"), {
-    fields,
-  });
-}
-
-async function readJson(c: Context): Promise<unknown> {
-  if (!/^application\/json\b/i.test(c.req.header("content-type") ?? "")) {
-    throw new AppError("unsupported_media_type", t("errors.sendJson"));
-  }
-
-  if (!c.req.raw.body) {
-    return {};
-  }
-
-  const chunks: Buffer[] = [];
-  let size = 0;
-
-  for await (const chunk of Readable.fromWeb(c.req.raw.body as never)) {
-    size += (chunk as Buffer).length;
-
-    if (size > MAX_JSON_BYTES) {
-      throw new AppError("payload_too_large", t("errors.tooMuchText"));
-    }
-
-    chunks.push(chunk as Buffer);
-  }
-
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString() || "{}");
-  } catch {
-    throw new AppError("validation_failed", t("errors.badJson"));
-  }
 }

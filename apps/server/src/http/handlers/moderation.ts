@@ -1,6 +1,6 @@
 import * as servers from "../../services/domain-blocks.ts";
 import * as serverLists from "../../services/domain-lists.ts";
-import * as moderation from "../../services/moderation.ts";
+import * as moderation from "../../services/moderation/index.ts";
 import { type HandlersOf, HOUR } from "./types.ts";
 
 export const moderationHandlers: HandlersOf<"moderation"> = {

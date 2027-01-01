@@ -5,7 +5,7 @@ import type { App } from "../../app.ts";
 import { comments, tracks, users } from "../../db/schema/index.ts";
 import { trackColumns, type UserRow } from "../../present/index.ts";
 import { notifyAboutComment, removeComment } from "../../services/comments.ts";
-import { hasLocalFollower, isBlocked } from "../../services/social.ts";
+import { hasLocalFollower, isBlocked } from "../../services/social/index.ts";
 import { removeTrack } from "../../services/tracks/edit.ts";
 import * as deliver from "../deliver/index.ts";
 import { eraseRemoteUser } from "../erase.ts";

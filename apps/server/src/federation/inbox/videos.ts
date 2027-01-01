@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import type { App } from "../../app.ts";
 import { reposts, tracks } from "../../db/schema/index.ts";
 import { trackColumns, type UserRow } from "../../present/index.ts";
-import { hasLocalFollower } from "../../services/social.ts";
+import { hasLocalFollower } from "../../services/social/index.ts";
 import { removeTrack } from "../../services/tracks/edit.ts";
 import type { Loaders } from "../remote/loaders.ts";
 import { persistTrack } from "../remote/tracks.ts";
