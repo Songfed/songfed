@@ -1,11 +1,19 @@
-import { Announce, Audio, Create, Note, Video } from "@fedify/vocab";
+import {
+  Announce,
+  Audio,
+  Create,
+  type Link,
+  Note,
+  type Object as APObject,
+  Video,
+} from "@fedify/vocab";
 import { eq } from "drizzle-orm";
 
 import type { App } from "../../app.ts";
 import { tracks, users } from "../../db/schema/index.ts";
 import type { UserRow } from "../../present/index.ts";
 import { createContext } from "../objects.ts";
-import { signedLoader } from "./loaders.ts";
+import { type Loaders, signedLoader } from "./loaders.ts";
 import { actorById, REFRESH_MS } from "./people.ts";
 import { persistTrack, type Playable } from "./tracks.ts";
 
@@ -70,37 +78,55 @@ export async function backfillUser(app: App, userId: string) {
         break;
       }
 
-      if (!(item instanceof Create || item instanceof Announce)) {
-        continue;
-      }
+      const track = await ownTrack(item, user.apId, loaders);
 
-      if (item.actorId?.href !== user.apId) {
-        continue;
-      }
-
-      // A PeerTube channel announces its own videos. Reposts of others are not fetched.
-      const own = item.objectId?.host === new URL(user.apId).host;
-
-      if (item instanceof Announce && !own) {
-        continue;
-      }
-
-      const object = await item.getObject(loaders).catch(() => null);
-      const isTrack =
-        item instanceof Announce
-          ? object instanceof Video
-          : object instanceof Audio || (object instanceof Note && !object.replyTargetId);
-
-      if (!isTrack) {
+      if (!track) {
         continue;
       }
 
       // One that can't be read must not keep the others away.
-      await persistTrack(app, object as Playable, user, loaders).catch((err) =>
-        app.log.info({ err, track: object?.id?.href }, "could not read an older track"),
+      await persistTrack(app, track, user, loaders).catch((err) =>
+        app.log.info({ err, track: track.id?.href }, "could not read an older track"),
       );
     }
   }
 
   await app.db.update(users).set({ backfilledAt: new Date() }).where(eq(users.id, userId));
+}
+
+/** The track that an item of someone's outbox publishes. null for anything else, such as a repost. */
+async function ownTrack(
+  item: APObject | Link,
+  ownerId: string | null,
+  loaders: Loaders,
+): Promise<Playable | null> {
+  if (!ownerId || !(item instanceof Create || item instanceof Announce)) {
+    return null;
+  }
+
+  if (item.actorId?.href !== ownerId) {
+    return null;
+  }
+
+  const object = () => item.getObject(loaders).catch(() => null);
+
+  if (item instanceof Announce) {
+    // A PeerTube channel announces its own videos. Reposts of others are not fetched.
+    if (item.objectId?.host !== new URL(ownerId).host) {
+      return null;
+    }
+
+    const video = await object();
+
+    return video instanceof Video ? video : null;
+  }
+
+  const created = await object();
+
+  if (created instanceof Audio) {
+    return created;
+  }
+
+  // A post that answers something is a comment.
+  return created instanceof Note && !created.replyTargetId ? created : null;
 }

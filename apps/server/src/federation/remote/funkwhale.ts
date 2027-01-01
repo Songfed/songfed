@@ -4,9 +4,9 @@ import { and, eq, inArray } from "drizzle-orm";
 import type { App } from "../../app.ts";
 import { follows, tracks, users } from "../../db/schema/index.ts";
 import { httpUrl, isUuid } from "../../lib/text.ts";
-import { trackColumns } from "../../present/index.ts";
+import { trackColumns, type UserRow } from "../../present/index.ts";
 import { removeTrack } from "../../services/tracks/edit.ts";
-import { createContext } from "../objects.ts";
+import { createContext, type Ctx } from "../objects.ts";
 import { queueBackfill } from "./backfill.ts";
 
 /**
@@ -42,29 +42,39 @@ export async function receiveFromFunkwhale(app: App, request: Request): Promise<
     return false;
   }
 
-  if (activity.type === "Accept") {
-    const follower = httpUrl(activity.object?.actor);
-    const parsed = follower ? ctx.parseUri(new URL(follower)) : null;
+  return activity.type === "Accept"
+    ? receiveAccept(app, ctx, actor, activity.object?.actor)
+    : receiveDelete(app, actor, activity.object?.id);
+}
 
-    if (parsed?.type !== "actor" || !isUuid(parsed.identifier)) {
-      return false;
-    }
+async function receiveAccept(app: App, ctx: Ctx, actor: UserRow, followerId?: string) {
+  const follower = httpUrl(followerId);
+  const parsed = follower ? ctx.parseUri(new URL(follower)) : null;
 
-    const mine = and(eq(follows.followerId, parsed.identifier), eq(follows.followeeId, actor.id));
-    const [follow] = await app.db.update(follows).set({ accepted: true }).where(mine).returning();
-
-    if (follow) {
-      await queueBackfill(app, actor);
-    }
-
-    return follow !== undefined;
+  if (parsed?.type !== "actor" || !isUuid(parsed.identifier)) {
+    return false;
   }
 
-  const ids = [activity.object?.id].flat().slice(0, 100);
+  const mine = and(eq(follows.followerId, parsed.identifier), eq(follows.followeeId, actor.id));
+  const [follow] = await app.db.update(follows).set({ accepted: true }).where(mine).returning();
+
+  if (follow) {
+    await queueBackfill(app, actor);
+  }
+
+  return follow !== undefined;
+}
+
+/** The object's id is one address or a list of them. */
+async function receiveDelete(app: App, actor: UserRow, objectId?: string | string[]) {
+  const ids = [objectId]
+    .flat()
+    .slice(0, 100)
+    .filter((id): id is string => httpUrl(id) !== null);
   const known = await app.db
     .select(trackColumns)
     .from(tracks)
-    .where(and(inArray(tracks.apId, ids.filter(httpUrl)), eq(tracks.userId, actor.id)));
+    .where(and(inArray(tracks.apId, ids), eq(tracks.userId, actor.id)));
 
   for (const track of known) {
     await removeTrack(app, track);
