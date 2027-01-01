@@ -20,6 +20,7 @@ import { useRoot } from "~/lib/session";
 import { signOut } from "~/lib/sign-out";
 import { toastError } from "~/lib/toast";
 
+import { privacyItem } from "./privacy-item";
 import { shortcutsItem } from "./shortcuts-item";
 import { useThemeMenu } from "./use-theme-menu";
 
@@ -75,6 +76,7 @@ export function AccountMenu({ me }: { me: Me }) {
         ...pages,
         { ...theme.item, line: true },
         shortcutsItem(),
+        privacyItem(root?.instance, pathname),
         {
           label: t("nav.signOut"),
           icon: <SignOut />,

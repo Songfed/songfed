@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Link, useRevalidator } from "react-router";
 
+import { Agreement } from "~/components/auth/agreement";
 import { Button } from "~/components/ui/button";
 import { Empty } from "~/components/ui/empty";
 import { Field, FormError } from "~/components/ui/field";
 import { Rich } from "~/components/ui/rich";
-import { api } from "~/lib/api/client";
+import { api, ApiError } from "~/lib/api/client";
 import { t } from "~/lib/i18n";
 import { pageMeta, rootOf } from "~/lib/meta";
 import { useLeaveWhenSignedIn } from "~/lib/next";
@@ -47,14 +48,25 @@ function RegisterForm() {
   const { revalidate } = useRevalidator();
   const [name, setName] = useState("");
   const f = useForm(async (v) => {
-    await api.register({
-      body: {
-        username: v("username"),
-        email: v("email"),
-        password: v("password"),
-        ...(v("displayName").trim() ? { displayName: v("displayName") } : {}),
-      },
-    });
+    try {
+      await api.register({
+        body: {
+          username: v("username"),
+          email: v("email"),
+          password: v("password"),
+          ...(v("displayName").trim() ? { displayName: v("displayName") } : {}),
+          ...(v("acceptTerms") ? { acceptTerms: true } : {}),
+        },
+      });
+    } catch (err) {
+      // An admin published terms while this page was open, so show them.
+      if (err instanceof ApiError && err.fields.acceptTerms) {
+        await revalidate();
+      }
+
+      throw err;
+    }
+
     await revalidate();
   });
 
@@ -119,6 +131,7 @@ function RegisterForm() {
           />
         )}
       </Field>
+      <Agreement error={f.fields.acceptTerms} />
       <FormError>{f.error}</FormError>
       <Button type="submit" variant="solid" size="lg" busy={f.busy}>
         {t("auth.createAccount")}

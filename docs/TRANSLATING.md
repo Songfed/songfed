@@ -17,6 +17,10 @@ languages yet.
 The format is [i18next JSON](https://www.i18next.com/misc/json-format), so Weblate, Crowdin and other
 translation tools can open these files.
 
+The standard privacy policy and terms are longer, so they are separate files:
+`apps/server/policies/privacy.<code>.md` and `terms.<code>.md`. Servers use the one in their main
+language, or else the English one. Keep `{{name}}`, `{{domain}}` and `{{contact}}`.
+
 ### Rules for the texts
 
 - Keep what is in double braces, `{{name}}`, and put it where your language needs it.

@@ -4,6 +4,7 @@ import { Menu } from "~/components/ui/menu";
 import { t } from "~/lib/i18n";
 import { useRoot } from "~/lib/session";
 
+import { privacyItem } from "./privacy-item";
 import { shortcutsItem } from "./shortcuts-item";
 import { useThemeMenu } from "./use-theme-menu";
 
@@ -29,7 +30,7 @@ export function GuestSide() {
         label={t("nav.theme")}
         className="icon-btn"
         trigger={theme.icon}
-        items={[theme.item, shortcutsItem()]}
+        items={[theme.item, shortcutsItem(), privacyItem(root?.instance, pathname)]}
       />
     </>
   );

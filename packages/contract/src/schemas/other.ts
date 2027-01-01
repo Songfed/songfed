@@ -60,6 +60,9 @@ export const Instance = z.object({
     .describe("False means that the top bar shows the logo without the server's name."),
   language: z.string().describe("The server's main language, e.g. `en`."),
   registrationOpen: z.boolean(),
+  hasTerms: z
+    .boolean()
+    .describe("True when new people must accept the terms, see `GET /instance/policies/terms`."),
   emailEnabled: z.boolean().describe("False means that password reset by email is unavailable."),
   limits: z.object({
     audioBytes: z.number().int(),

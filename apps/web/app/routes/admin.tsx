@@ -11,6 +11,8 @@ const pages = () => ({
   "/admin/logo": t("server.pages.logo"),
   "/admin/color": t("server.pages.color"),
   "/admin/sign-ups": t("server.pages.signUps"),
+  "/admin/privacy": t("policy.privacy"),
+  "/admin/terms": t("policy.terms"),
   "/admin/team": t("server.pages.team"),
 });
 

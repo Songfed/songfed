@@ -16,6 +16,10 @@ export const authEndpoints = {
       email: z.email(text("errors.validEmail")).max(254),
       password: s.Password,
       displayName: z.string().trim().max(50).optional(),
+      acceptTerms: z
+        .boolean()
+        .optional()
+        .describe("Must be true when the instance has `hasTerms`. Show people the terms first."),
     }),
     response: s.Me,
     status: 201,

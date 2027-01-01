@@ -6,6 +6,7 @@ import type {
   Me,
   Notification,
   PlaylistDetail,
+  PolicyKind,
   Profile,
   Report,
   Track,
@@ -51,6 +52,7 @@ export interface State {
   closed: boolean;
   /** What the admin changed about the server. */
   settings: Partial<Instance>;
+  policies: Map<PolicyKind, { text: string; updatedAt: string }>;
 }
 
 /** The same for every account. */
@@ -126,6 +128,7 @@ export function reset() {
     failNext: 0,
     closed: false,
     settings: {},
+    policies: new Map(),
   };
 }
 

@@ -1,6 +1,8 @@
 import { sql } from "drizzle-orm";
 import { boolean, check, date, pgTable, text } from "drizzle-orm/pg-core";
 
+import { time } from "./columns.ts";
+
 /** What an admin changed in the app: one row, where null means "as in the environment". */
 export const instanceSettings = pgTable(
   "instance_settings",
@@ -25,3 +27,11 @@ export const instanceSettings = pgTable(
   },
   (t) => [check("instance_settings_one_row", sql`${t.id}`)],
 );
+
+/** The privacy policy and terms that an admin wrote. Without a row, the standard text counts. */
+export const policies = pgTable("policies", {
+  kind: text("kind").$type<"privacy" | "terms">().primaryKey(),
+  /** Markdown. */
+  text: text("text").notNull(),
+  updatedAt: time("updated_at").notNull().defaultNow(),
+});

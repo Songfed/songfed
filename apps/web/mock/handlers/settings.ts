@@ -17,6 +17,7 @@ const instance = (): Instance => ({
   version: "mock",
   contactEmail: "ada@loft.example",
   registrationOpen: !db.closed,
+  hasTerms: db.policies.has("terms"),
   emailEnabled: true,
   limits: {
     audioBytes: 500 * 1024 ** 2,

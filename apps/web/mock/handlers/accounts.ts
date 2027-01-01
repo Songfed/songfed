@@ -13,6 +13,12 @@ export const accountsHandlers: Handlers = {
 
     const b = c.body as { username: string; email: string; password: string; displayName?: string };
 
+    if (db.policies.has("terms") && !(c.body as { acceptTerms?: boolean }).acceptTerms) {
+      throw new Fail(400, "validation_failed", "Agree to the terms.", {
+        acceptTerms: "Agree to the terms.",
+      });
+    }
+
     if (db.users.some((u) => u.isLocal && u.username === b.username)) {
       throw new Fail(409, "conflict", "That username is taken.", {
         username: "That username is taken.",

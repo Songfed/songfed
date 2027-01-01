@@ -4,6 +4,7 @@ import type { App } from "../app.ts";
 import { tracks, users } from "../db/schema/index.ts";
 import { IMAGE_TYPES } from "../media/images.ts";
 import { imageUrl } from "../present/index.ts";
+import { hasTerms } from "./policies.ts";
 import { getSettings } from "./settings.ts";
 import { AUDIO_TYPES } from "./tracks/upload.ts";
 
@@ -39,6 +40,7 @@ export async function getInstance(app: App) {
     showName: settings.showName,
     language: settings.language,
     registrationOpen: settings.registrationOpen,
+    hasTerms: await hasTerms(app),
     emailEnabled: app.mailer.enabled,
     limits: {
       audioBytes: config.MAX_AUDIO_BYTES,

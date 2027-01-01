@@ -5,6 +5,7 @@ import type { App } from "../../app.ts";
 import { accounts, users } from "../../db/schema/index.ts";
 import { hashPassword, verifyPassword } from "../../lib/crypto.ts";
 import { AppError, invalidField, isUniqueViolation } from "../../lib/errors.ts";
+import { hasTerms } from "../policies.ts";
 import { getSettings } from "../settings.ts";
 import { createKeys, makeKeys } from "../users/keys.ts";
 import { sendVerification } from "./email-links.ts";
@@ -46,6 +47,7 @@ export async function createAccount(
     role?: "user" | "moderator" | "admin";
     verified?: boolean;
     allowReserved?: boolean;
+    acceptedTerms?: boolean;
   } = {},
 ) {
   if (RESERVED.has(input.username) && !options.allowReserved) {
@@ -72,6 +74,7 @@ export async function createAccount(
         passwordHash,
         role: options.role ?? "user",
         emailVerifiedAt: options.verified ? new Date() : null,
+        termsAcceptedAt: options.acceptedTerms ? new Date() : null,
       });
       await createKeys(tx, user.id, keys);
 
@@ -94,12 +97,18 @@ export async function createAccount(
   }
 }
 
-export async function register(app: App, input: Registration) {
+export async function register(app: App, input: Registration & { acceptTerms?: boolean }) {
   if (!(await getSettings(app)).registrationOpen) {
     throw new AppError("registration_closed", t("errors.registrationClosed"));
   }
 
-  const user = await createAccount(app, input);
+  const acceptedTerms = await hasTerms(app);
+
+  if (acceptedTerms && !input.acceptTerms) {
+    throw invalidField("acceptTerms", t("errors.acceptTerms"));
+  }
+
+  const user = await createAccount(app, input, { acceptedTerms });
 
   if (app.mailer.enabled) {
     await sendVerification(app, user.id);

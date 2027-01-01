@@ -124,7 +124,7 @@
     /* Two rows when needed, so that no page is hidden past the edge. */
     .settings > .tabs {
       flex-wrap: wrap;
-      column-gap: 18px;
+      gap: 0 18px;
     }
     .logo-settings {
       grid-template-columns: minmax(0, 200px);

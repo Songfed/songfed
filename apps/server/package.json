@@ -25,6 +25,7 @@
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.28",
     "ipaddr.js": "^2.5.0",
+    "marked": "^18.4.5",
     "nodemailer": "^11.4.1",
     "pino": "^10.4.0",
     "postgres": "^3.4.12",

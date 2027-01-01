@@ -28,9 +28,13 @@ export default [
     route("logo", "routes/admin.logo.tsx"),
     route("color", "routes/admin.color.tsx"),
     route("sign-ups", "routes/admin.sign-ups.tsx"),
+    route("privacy", "routes/admin.privacy.tsx"),
+    route("terms", "routes/admin.terms.tsx"),
     route("team", "routes/admin.team.tsx"),
   ]),
   route("authorize_interaction", "routes/authorize-interaction.ts"),
+  route("privacy", "routes/privacy.tsx"),
+  route("terms", "routes/terms.tsx"),
   route("moderation", "routes/moderation.tsx"),
   layout("routes/auth.tsx", [
     route("login", "routes/login.tsx"),

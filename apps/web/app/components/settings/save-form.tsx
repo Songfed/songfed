@@ -12,9 +12,12 @@ import { useForm } from "~/lib/use-form";
 /** A form with one Save button that says when it is saved, and asks before changes are lost. */
 export function SaveForm({
   save,
+  action,
   children,
 }: {
   save: (value: (name: string) => string) => Promise<unknown>;
+  /** What the button says instead of "Save". */
+  action?: string;
   children: (errors: Record<string, string>) => ReactNode;
 }) {
   const { revalidate } = useRevalidator();
@@ -32,7 +35,7 @@ export function SaveForm({
       <FormError>{error}</FormError>
       <div className="form-actions">
         <Button type="submit" variant="solid" busy={busy}>
-          {t("settings.save")}
+          {action ?? t("settings.save")}
         </Button>
       </div>
       <LeaveGuard leaving={() => edits.dirty}>{t("settings.unsaved")}</LeaveGuard>

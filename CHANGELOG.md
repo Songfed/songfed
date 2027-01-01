@@ -4,6 +4,13 @@ Each version lists what changed for people who use or run Songfed. While the num
 
 ## Not released yet
 
+The database is updated by itself when Songfed starts.
+
+### New
+
+- Every server has a privacy policy, linked at the bottom of the pages, in the menu and on the sign-up page. It starts as a standard text that describes what Songfed stores. **Read it after you update, because your visitors see it right away.** Admins change it under Server settings, Privacy policy.
+- Terms for people who sign up. There are none until an admin publishes them under Server settings, Terms, where a standard text is ready to start from. From then on, new people must agree to them, also through the API (`acceptTerms`).
+
 ### Fixed
 
 - New tracks and comments reach followers faster when they are on many different servers

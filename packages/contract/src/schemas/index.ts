@@ -3,6 +3,7 @@ export * from "./common.ts";
 export * from "./moderation.ts";
 export * from "./other.ts";
 export * from "./playlists.ts";
+export * from "./policies.ts";
 export * from "./settings.ts";
 export * from "./statistics.ts";
 export * from "./tracks.ts";

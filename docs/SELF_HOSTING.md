@@ -44,6 +44,15 @@ Then open **Server settings** in the menu under your picture. There you set the 
 
 With `SMTP_URL`, people confirm their address before they can upload or comment. Without it, no emails are sent: people can still sign up, but can't reset a forgotten password themselves. Run `docker compose exec server node src/cli.ts reset-password theirname` for them.
 
+### Privacy policy and terms
+
+Under **Server settings**, **Privacy policy** and **Terms** hold the texts that tell people what your server does with their data and what they may upload.
+
+- The privacy policy is public from the start, with a standard text that describes what Songfed stores. Until you change it, it follows updates of Songfed.
+- Terms appear only after you publish them. New people then have to agree before they get an account. People who already have one are not asked.
+
+Set a contact email first, because both texts use it. Then read them as if you wrote them: they can't know which country you are in, who hosts your server, or how long you keep web server logs and backups. They are a starting point and not legal advice, so let a lawyer look at them before you open sign-ups to everyone. In the United States, protection from copyright claims over what others upload also needs an agent registered with the [Copyright Office](https://www.copyright.gov/dmca-directory/).
+
 ## Update
 
 Read [what changed](https://github.com/Songfed/songfed/releases) and make a backup. Then get the new version, here 0.3.0:

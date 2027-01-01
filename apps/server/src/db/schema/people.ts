@@ -84,6 +84,8 @@ export const accounts = pgTable(
       .default("all-rights-reserved"),
     /** For emails, and for signing in on another device. */
     language: text("language"),
+    /** Null when there were no terms at sign-up, or when an admin made the account. */
+    termsAcceptedAt: time("terms_accepted_at"),
   },
   (t) => [uniqueIndex("accounts_email").on(sql`lower(${t.email})`)],
 );

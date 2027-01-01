@@ -107,7 +107,9 @@
     "singleLine": "Use a single line.",
     "badLanguage": "Choose a language from the list.",
     "badColor": "Use a color such as #ff4a1c.",
-    "badLogo": "This image can't be read. Use a PNG, SVG, JPEG or WebP file."
+    "badLogo": "This image can't be read. Use a PNG, SVG, JPEG or WebP file.",
+    "policyEmpty": "Write a text, or go back to the standard one.",
+    "acceptTerms": "Agree to the terms to create an account."
   },
   "emails": {
     "confirm": {
@@ -370,7 +372,9 @@
       "general": "General",
       "logo": "Logo",
       "color": "Color",
-      "label": "Server settings pages"
+      "label": "Server settings pages",
+      "privacy": "Privacy policy",
+      "terms": "Terms"
     },
     "open": "Let anyone create an account",
     "openHint": "When this is off, new people see that registration is closed. Everyone who has an account can still sign in.",
@@ -440,7 +444,9 @@
     "explore": "More to explore",
     "runs": "{{site}} runs {{software}}, open source software.",
     "software": "{{software}}, open source software.",
-    "api": "API"
+    "api": "API",
+    "privacy": "Privacy",
+    "terms": "Terms"
   },
   "home": {
     "text": "Listen, comment on the waveform and follow artists here and on other servers.",
@@ -513,7 +519,9 @@
       "account": "Your handle",
       "hint": "On Mastodon, for example. We'll open this there, so you can continue with that account.",
       "act": "Continue on my server"
-    }
+    },
+    "agree": "I agree to the <terms>terms</terms> and have read the <privacy>privacy policy</privacy>.",
+    "privacy": "The <privacy>privacy policy</privacy> says what {{site}} stores about you."
   },
   "player": {
     "now": "Now playing",
@@ -574,7 +582,9 @@
     "system": "Same as device",
     "unread_one": "Notifications, {{count}} unread",
     "unread_other": "Notifications, {{count}} unread",
-    "serverSettings": "Server settings"
+    "serverSettings": "Server settings",
+    "privacy": "Privacy policy",
+    "privacyAndTerms": "Privacy and terms"
   },
   "offline": {
     "title": "You're offline",
@@ -1049,5 +1059,44 @@
     "resolve": "Mark resolved",
     "dismiss": "Dismiss",
     "reopen": "Reopen"
+  },
+  "policy": {
+    "privacy": "Privacy policy",
+    "terms": "Terms",
+    "pages": "Privacy and terms",
+    "anAdmin": "an admin of {{site}}",
+    "about": {
+      "privacy": "What {{site}} stores about you, who can see it, and how to remove it.",
+      "terms": "The rules for having an account on {{site}}."
+    },
+    "changed": "Last changed on {{date}}",
+    "hint": "Write in Markdown: ## for a heading, - for a list, **bold**.",
+    "standard": "Visitors see this standard text now. It describes what {{software}} stores, and follows updates until you change it. <page>See the page</page>",
+    "own": "Visitors see your own text. <page>See the page</page>",
+    "draft": "{{site}} has no terms yet. Start from this standard text. Once you publish it, new people have to agree to it when they sign up.",
+    "published": "New people have to agree to these terms when they sign up. People who already have an account are not asked. <page>See the page</page>",
+    "check": "This is a starting point, not legal advice. Check that it fits your country, your hosting, and how long you keep logs and backups.",
+    "noContact": "The text asks people to write to you, but there is no contact email. <general>Add one</general>",
+    "publish": "Publish terms",
+    "reset": {
+      "privacy": "Use the standard text",
+      "terms": "Remove terms"
+    },
+    "resetTitle": {
+      "privacy": "Use the standard text?",
+      "terms": "Remove the terms?"
+    },
+    "resetText": {
+      "privacy": "Your own text will be deleted.",
+      "terms": "Your text will be deleted, and new people no longer have to agree to anything."
+    },
+    "keep": {
+      "privacy": "Keep my text",
+      "terms": "Keep the terms"
+    },
+    "resetDone": {
+      "privacy": "Visitors see the standard text again.",
+      "terms": "The terms are removed."
+    }
   }
 }

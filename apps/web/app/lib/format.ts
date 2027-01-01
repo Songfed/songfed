@@ -141,3 +141,9 @@ export function licenseUrl(license: string): string | null {
 
   return `https://creativecommons.org/licenses/${license.slice(3)}/4.0/`;
 }
+
+/** Such as "1 January 2027". The same day for everyone, so that the server and the browser agree. */
+export const longDate = (iso: string) =>
+  new Intl.DateTimeFormat(currentLanguage(), { dateStyle: "long", timeZone: "UTC" }).format(
+    new Date(iso),
+  );
