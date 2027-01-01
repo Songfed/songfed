@@ -66,6 +66,8 @@ PostgreSQL is the only service besides the two Node processes. It also holds the
   the whole server: when every request holds one connection and waits for another, none goes on.
 - Save files and call other servers before or after a transaction, never inside. For pictures,
   `replaceImage` in `services/files.ts` does this and cleans up when something fails.
+- When a change must not be saved without what follows from it, such as an announcement, add a job
+  with `jobs.add(…, { tx })` in the same transaction, and call `jobs.wake` after it.
 - Ask other servers through a new `signedLoader` for each piece of work. It limits how many
   requests that work may make and how long it may take, whatever the other server sends.
 - When one person can add thousands of jobs at once, use `jobs.addMany`. It spreads them out in time, so that others don't wait behind them.

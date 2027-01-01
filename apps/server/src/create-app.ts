@@ -4,7 +4,7 @@ import postgres from "postgres";
 import type { App } from "./app.ts";
 import type { Config } from "./config.ts";
 import { connect, runMigrations } from "./db/index.ts";
-import { withdrawComments } from "./federation/deliver/index.ts";
+import { announceTrack, withdrawComments } from "./federation/deliver/index.ts";
 import { buildFederation } from "./federation/index.ts";
 import { ensureInstanceActor } from "./federation/instance.ts";
 import { backfillUser } from "./federation/remote/backfill.ts";
@@ -67,6 +67,7 @@ export async function createApp(
           "process-track": ({ trackId }) => processTrack(app, trackId),
           "remote-waveform": ({ trackId }) => drawRemoteWaveform(app, trackId),
           "backfill-user": ({ userId }) => backfillUser(app, userId),
+          "announce-track": ({ trackId }) => announceTrack(app, trackId),
           "withdraw-comments": (gone) => withdrawComments(app, gone),
           "verify-links": ({ userId }) => verifyLinks(app, userId),
           "import-follow": ({ userId, handle }) => importFollow(app, userId, handle),

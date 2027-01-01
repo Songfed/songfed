@@ -27,12 +27,17 @@ import { trackColumns, type TrackRow } from "../../present/index.ts";
 import { buryComments } from "../comments.ts";
 import { dropFollowImport } from "../follow-lists.ts";
 
-/**
- * Removes a local user's content and personal details. The row stays, so that
- * nobody can take over the name and other servers get 410 Gone.
- */
+/** Tells other servers, then removes a local user. Their address answers 410 Gone from then on. */
 export async function eraseUser(app: App, userId: string) {
   await deliver.deleteActor(app, userId);
+  await eraseContent(app, userId);
+}
+
+/**
+ * Removes the content and personal details of anyone, from here or from another server. The
+ * row stays, so that nobody can take over the name and late activities are refused.
+ */
+export async function eraseContent(app: App, userId: string) {
   await app.db.transaction(async (tx) => {
     const [user] = await tx.select().from(users).where(eq(users.id, userId)).for("update");
 

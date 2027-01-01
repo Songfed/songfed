@@ -14,6 +14,8 @@ The database is updated by itself when Songfed starts.
 ### Fixed
 
 - New tracks and comments reach followers faster when they are on many different servers
+- A new track is published and announced to other servers even when Songfed stops or fails at the wrong moment
+- When someone's account on another server is deleted, other servers are told that the answers to their comments are gone too
 
 ## 0.3.0 (2026-12-31)
 

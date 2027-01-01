@@ -17,6 +17,7 @@ export type JobPayloads = {
   "process-track": { trackId: string };
   "remote-waveform": { trackId: string };
   "backfill-user": { userId: string };
+  "announce-track": { trackId: string };
   "withdraw-comments": Withdrawal;
   "verify-links": { userId: string };
   "import-follow": { userId: string; handle: string };
@@ -33,6 +34,7 @@ const ATTEMPTS: Record<JobType, number> = {
   "process-track": 6,
   "remote-waveform": 2,
   "backfill-user": 3,
+  "announce-track": 6,
   "withdraw-comments": 3,
   "verify-links": 2,
   "import-follow": 3,
@@ -70,7 +72,10 @@ export class Jobs {
     this.#log = log;
   }
 
-  /** Pass the transaction that the job belongs to, so both commit together. */
+  /**
+   * Pass the transaction that the job belongs to, so both commit together. Workers find
+   * such a job within two seconds, or at once when you call `wake` after the transaction.
+   */
   async add<T extends JobType>(
     type: T,
     payload: JobPayloads[T],
@@ -86,9 +91,7 @@ export class Jobs {
       })
       .onConflictDoNothing();
 
-    for (const wake of this.#wakers) {
-      wake();
-    }
+    this.wake();
   }
 
   /**
@@ -116,6 +119,11 @@ export class Jobs {
         .onConflictDoNothing();
     }
 
+    this.wake();
+  }
+
+  /** Lets idle workers look for a job now. */
+  wake() {
     for (const wake of this.#wakers) {
       wake();
     }
@@ -149,9 +157,7 @@ export class Jobs {
   async stop(timeoutMs = 20_000) {
     this.#stopping = true;
 
-    for (const wake of this.#wakers) {
-      wake();
-    }
+    this.wake();
 
     await Promise.race([
       Promise.all(this.#loops),

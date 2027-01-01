@@ -47,7 +47,14 @@ export async function withTempDir<T>(work: (dir: string) => Promise<T>): Promise
 export async function processTrack(app: App, trackId: string) {
   const [track] = await app.db.select().from(tracks).where(eq(tracks.id, trackId));
 
-  if (!track?.originalKey || track.state === "ready") {
+  if (!track?.originalKey) {
+    return;
+  }
+
+  // An earlier try stopped after saving the audio, and before publishing.
+  if (track.state === "ready") {
+    await publishIfReady(app, trackId);
+
     return;
   }
 
