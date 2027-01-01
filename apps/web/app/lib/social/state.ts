@@ -9,6 +9,7 @@ import type { FollowState } from "../api/client";
 const listeners = new Set<() => void>();
 const subscribe = (fn: () => void) => {
   listeners.add(fn);
+
   return () => void listeners.delete(fn);
 };
 
@@ -19,8 +20,12 @@ class LocalChanges<T> {
   get = (key: string) => this.values.get(key);
   /** Undefined takes the local change away again. */
   set(key: string, value: T | undefined) {
-    if (value === undefined) this.values.delete(key);
-    else this.values.set(key, value);
+    if (value === undefined) {
+      this.values.delete(key);
+    } else {
+      this.values.set(key, value);
+    }
+
     emit();
   }
   clear() {
@@ -42,6 +47,7 @@ export function useLocalChange<T>(changes: LocalChanges<T>, key: string): T | un
 }
 
 let successfulFollows = 0;
+
 export const countFollow = () => {
   successfulFollows++;
   emit();

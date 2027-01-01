@@ -21,6 +21,7 @@ export const showTrack =
   (me: Profile | null) =>
   (t: Track): Track => {
     const u = db.users.find((x) => x.id === t.user.id)!;
+
     return {
       ...t,
       user: publicUser(u),
@@ -64,6 +65,7 @@ export const showPlaylist =
       .filter((t) => !!t)
       .filter(canSee(me))
       .map(showTrack(me));
+
     return {
       ...p,
       tracks,
@@ -90,6 +92,7 @@ export const showComment =
 export const paged = <X>(items: X[], q: { cursor?: string; limit?: number }) => {
   const from = Number(q.cursor ?? 0);
   const n = q.limit ?? 20;
+
   return {
     items: items.slice(from, from + n),
     nextCursor: from + n < items.length ? String(from + n) : null,

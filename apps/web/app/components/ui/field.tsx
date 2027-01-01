@@ -15,6 +15,7 @@ export function Field({
 }) {
   const id = useId();
   const note = error || hint ? `${id}-n` : undefined;
+
   return (
     <div className={cx("field", error && "has-error")}>
       <label htmlFor={id}>{label}</label>

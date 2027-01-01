@@ -18,6 +18,7 @@ export function useBlock({ handle, displayName }: Profile) {
     }
   };
   const params = { ref: handle };
+
   return {
     block: (onDone: () => void) =>
       run(() => api.block({ params }), t("profile.blocked", { name: displayName }), onDone),

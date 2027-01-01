@@ -30,18 +30,31 @@ export const isFromVideo = (track: Pick<TrackRow, "remoteAudioType">) =>
 
 export async function soundOf(video: Video, loaders: Loaders): Promise<AudioFile | null> {
   const id = video.id?.href;
-  if (!id || !loaders.documentLoader) return null;
+
+  if (!id || !loaders.documentLoader) {
+    return null;
+  }
+
   let json: Record<string, unknown>;
+
   try {
     json = (await loaders.documentLoader(id)).document as Record<string, unknown>;
   } catch (error) {
     // Other trouble is temporary, and must not look like a video without sound.
-    if ([401, 403, 404, 410].includes(failedStatus(error))) return null;
+    if ([401, 403, 404, 410].includes(failedStatus(error))) {
+      return null;
+    }
+
     throw error;
   }
-  if (json.id !== id) return null;
+
+  if (json.id !== id) {
+    return null;
+  }
+
   const file = pickFile(json.url);
   const ms = video.duration?.total({ unit: "millisecond", relativeTo: "2000-01-01" }) ?? 0;
+
   return (
     file && {
       ...file,
@@ -59,10 +72,15 @@ export function pickFile(links: unknown): { url: string; type: string } | null {
     .flatMap((link) => {
       const [, format] = /^(?:audio|video)\/([\w.+-]+)$/.exec(String(link.mediaType)) ?? [];
       const url = typeof link.href === "string" ? httpUrl(link.href) : null;
-      if (!format || !url) return [];
+
+      if (!format || !url) {
+        return [];
+      }
+
       const facts = list<{ name?: unknown; value?: unknown }>(link.attachment);
       const values = (name: string) => facts.filter((f) => f.name === name).map((f) => f.value);
       const codecs = values("ffprobe_codec_type");
+
       return {
         url,
         type: `video/${format}`,
@@ -75,6 +93,7 @@ export function pickFile(links: unknown): { url: string; type: string } | null {
     .filter((file) => file.hasSound)
     .sort((a, b) => Number(b.onlySound) - Number(a.onlySound) || a.size - b.size);
   const [best] = files;
+
   return best ? { url: best.url, type: best.type } : null;
 }
 
@@ -97,11 +116,16 @@ export async function ownerOf(
 ): Promise<UserRow | null> {
   if (object instanceof Video) {
     for await (const author of object.getAttributions({ ...loaders, suppressError: true })) {
-      if (!(author instanceof Group) || !author.id) continue;
+      if (!(author instanceof Group) || !author.id) {
+        continue;
+      }
+
       const { id } = author;
+
       // The video holds only the channel's id and type.
       return actorById(app, id, () => createContext(app).lookupObject(id, loaders), loaders);
     }
   }
+
   return actorById(app, object.attributionId, () => object.getAttribution(loaders), loaders);
 }

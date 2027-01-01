@@ -8,6 +8,7 @@ import { t } from "~/lib/i18n";
 
 export function ProfileCounts({ user }: { user: Profile }) {
   const { followers, following, tracks } = user.counts;
+
   return (
     <dl className="counts">
       <ProfileCount

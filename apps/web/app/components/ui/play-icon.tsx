@@ -10,7 +10,13 @@ export function PlayIcon({
   playing: boolean;
   spinClassName?: string;
 }) {
-  if (loading) return <SpinnerGap weight="bold" className={spinClassName} />;
-  if (playing) return <Pause weight="fill" />;
+  if (loading) {
+    return <SpinnerGap weight="bold" className={spinClassName} />;
+  }
+
+  if (playing) {
+    return <Pause weight="fill" />;
+  }
+
   return <Play weight="fill" />;
 }

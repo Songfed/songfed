@@ -18,6 +18,7 @@ async function createEmailToken(
   hours: number,
 ) {
   const token = randomToken();
+
   await app.db.insert(emailTokens).values({
     tokenHash: sha256(token),
     userId,
@@ -25,6 +26,7 @@ async function createEmailToken(
     email,
     expiresAt: new Date(Date.now() + hours * 3_600_000),
   });
+
   return token;
 }
 
@@ -42,6 +44,7 @@ async function sendLink(
   const { name: server } = await getSettings(app);
   const t = translator(account.language ?? currentLanguage());
   const link = app.config.origin + path;
+
   await app.jobs.add("send-mail", {
     to: account.email,
     subject: t(`emails.${mail}.subject`, { server }),
@@ -51,8 +54,13 @@ async function sendLink(
 
 export async function sendVerification(app: App, userId: string) {
   const [account] = await app.db.select().from(accounts).where(eq(accounts.userId, userId));
-  if (!account || account.emailVerifiedAt) return;
+
+  if (!account || account.emailVerifiedAt) {
+    return;
+  }
+
   const token = await createEmailToken(app, userId, "verify", account.email, VERIFY_HOURS);
+
   await sendLink(app, account, "confirm", `/verify-email?token=${token}`, VERIFY_HOURS);
 }
 
@@ -61,8 +69,13 @@ export async function requestPasswordReset(app: App, email: string) {
     .select()
     .from(accounts)
     .where(sql`lower(${accounts.email}) = ${email.toLowerCase()}`);
-  if (!account) return;
+
+  if (!account) {
+    return;
+  }
+
   const token = await createEmailToken(app, account.userId, "reset", account.email, RESET_HOURS);
+
   await sendLink(app, account, "reset", `/reset-password?token=${token}`, RESET_HOURS);
 }
 
@@ -78,13 +91,18 @@ async function useToken(app: App, token: string, purpose: "verify" | "reset") {
       ),
     )
     .returning();
-  if (!row) throw invalidField("token", t("errors.linkExpired"));
+
+  if (!row) {
+    throw invalidField("token", t("errors.linkExpired"));
+  }
+
   return row;
 }
 
 export async function confirmPasswordReset(app: App, token: string, password: string) {
   const { userId, email } = await useToken(app, token, "reset");
   const passwordHash = await hashPassword(password);
+
   await app.db.transaction(async (tx) => {
     // Reaching the inbox also proves the address.
     await tx
@@ -100,6 +118,7 @@ export async function confirmPasswordReset(app: App, token: string, password: st
 
 export async function verifyEmail(app: App, token: string) {
   const { userId, email } = await useToken(app, token, "verify");
+
   await app.db
     .update(accounts)
     .set({ emailVerifiedAt: new Date() })

@@ -19,16 +19,24 @@ type NewNotification = Omit<typeof notifications.$inferInsert, "id" | "createdAt
 
 /** Tells a local user about something. Ignores remote users and their own actions. */
 export async function notify(app: App, input: NewNotification, tx: Tx = app.db) {
-  if (input.userId === input.actorId) return;
+  if (input.userId === input.actorId) {
+    return;
+  }
+
   const [recipient] = await tx
     .select({ id: users.id })
     .from(users)
     .where(and(eq(users.id, input.userId), isNull(users.domain), notBlocked(input.actorId)));
-  if (!recipient) return;
+
+  if (!recipient) {
+    return;
+  }
+
   if (input.type !== "comment" && input.type !== "reply") {
     // Liking, unliking and liking again should not pile up.
     await tx.delete(notifications).where(sameAs(input));
   }
+
   await tx.insert(notifications).values(input);
 }
 
@@ -93,10 +101,12 @@ export async function listNotifications(
         .where(inArray(comments.id, commentIds))
     : [];
   const presented = await toTracks(app, trackRows, userId);
+
   return {
     items: items.map(({ notification: n, actor }) => {
       const track = presented.find((t) => t.id === n.trackId) ?? null;
       const comment = commentRows.find((c) => c.comment.id === n.commentId);
+
       return {
         id: n.id,
         type: n.type,

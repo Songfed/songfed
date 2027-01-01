@@ -10,6 +10,7 @@ import { open, player, position, wav } from "./fixtures";
 
 const url = process.env.LIVE_URL;
 const test = base.extend({ baseURL: async ({}, use) => use(url) });
+
 test.skip(!url, "LIVE_URL is not set");
 test.describe.configure({ timeout: 90_000 });
 
@@ -34,17 +35,24 @@ test("publish, listen, follow, like, comment, collect, delete", async ({ browser
     const page = await (
       await browser.newContext({ baseURL: url, ignoreHTTPSErrors: !!process.env.LIVE_INSECURE })
     ).newPage();
+
     page.on("pageerror", (e) => problems.push(e.message));
     page.on("console", (m) => {
-      if (m.type() === "error") problems.push(`${page.url()} ${m.text()}`);
+      if (m.type() === "error") {
+        problems.push(`${page.url()} ${m.text()}`);
+      }
     });
     page.on("response", (r) => {
-      if (r.status() >= 400) problems.push(`${r.status()} ${r.request().method()} ${r.url()}`);
+      if (r.status() >= 400) {
+        problems.push(`${r.status()} ${r.request().method()} ${r.url()}`);
+      }
     });
+
     return page;
   };
   const artist = await person();
   const fan = await person();
+
   await register(artist, `artist_${id}`);
   await register(fan, `fan_${id}`);
   const home = `/@artist_${id}`;
@@ -102,6 +110,7 @@ test("publish, listen, follow, like, comment, collect, delete", async ({ browser
 
   await test.step("the fan likes, reposts and comments", async () => {
     const main = fan.locator("main");
+
     await main
       .getByRole("button", { name: /^Like, / })
       .first()
@@ -133,6 +142,7 @@ test("publish, listen, follow, like, comment, collect, delete", async ({ browser
     await open(fan, "/library/playlists");
     await fan.getByRole("link", { name: "Live finds" }).first().click();
     await expect(fan.locator(".line")).toHaveCount(1);
+
     for (const p of [
       "/library",
       "/library/likes",
@@ -154,8 +164,11 @@ test("publish, listen, follow, like, comment, collect, delete", async ({ browser
   await test.step("the artist hears about it, replies and removes the track", async () => {
     await open(artist, "/");
     await artist.getByRole("link", { name: /^Notifications, \d+ unread/ }).click();
-    for (const what of ["followed you", "liked", "reposted", "commented"])
+
+    for (const what of ["followed you", "liked", "reposted", "commented"]) {
       await expect(artist.locator("main")).toContainText(what);
+    }
+
     await open(artist, path);
     await artist
       .locator(".comment")

@@ -15,7 +15,11 @@ import { keepChecks } from "./links.ts";
 
 export async function getProfile(app: App, ref: string, viewer: ViewerId) {
   const [profile] = await toProfiles(app, [await findUser(app, ref)], viewer);
-  if (!profile) throw notFound("user");
+
+  if (!profile) {
+    throw notFound("user");
+  }
+
   return profile;
 }
 
@@ -28,7 +32,11 @@ export async function getMe(app: App, userId: string) {
     .from(users)
     .innerJoin(accounts, eq(accounts.userId, users.id))
     .where(and(eq(users.id, userId), activeUser));
-  if (!row) throw new AppError("unauthorized", t("errors.signIn"));
+
+  if (!row) {
+    throw new AppError("unauthorized", t("errors.signIn"));
+  }
+
   const [profile] = await toProfiles(app, [row.users], userId);
   const unread = await app.db
     .select({ id: notifications.id })
@@ -41,7 +49,11 @@ export async function getMe(app: App, userId: string) {
     .from(follows)
     .innerJoin(users, eq(users.id, follows.followerId))
     .where(and(eq(follows.followeeId, userId), eq(follows.accepted, false), activeUser));
-  if (!profile) throw notFound("user");
+
+  if (!profile) {
+    throw notFound("user");
+  }
+
   return {
     ...profile,
     email: row.accounts.email,
@@ -66,8 +78,13 @@ export type ProfileUpdate = {
 
 export async function updateMe(app: App, userId: string, update: ProfileUpdate) {
   const { defaultLicense, language, links, ...rest } = update;
-  if (language && !isLanguage(language)) throw invalidField("language", t("errors.badValue"));
+
+  if (language && !isLanguage(language)) {
+    throw invalidField("language", t("errors.badValue"));
+  }
+
   const profile = { ...rest, ...(links ? { links: await checkedLinks(app, userId, links) } : {}) };
+
   if (Object.keys(profile).length > 0) {
     await app.db
       .update(users)
@@ -78,14 +95,19 @@ export async function updateMe(app: App, userId: string, update: ProfileUpdate) 
       })
       .where(eq(users.id, userId));
     await deliver.updateActor(app, userId);
-    if (links?.length) await app.jobs.add("verify-links", { userId }, { key: userId });
+
+    if (links?.length) {
+      await app.jobs.add("verify-links", { userId }, { key: userId });
+    }
   }
+
   if (defaultLicense || language !== undefined) {
     await app.db
       .update(accounts)
       .set({ defaultLicense, language })
       .where(eq(accounts.userId, userId));
   }
+
   return getMe(app, userId);
 }
 
@@ -94,6 +116,7 @@ async function checkedLinks(app: App, userId: string, links: ProfileLink[]) {
     .select({ links: users.links })
     .from(users)
     .where(eq(users.id, userId));
+
   return keepChecks(before?.links ?? [], links);
 }
 
@@ -105,12 +128,15 @@ export async function setProfileImage(
 ) {
   await replaceImage(app, kind, file, async (tx, key) => {
     const [before] = await tx.select().from(users).where(eq(users.id, userId)).for("update");
+
     await tx
       .update(users)
       .set({ [kind]: key })
       .where(eq(users.id, userId));
+
     return before?.[kind];
   });
   await deliver.updateActor(app, userId);
+
   return getMe(app, userId);
 }

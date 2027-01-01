@@ -13,6 +13,7 @@ export const loader = ({ request, params }: Route.LoaderArgs) =>
 
 export default function All({ loaderData }: Route.ComponentProps) {
   const user = useOutletContext<Profile>();
+
   return (
     <FeedList
       first={loaderData}

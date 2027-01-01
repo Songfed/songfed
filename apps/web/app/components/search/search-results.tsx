@@ -49,6 +49,7 @@ export function SearchResults({
         <Link to={link(part)}>{t("common.viewAll")}</Link>
       </header>
     );
+
   return (
     <div className="results">
       {users.items.length > 0 && (

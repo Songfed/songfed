@@ -27,6 +27,7 @@ export function saveSession(state: PlayerState, at: number) {
     shuffle,
     at,
   };
+
   try {
     localStorage.setItem(KEY, JSON.stringify(session));
   } catch {
@@ -38,8 +39,13 @@ export function saveSession(state: PlayerState, at: number) {
 export function readSession(): { state: Pick<PlayerState, Kept>; at: number } | null {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "null") as SavedSession | null;
-    if (saved?.v !== 1 || !Array.isArray(saved.queue)) return null;
+
+    if (saved?.v !== 1 || !Array.isArray(saved.queue)) {
+      return null;
+    }
+
     const { queue, index, source, volume, muted, repeat, shuffle, at = 0 } = saved;
+
     return { state: { queue, index, source, volume, muted, repeat, shuffle }, at };
   } catch {
     return null;

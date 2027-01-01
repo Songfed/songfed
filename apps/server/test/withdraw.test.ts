@@ -30,6 +30,7 @@ const follow = async (person: Person) => {
   const actor = `${server.origin}/ap/users/${person.me.id}`;
   const count = async () =>
     (await alice.api.listFollowers({ params: { ref: person.me.username } })).items.length;
+
   await mastodon.post(`${actor}/inbox`, mastodon.activity("Follow", actor));
   await until("the follower", async () => (await count()) === 1);
 };
@@ -42,6 +43,7 @@ const withdrawn = async (uri: string) => {
     mastodon.received.find((a) => a.type === "Delete" && (a.object as Json).id === uri),
   );
   const answer = await fetch(uri, { headers: { accept: "application/activity+json" } });
+
   expect(answer.status).toBe(410);
 };
 
@@ -49,18 +51,21 @@ it("withdraws the comments of people here when the track they are on goes away",
   await follow(alice);
   const track = await publishTrack(alice, "Short lived");
   const note = await comment(bob, track.id, "Lovely");
+
   await alice.api.deleteTrack({ params: { id: track.id } });
   await withdrawn(uriOf(note));
 });
 
 it("withdraws what others wrote on the tracks of an erased account, and in answer to it", async () => {
   const carol = await server.join("carol");
+
   await follow(carol);
   const hers = await publishTrack(carol, "By Carol");
   const onHers = await comment(bob, hers.id, "Nice one");
   const other = await publishTrack(alice, "By Alice");
   const question = await comment(carol, other.id, "Which synth?");
   const answer = await comment(bob, other.id, "A Juno", question.id);
+
   await carol.api.deleteMe({ body: { password: PASSWORD } });
   await withdrawn(uriOf(onHers));
   await withdrawn(uriOf(answer));
@@ -71,8 +76,10 @@ it("blocks people by the server they are on, even when their handle names anothe
     const [row] = await server.running.app.db.execute<{ hidden: boolean }>(
       `select suspended_at is not null as hidden from users where ap_id = '${mastodon.actorId}'`,
     );
+
     return row?.hidden;
   };
+
   await server.running.app.db.execute(
     `update accounts set role = 'admin' where user_id = '${alice.me.id}'`,
   );
@@ -82,6 +89,7 @@ it("blocks people by the server they are on, even when their handle names anothe
   const host = new URL(mastodon.actorId).host;
   const block = (domain: string) =>
     alice.api.adminBlockDomain({ params: { domain }, body: { reason: "test" } });
+
   await block(host);
   expect(await mona()).toBe(true);
   await block("handles.example");

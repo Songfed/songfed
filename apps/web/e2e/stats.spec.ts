@@ -8,6 +8,7 @@ test("an artist reads plays per day and opens one track", async ({ page, signIn 
   await expect(page.getByRole("heading", { level: 1, name: "Statistics" })).toBeVisible();
 
   const ranges = page.getByRole("navigation", { name: "Time shown" });
+
   await expect(ranges.getByRole("link", { name: "30 days" })).toHaveAttribute(
     "aria-current",
     "page",
@@ -17,16 +18,19 @@ test("an artist reads plays per day and opens one track", async ({ page, signIn 
 
   // The column under the pointer, the keyboard and the table agree.
   const chart = page.getByRole("slider", { name: "Plays over time" });
+
   await expect(chart.locator("> span")).toHaveCount(7);
   await page.getByText("Show as a table").click();
   const newest = page.getByRole("region", { name: "Show as a table" }).getByRole("cell").first();
   const plays = await newest.innerText();
   const box = (await chart.boundingBox())!;
+
   await page.mouse.move(box.x + box.width - 5, box.y + 50);
   await expect(chart.locator(".plays-tip")).toContainText(`${plays} play`);
   await page.mouse.move(0, 0);
   await expect(chart.locator(".plays-tip")).toHaveCount(0);
   const today = await chart.getAttribute("aria-valuetext");
+
   await chart.focus();
   await page.keyboard.press("ArrowLeft");
   await expect(chart).not.toHaveAttribute("aria-valuetext", today!);
@@ -34,6 +38,7 @@ test("an artist reads plays per day and opens one track", async ({ page, signIn 
 
   const tracks = page.getByRole("table").last();
   const title = await tracks.locator(".top-track > span:not(.artwork)").first().innerText();
+
   await tracks.getByRole("link").first().click();
   await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
   await expect(page).toHaveURL(/days=7&track=/);
@@ -86,9 +91,11 @@ test("the chart shows in high contrast, and lets go after scrolling over it", as
       getComputedStyle(column).backgroundColor,
       getComputedStyle(document.body).backgroundColor,
     ]);
+
   expect(colors[0]).not.toBe(colors[1]);
 
   const touch = { pointerType: "touch", clientX: 600, clientY: 300 };
+
   await chart.dispatchEvent("pointerdown", touch);
   await expect(chart.locator(".plays-tip")).toBeVisible();
   await chart.dispatchEvent("pointercancel", touch);

@@ -7,7 +7,8 @@ import { type Art, hueVars } from "~/lib/cover";
 export function Artwork({ art, size, eager }: { art: Art; size?: number; eager?: boolean }) {
   const [broken, setBroken] = useState<string | null>(null);
   const style = size ? { width: size } : undefined;
-  if (art.parts)
+
+  if (art.parts) {
     return (
       <span className="artwork is-set" style={style}>
         {art.parts.map((p) => (
@@ -15,6 +16,8 @@ export function Artwork({ art, size, eager }: { art: Art; size?: number; eager?:
         ))}
       </span>
     );
+  }
+
   if (art.src && broken !== art.src) {
     return (
       <span className="artwork" style={style}>
@@ -29,6 +32,7 @@ export function Artwork({ art, size, eager }: { art: Art; size?: number; eager?:
       </span>
     );
   }
+
   return (
     <span className="artwork is-drawn" style={{ ...style, ...hueVars(art.seed) }}>
       <MusicNote weight="fill" aria-hidden="true" />

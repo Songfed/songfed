@@ -57,21 +57,32 @@ export function render({ style, bpm, root, seconds, seed }: Recipe): Buffer {
       chord: progression[Math.floor(index / (style === "ambient" ? 2 : 1)) % 4] ?? [0],
       drums: style !== "ambient" && !breakdown && !outro && !(intro && style !== "techno"),
     };
+
     playChord(bar);
+
     for (let step = 0; step < 16; step++) {
       const swing = style === "lofi" && step % 2 ? 0.14 : 0;
       const time = bar.at + ((step + swing) * beat) / 4;
+
       playMelody(bar, step, time, melody[(step + (index % 4 === 3 ? 5 : 0)) % 16] ?? -1);
-      if (bar.drums) playRhythm(bar, step, time);
+
+      if (bar.drums) {
+        playRhythm(bar, step, time);
+      }
     }
   }
+
   return toWav(band.left, band.right);
 }
 
 function playChord({ band, style, root, beat, index, at, progress, chord, breakdown }: Bar) {
   const ambient = style === "ambient";
+
   // Ambient chords last two bars and swell.
-  if (ambient && index % 2 !== 0) return;
+  if (ambient && index % 2 !== 0) {
+    return;
+  }
+
   for (const [i, note] of chord.entries()) {
     band.pad({
       at,
@@ -86,20 +97,37 @@ function playChord({ band, style, root, beat, index, at, progress, chord, breakd
 
 function playMelody(bar: Bar, step: number, time: number, degree: number) {
   const { band, style, root, beat, progress, chord, intro } = bar;
-  if (degree < 0 || intro || (style === "techno" && progress <= 0.3)) return;
+
+  if (degree < 0 || intro || (style === "techno" && progress <= 0.3)) {
+    return;
+  }
+
   const level = style === "ambient" ? 0.07 : 0.11;
   const note = root + (chord[degree] ?? 0) + 24;
   const onLeft = step % 4 < 2;
+
   band.pluck(time, note, level, onLeft ? -0.4 : 0.4);
   // The echo comes from the other side.
   band.pluck(time + beat * 0.75, note, level * 0.4, onLeft ? 0.6 : -0.6);
 }
 
 function playRhythm({ band, next, style, root, beat, chord }: Bar, step: number, time: number) {
-  if (hasKick(style, step)) band.kick(time, 0.75);
-  if (style !== "techno" && step % 8 === 4) band.noise(time, 0.22, 16, 0.05); // snare
-  if (style === "house" ? step % 4 === 2 : step % 2 === 0) band.noise(time, 0.09, 60, 0.25); // hat
-  if (style === "techno" && next() < 0.3) band.noise(time, 0.05, 90, -0.4);
+  if (hasKick(style, step)) {
+    band.kick(time, 0.75);
+  }
+
+  if (style !== "techno" && step % 8 === 4) {
+    band.noise(time, 0.22, 16, 0.05);
+  } // snare
+
+  if (style === "house" ? step % 4 === 2 : step % 2 === 0) {
+    band.noise(time, 0.09, 60, 0.25);
+  } // hat
+
+  if (style === "techno" && next() < 0.3) {
+    band.noise(time, 0.05, 90, -0.4);
+  }
+
   if (hasBass(style, step)) {
     band.bass(time, beat * (style === "lofi" ? 1.6 : 0.24), root + (chord[0] ?? 0) - 12, 0.24);
   }
@@ -109,6 +137,9 @@ const hasKick = (style: Style, step: number) =>
   style === "lofi" ? [0, 7, 10].includes(step) : step % 4 === 0;
 
 function hasBass(style: Style, step: number) {
-  if (style === "house") return step % 4 !== 0;
+  if (style === "house") {
+    return step % 4 !== 0;
+  }
+
   return style === "techno" ? step % 4 === 2 : step % 8 === 0;
 }

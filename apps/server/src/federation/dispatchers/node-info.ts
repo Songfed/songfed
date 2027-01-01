@@ -27,6 +27,7 @@ export function serveNodeInfo(federation: Federation<void>, getApp: () => App) {
       .where(and(isNull(tracks.apId), eq(tracks.visibility, "public")));
     const [replies] = await db.select({ n: count() }).from(comments).where(isNull(comments.apId));
     const settings = await getSettings(getApp());
+
     return {
       software: {
         name: brand.slug,

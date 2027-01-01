@@ -12,6 +12,7 @@ export type Remote = Pick<UserRow, "id" | "apId" | "inbox" | "sharedInbox">;
 
 export function toRecipients(people: Remote[]): Recipient[] {
   const unique = new Map(people.map((person) => [person.id, person]));
+
   return [...unique.values()].flatMap(({ apId, inbox, sharedInbox }) =>
     apId && inbox
       ? [
@@ -33,7 +34,11 @@ export async function send(
   orderingKey?: string,
 ) {
   const recipients = toRecipients(people);
-  if (recipients.length === 0) return;
+
+  if (recipients.length === 0) {
+    return;
+  }
+
   await ctx.sendActivity({ identifier: senderId }, recipients, activity, {
     preferSharedInbox: true,
     orderingKey,

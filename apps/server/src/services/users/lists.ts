@@ -32,6 +32,7 @@ async function listRelated(
     .orderBy(desc(table.createdAt), desc(table.id))
     .limit(limit + 1);
   const { items, nextCursor } = paginate(rows, limit, encodeKeyset);
+
   return { items: items.map((row) => toUser(app.config, row.user)), nextCursor };
 }
 
@@ -39,6 +40,7 @@ const accepted = eq(follows.accepted, true);
 
 export async function listFollowers(app: App, ref: string, viewer: ViewerId, page: PageInput) {
   const user = await findUser(app, ref);
+
   return listRelated(app, page, {
     table: follows,
     user: sql`${follows.followerId}`,
@@ -48,6 +50,7 @@ export async function listFollowers(app: App, ref: string, viewer: ViewerId, pag
 
 export async function listFollowing(app: App, ref: string, viewer: ViewerId, page: PageInput) {
   const user = await findUser(app, ref);
+
   return listRelated(app, page, {
     table: follows,
     user: sql`${follows.followeeId}`,
@@ -81,6 +84,7 @@ export const listReactors = (
   page: PageInput,
 ) => {
   const table = kind === "likes" ? likes : reposts;
+
   return listRelated(app, page, {
     table,
     user: sql`${table.userId}`,
@@ -105,6 +109,7 @@ export async function suggestUsers(app: App, viewer: ViewerId, limit: number) {
     )
     .orderBy(desc(users.followerCount), asc(users.createdAt))
     .limit(limit);
+
   return {
     items: await toProfiles(
       app,

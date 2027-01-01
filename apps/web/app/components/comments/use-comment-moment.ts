@@ -29,8 +29,11 @@ export function useCommentMoment({
   const [writing, setWriting] = useState(false);
   /** Set when the writer took the moment off, until they pick another. */
   const [timeless, setTimeless] = useState(false);
+
   useEffect(() => {
-    if (picked !== null) setTimeless(false);
+    if (picked !== null) {
+      setTimeless(false);
+    }
   }, [picked]);
 
   // A moment picked on the waveform holds while it is fresh, and from when writing starts.
@@ -43,9 +46,16 @@ export function useCommentMoment({
   /** Pin the moment when writing starts, so a long comment still lands where it was meant. */
   const startWriting = () => {
     setWriting(true);
-    if (isReply || hasText || timeless || !active) return;
+
+    if (isReply || hasText || timeless || !active) {
+      return;
+    }
+
     const here = player.time.current;
-    if (here > 0 && (picked === null || Math.abs(here - picked) > FRESH)) pick?.(here);
+
+    if (here > 0 && (picked === null || Math.abs(here - picked) > FRESH)) {
+      pick?.(here);
+    }
   };
 
   return {

@@ -18,58 +18,99 @@ import { receiveVideo, removeVideo } from "./videos.ts";
 
 export async function onCreate(app: App, ctx: Ctx, create: Create) {
   const author = await sender(app, ctx, create);
-  if (!author) return;
+
+  if (!author) {
+    return;
+  }
+
   const loaders = { documentLoader: await signedLoader(ctx) };
   const object = await create.getObject(loaders);
+
   if (object instanceof Note && object.replyTargetId) {
     await receiveComment(app, ctx, object, author);
   } else if (object instanceof Video) {
     await receiveVideo(app, object, author, loaders);
   } else if (object instanceof Audio || object instanceof Note) {
     // Take tracks only from people that someone here follows.
-    if (await hasLocalFollower(app, author.id)) await persistTrack(app, object, author, loaders);
+    if (await hasLocalFollower(app, author.id)) {
+      await persistTrack(app, object, author, loaders);
+    }
   }
 }
 
 export async function onUpdate(app: App, ctx: Ctx, update: Update) {
   const author = await sender(app, ctx, update);
-  if (!author) return;
+
+  if (!author) {
+    return;
+  }
+
   const loaders = { documentLoader: await signedLoader(ctx) };
   const object = await update.getObject(loaders);
-  if (!object) return;
+
+  if (!object) {
+    return;
+  }
+
   if (isActor(object)) {
-    if (object.id?.href === author.apId) await persistActor(app, object, loaders);
+    if (object.id?.href === author.apId) {
+      await persistActor(app, object, loaders);
+    }
   } else if (object instanceof Note && object.replyTargetId) {
     await receiveComment(app, ctx, object, author);
   } else if (object instanceof Video) {
     await receiveVideo(app, object, author, loaders);
   } else if ((object instanceof Audio || object instanceof Note) && object.id) {
     const [known] = await app.db.select().from(tracks).where(eq(tracks.apId, object.id.href));
-    if (!known || known.userId !== author.id) return;
+
+    if (!known || known.userId !== author.id) {
+      return;
+    }
+
     // Removing the audio, or making the post private, takes the track away.
-    if (!(await persistTrack(app, object, author, loaders))) await removeTrack(app, known);
+    if (!(await persistTrack(app, object, author, loaders))) {
+      await removeTrack(app, known);
+    }
   }
 }
 
 export async function onDelete(app: App, ctx: Ctx, remove: Delete) {
   const id = remove.objectId?.href;
-  if (!id || !remove.actorId) return;
-  if (await removeVideo(app, id, remove.actorId)) return;
-  const [actor] = await app.db.select().from(users).where(eq(users.apId, remove.actorId.href));
-  if (!actor) return;
-  if (id === actor.apId) {
-    await eraseRemoteUser(app, actor);
+
+  if (!id || !remove.actorId) {
     return;
   }
+
+  if (await removeVideo(app, id, remove.actorId)) {
+    return;
+  }
+
+  const [actor] = await app.db.select().from(users).where(eq(users.apId, remove.actorId.href));
+
+  if (!actor) {
+    return;
+  }
+
+  if (id === actor.apId) {
+    await eraseRemoteUser(app, actor);
+
+    return;
+  }
+
   const [track] = await app.db
     .select(trackColumns)
     .from(tracks)
     .where(and(eq(tracks.apId, id), eq(tracks.userId, actor.id)));
-  if (track) await removeTrack(app, track);
+
+  if (track) {
+    await removeTrack(app, track);
+  }
+
   const [comment] = await app.db
     .select()
     .from(comments)
     .where(and(eq(comments.apId, id), eq(comments.userId, actor.id)));
+
   if (comment) {
     await forward(app, ctx, comment.trackId);
     await removeComment(app, comment);
@@ -78,14 +119,24 @@ export async function onDelete(app: App, ctx: Ctx, remove: Delete) {
 
 async function receiveComment(app: App, ctx: Ctx, note: Note, author: UserRow) {
   const target = await findCommentTarget(app, ctx, note.replyTargetId);
-  if (!target || (await isBlocked(app, author.id, target.owner.id))) return;
+
+  if (!target || (await isBlocked(app, author.id, target.owner.id))) {
+    return;
+  }
+
   const saved = await app.db.transaction(async (tx) => {
     const result = await persistComment(tx, note, author, target);
-    if (result?.created)
+
+    if (result?.created) {
       await notifyAboutComment(app, result.comment, target.owner.id, target.parent?.userId, tx);
+    }
+
     return result;
   });
-  if (saved) await forward(app, ctx, target.track.id);
+
+  if (saved) {
+    await forward(app, ctx, target.track.id);
+  }
 }
 
 /** Passes a comment on a local track to its other remote listeners, who don't follow the author. */
@@ -95,11 +146,19 @@ async function forward(app: App, ctx: Ctx, trackId: string) {
     .from(tracks)
     .innerJoin(users, eq(users.id, tracks.userId))
     .where(eq(tracks.id, trackId));
+
   // Followers don't know an unlisted track, and must not get its address this way.
-  if (!row || row.domain || !row.announcedAt) return;
+  if (!row || row.domain || !row.announcedAt) {
+    return;
+  }
+
   const people = await deliver.remoteFollowers(app, row.ownerId);
   const recipients = deliver.toRecipients(people);
-  if (recipients.length === 0) return;
+
+  if (recipients.length === 0) {
+    return;
+  }
+
   await ctx.forwardActivity({ identifier: row.ownerId }, recipients, {
     skipIfUnsigned: true,
     preferSharedInbox: true,

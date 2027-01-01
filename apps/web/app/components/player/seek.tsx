@@ -10,6 +10,7 @@ export function Seek({ track }: { track: Track }) {
   const duration = known || seconds(track);
   const [drag, setDrag] = useState<number | null>(null);
   const value = drag ?? current;
+
   return (
     <div
       className="seek"
@@ -31,14 +32,23 @@ export function Seek({ track }: { track: Track }) {
         aria-valuetext={t("player.time", { position: spoken(value), duration: spoken(duration) })}
         onChange={(e) => {
           const v = Number(e.target.value);
-          if (drag === null) player.seek(v);
-          else setDrag(v);
+
+          if (drag === null) {
+            player.seek(v);
+          } else {
+            setDrag(v);
+          }
         }}
         onPointerDown={(e) => {
-          if (e.button === 0) setDrag(current);
+          if (e.button === 0) {
+            setDrag(current);
+          }
         }}
         onPointerUp={(e) => {
-          if (drag !== null) player.seek(Number(e.currentTarget.value));
+          if (drag !== null) {
+            player.seek(Number(e.currentTarget.value));
+          }
+
           setDrag(null);
         }}
         onPointerCancel={() => setDrag(null)}

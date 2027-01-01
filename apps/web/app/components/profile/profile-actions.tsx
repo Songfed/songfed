@@ -34,6 +34,7 @@ export function ProfileActions(props: ProfileActionsProps) {
   const { user } = props;
   const { share } = useShare();
   const isSelf = user.viewer?.isSelf;
+
   return (
     <div className="profile-actions">
       {isSelf ? (
@@ -64,6 +65,7 @@ function ProfileMenu({ user, onBlock, onUnblock, onReport }: ProfileActionsProps
   const blocked = user.viewer?.blocking;
   const muted = user.viewer?.muting;
   const { mute, unmute } = useBlock(user);
+
   return (
     <Menu
       label={t("common.more")}
@@ -85,7 +87,10 @@ function ProfileMenu({ user, onBlock, onUnblock, onReport }: ProfileActionsProps
             label: muted ? t("profile.unmute") : t("profile.mute"),
             icon: muted ? <SpeakerSimpleHigh /> : <SpeakerSimpleSlash />,
             onSelect: () => {
-              if (!requireLogin({ to: "mute", name: user.displayName })) return;
+              if (!requireLogin({ to: "mute", name: user.displayName })) {
+                return;
+              }
+
               void (muted ? unmute() : mute());
             },
           },
@@ -94,9 +99,15 @@ function ProfileMenu({ user, onBlock, onUnblock, onReport }: ProfileActionsProps
           icon: <Prohibit />,
           danger: !blocked,
           onSelect: () => {
-            if (!requireLogin({ to: "block", name: user.displayName })) return;
-            if (blocked) onUnblock();
-            else onBlock();
+            if (!requireLogin({ to: "block", name: user.displayName })) {
+              return;
+            }
+
+            if (blocked) {
+              onUnblock();
+            } else {
+              onBlock();
+            }
           },
         },
         !isSelf && {

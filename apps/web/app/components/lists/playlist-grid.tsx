@@ -17,7 +17,11 @@ export function PlaylistGrid({
   empty: ReactNode;
 }) {
   const pages = usePages(first, next);
-  if (!pages.items.length) return empty;
+
+  if (!pages.items.length) {
+    return empty;
+  }
+
   return (
     <>
       <ul className="grid">

@@ -44,6 +44,7 @@ export function Avatar({
       )}
     </span>
   );
+
   return link ? (
     <Link to={user.path} tabIndex={-1} aria-hidden="true" className="avatar-link">
       {face}

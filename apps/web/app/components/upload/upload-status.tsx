@@ -19,6 +19,7 @@ export function UploadStatus({
   const sent = track
     ? t("upload.done")
     : t("upload.sent", { percent: percent(progress), size: bytes(file.size) });
+
   return (
     <div className={cx("upload-status", error && "is-error")} role="status">
       <span className="upload-name">

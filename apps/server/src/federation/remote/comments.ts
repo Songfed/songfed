@@ -18,21 +18,37 @@ export async function findCommentTarget(
   ctx: Ctx,
   target: URL | null,
 ): Promise<CommentTarget | null> {
-  if (!target) return null;
+  if (!target) {
+    return null;
+  }
+
   const local = ctx.parseUri(target);
-  if (local && !(local.type === "object" && isUuid(local.values.id))) return null;
+
+  if (local && !(local.type === "object" && isUuid(local.values.id))) {
+    return null;
+  }
+
   const byId = (table: typeof tracks | typeof comments) =>
     local?.type === "object" ? eq(table.id, local.values.id ?? "") : eq(table.apId, target.href);
   const isAudio = local?.type !== "object" || local.class === Audio;
   const isNote = local?.type !== "object" || local.class === Note;
   let [track] = isAudio ? await app.db.select().from(tracks).where(byId(tracks)) : [];
   let parent: CommentRow | null = null;
+
   if (!track && isNote) {
     parent = (await app.db.select().from(comments).where(byId(comments)))[0] ?? null;
-    if (parent) [track] = await app.db.select().from(tracks).where(eq(tracks.id, parent.trackId));
+
+    if (parent) {
+      [track] = await app.db.select().from(tracks).where(eq(tracks.id, parent.trackId));
+    }
   }
-  if (!track || track.visibility === "private") return null;
+
+  if (!track || track.visibility === "private") {
+    return null;
+  }
+
   const [owner] = await app.db.select().from(users).where(eq(users.id, track.userId));
+
   return owner ? { track, owner, parent } : null;
 }
 
@@ -42,20 +58,36 @@ export async function persistComment(
   author: UserRow,
   target: CommentTarget,
 ): Promise<{ comment: CommentRow; created: boolean } | null> {
-  if (!note.id || !addressing(note) || note.attributionId?.href !== author.apId) return null;
-  if (note.id.host !== new URL(author.apId ?? "").host) return null;
+  if (!note.id || !addressing(note) || note.attributionId?.href !== author.apId) {
+    return null;
+  }
+
+  if (note.id.host !== new URL(author.apId ?? "").host) {
+    return null;
+  }
+
   const content = readComment(text(note.content, 50_000), target.track.durationMs);
-  if (!content.text) return null;
+
+  if (!content.text) {
+    return null;
+  }
+
   const [known] = await db.select().from(comments).where(eq(comments.apId, note.id.href));
+
   if (known) {
-    if (known.userId !== author.id) return null;
+    if (known.userId !== author.id) {
+      return null;
+    }
+
     const [comment] = await db
       .update(comments)
       .set(content)
       .where(eq(comments.id, known.id))
       .returning();
+
     return comment ? { comment, created: false } : null;
   }
+
   const [comment] = await db
     .insert(comments)
     .values({
@@ -69,5 +101,6 @@ export async function persistComment(
     })
     .onConflictDoNothing()
     .returning();
+
   return comment ? { comment, created: true } : null;
 }

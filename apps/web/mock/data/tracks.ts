@@ -12,6 +12,7 @@ export function seedTracks(peaks: (i: number) => number[], origin: string): Trac
     ([u, title, , , secs, genre, tags, description, plays, likes, reposts, hours], i) => {
       const user = users[u]!;
       const slug = slugify(title);
+
       return {
         id: uid(2, i + 1),
         slug,

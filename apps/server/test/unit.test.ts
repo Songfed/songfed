@@ -45,6 +45,7 @@ describe("text", () => {
     const html = cleanHtml(
       '<p onclick="x()">Hi<script>alert(1)</script> <a href="javascript:alert(1)">bad</a> <a href="https://ok.example" onmouseover="x">ok</a><iframe src="//e"></iframe></p>',
     );
+
     expect(html).not.toMatch(/onclick|script|iframe|onmouseover/);
     expect(html).toContain('href="https://ok.example"');
   });
@@ -61,6 +62,7 @@ describe("remote comments", () => {
   it("reads the moment and drops mentions", () => {
     const html =
       '<p><span class="h-card"><a href="https://a.example/@al" class="u-url mention">@<span>al</span></a></span> <a href="https://a.example/@al/x#t=83">1:23</a> big drop</p>';
+
     expect(readComment(html, 200_000)).toEqual({
       timestampMs: 83_000,
       html: "<p>big drop</p>",
@@ -70,6 +72,7 @@ describe("remote comments", () => {
   });
   const mastodon = (words: string) =>
     `<p><span class="h-card" translate="no"><a href="https://a.example/@al" class="u-url mention">@<span>al</span></a></span> ${words}</p>`;
+
   it.each([
     ["1:12 love this", 72_000, "love this"],
     ["0:05 – that intro", 5_000, "that intro"],
@@ -86,6 +89,7 @@ describe("remote comments", () => {
   });
   it("reads the time in a paragraph of its own after the mention", () => {
     const html = `${mastodon("")}<p>1:12 love this</p><p>Really</p>`;
+
     expect(readComment(html, 200_000)).toEqual({
       timestampMs: 72_000,
       html: "<p>love this</p><p>Really</p>",
@@ -95,6 +99,7 @@ describe("remote comments", () => {
   it("keeps a hashtag at the start, which Mastodon also marks as a mention", () => {
     const tag =
       '<a href="https://a.example/tags/bass" class="mention hashtag" rel="tag">#<span>bass</span></a>';
+
     expect(readComment(mastodon(`${tag} is loud`), null).text).toBe("#bass is loud");
   });
   it.each([
@@ -148,8 +153,10 @@ describe("cursors", () => {
       at: new Date("2026-01-02T03:04:05.678Z"),
       id: "0190f3d2-0000-7000-8000-000000000001",
     };
+
     expect(decodeKeyset(encodeKeyset(key))).toEqual(key);
     expect(afterKeyset(undefined, "a", "b")).toBeUndefined();
+
     for (const bad of [
       "x",
       Buffer.from("1.drop table").toString("base64url"),
@@ -163,13 +170,18 @@ describe("cursors", () => {
 describe("limits and passwords", () => {
   it("refuses after the limit and recovers with time", () => {
     const limiter = new RateLimiter(true);
-    for (let i = 0; i < 3; i++) limiter.take("k", 3, 60, 0);
+
+    for (let i = 0; i < 3; i++) {
+      limiter.take("k", 3, 60, 0);
+    }
+
     expect(() => limiter.take("k", 3, 60, 1000)).toThrow(/Too many/);
     expect(() => limiter.take("other", 3, 60, 1000)).not.toThrow();
     expect(() => limiter.take("k", 3, 60, 21_000)).not.toThrow();
   });
   it("checks passwords", async () => {
     const hash = await hashPassword("long enough one");
+
     expect(await verifyPassword(hash, "long enough one")).toBe(true);
     expect(await verifyPassword(hash, "long enough two")).toBe(false);
     expect(await verifyPassword(undefined, "anything")).toBe(false);
@@ -180,10 +192,12 @@ describe("waveform", () => {
   it("scales to 0 to 100 at any length", () => {
     for (const length of [1, 37, 500, 12_345]) {
       const wave = toWaveform(Array.from({ length }, (_, i) => i + 1));
+
       expect(wave).toHaveLength(500);
       expect(Math.max(...wave)).toBe(100);
       expect(Math.min(...wave)).toBeGreaterThanOrEqual(0);
     }
+
     expect(toWaveform([0, 0])).toEqual(Array(500).fill(0));
   });
 });
@@ -203,6 +217,7 @@ describe("requests to other servers", () => {
     ]) {
       expect(isPublicAddress(address), address).toBe(false);
     }
+
     expect(isPublicAddress("93.184.216.34")).toBe(true);
   });
   it("doesn't download from this machine, by address or by name", async () => {
@@ -211,9 +226,11 @@ describe("requests to other servers", () => {
       hits++;
       response.end("secret");
     });
+
     await new Promise<void>((resolve) => local.listen(0, resolve));
     const { port } = local.address() as AddressInfo;
     const config = loadConfig({});
+
     for (const url of [
       `http://127.0.0.1:${port}/`,
       `http://localhost:${port}/`,
@@ -222,6 +239,7 @@ describe("requests to other servers", () => {
     ]) {
       await expect(downloadRemote(config, url, "/tmp/never", 1000)).rejects.toThrow();
     }
+
     expect(hits).toBe(0);
     local.close();
   });
@@ -231,9 +249,11 @@ describe("storage", () => {
   it("keeps local files inside its folder", async () => {
     const dir = await mkdtemp(join(tmpdir(), "test-store-"));
     const storage: Storage = new LocalStorage(dir);
+
     await storage.putBytes("images/a.jpg", Buffer.from("0123456789"), "image/jpeg");
     expect(await storage.size("images/a.jpg")).toBe(10);
     const part = await storage.read("images/a.jpg", { start: 2, end: 4 });
+
     expect(Buffer.concat(await part.toArray()).toString()).toBe("234");
     await storage.delete("images/a.jpg");
     await storage.delete("images/a.jpg");
@@ -249,21 +269,34 @@ describe("storage", () => {
     const s3 = createServer(async (request, response) => {
       const key = new URL(request.url ?? "", "http://x").pathname;
       const chunks: Buffer[] = [];
-      for await (const chunk of request) chunks.push(chunk as Buffer);
+
+      for await (const chunk of request) {
+        chunks.push(chunk as Buffer);
+      }
+
       const file = files.get(key);
-      if (request.method === "PUT") files.set(key, Buffer.concat(chunks));
-      else if (request.method === "DELETE") files.delete(key);
-      else if (key.replace(/\/$/, "") === "/bucket") response.statusCode = 200;
-      else if (!file) response.statusCode = 404;
-      else {
+
+      if (request.method === "PUT") {
+        files.set(key, Buffer.concat(chunks));
+      } else if (request.method === "DELETE") {
+        files.delete(key);
+      } else if (key.replace(/\/$/, "") === "/bucket") {
+        response.statusCode = 200;
+      } else if (!file) {
+        response.statusCode = 404;
+      } else {
         const [, from, to] = /bytes=(\d+)-(\d+)/.exec(request.headers.range ?? "") ?? [];
         const body = from ? file.subarray(Number(from), Number(to) + 1) : file;
+
         response.statusCode = from ? 206 : 200;
         response.setHeader("content-length", body.length);
+
         return response.end(request.method === "HEAD" ? undefined : body);
       }
+
       response.end();
     });
+
     await new Promise<void>((resolve) => s3.listen(0, "127.0.0.1", resolve));
     const { port } = s3.address() as AddressInfo;
     const dir = await mkdtemp(join(tmpdir(), "test-s3-"));
@@ -274,6 +307,7 @@ describe("storage", () => {
       S3_SECRET_ACCESS_KEY: "s",
     };
     const storage = new S3Storage(loadConfig(env), "bucket");
+
     await storage.check();
     await writeFile(join(dir, "in"), "hello world");
     await storage.putFile("tracks/a.mp3", join(dir, "in"), "audio/mpeg");
@@ -281,6 +315,7 @@ describe("storage", () => {
     expect(await storage.size("tracks/a.mp3")).toBe(11);
     expect(await storage.size("nope")).toBeNull();
     const part = await storage.read("tracks/a.mp3", { start: 6, end: 10 });
+
     expect(Buffer.concat(await part.toArray()).toString()).toBe("world");
     await storage.download("tracks/a.mp3", join(dir, "out"));
     expect(await readFile(join(dir, "out"), "utf8")).toBe("hello world");
@@ -311,6 +346,7 @@ describe("contract", () => {
   it("has a handler for every endpoint and no two alike", () => {
     expect(Object.keys(handlers).sort()).toEqual(Object.keys(endpoints).sort());
     const routes = Object.values(endpoints).map((e) => `${e.method} ${e.path}`);
+
     expect(new Set(routes).size).toBe(routes.length);
   });
 });

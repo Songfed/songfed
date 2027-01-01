@@ -25,9 +25,15 @@ function useFlag(
   const count = Math.max(0, loadedCount + Number(on) - Number(loaded));
   const toggle = async () => {
     const to = kind === "repost" ? "repost" : "like";
-    if (!requireLogin({ to, name: title }, { kind, id }, page)) return;
+
+    if (!requireLogin({ to, name: title }, { kind, id }, page)) {
+      return;
+    }
+
     const before = flags.get(key);
+
     flags.set(key, !on);
+
     try {
       await flagCalls[kind][on ? "off" : "on"]({ params: { id } });
     } catch (err) {
@@ -35,6 +41,7 @@ function useFlag(
       toastError(err);
     }
   };
+
   return { on, count, toggle };
 }
 

@@ -26,6 +26,7 @@ export const ErrorBoundary = ({ error }: Route.ErrorBoundaryProps) => (
 export default function EmbeddedPlaylist({ loaderData: playlist }: Route.ComponentProps) {
   const current = usePlayer((s) => s.queue[s.index]?.id);
   const { tracks } = playlist;
+
   return (
     <EmbedPlayer
       title={playlist.title}

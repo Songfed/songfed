@@ -28,6 +28,7 @@ export function TitleField({ value, error }: { value?: string; error?: string })
 /** The last part of the track's address. */
 export function SlugField({ track, error }: { track: Track; error?: string }) {
   const host = useRoot()?.origin.replace(/^https?:\/\//, "");
+
   return (
     <Field
       label={t("trackForm.link")}
@@ -51,6 +52,7 @@ export function SlugField({ track, error }: { track: Track; error?: string }) {
 export function GenreAndTags({ track, errors }: { track: Track | null; errors: FieldErrors }) {
   // The server names a single wrong tag "tags.0", "tags.1" and so on.
   const tagError = errors.tags ?? Object.entries(errors).find(([k]) => k.startsWith("tags."))?.[1];
+
   return (
     <>
       <div className="row-2">

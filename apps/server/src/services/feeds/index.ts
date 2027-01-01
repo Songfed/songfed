@@ -18,7 +18,11 @@ const listed = listedTrack(null);
 /** People from other servers have their feed there, if their server makes one. */
 async function findLocalUser(app: App, ref: string) {
   const user = await findUser(app, ref);
-  if (user.domain !== null) throw notFound("feed");
+
+  if (user.domain !== null) {
+    throw notFound("feed");
+  }
+
   return user;
 }
 
@@ -33,6 +37,7 @@ export async function getUserFeed(app: App, ref: string) {
     .limit(MAX_ITEMS);
   const name = user.displayName || user.username;
   const link = app.config.origin + userPath(user);
+
   return toRss(
     {
       title: name,
@@ -59,7 +64,11 @@ export async function getPlaylistFeed(app: App, ref: string, slug: string) {
         eq(playlists.visibility, "public"),
       ),
     );
-  if (!playlist) throw notFound("feed");
+
+  if (!playlist) {
+    throw notFound("feed");
+  }
+
   const rows = await app.db
     .select(trackWithUser)
     .from(playlistTracks)
@@ -69,6 +78,7 @@ export async function getPlaylistFeed(app: App, ref: string, slug: string) {
     .orderBy(asc(playlistTracks.position));
   const link = `${app.config.origin}${userPath(user)}/sets/${encodeURIComponent(playlist.slug)}`;
   const artwork = playlist.artwork ?? rows.find(({ track }) => track.artwork)?.track.artwork;
+
   return toRss(
     {
       title: playlist.title,

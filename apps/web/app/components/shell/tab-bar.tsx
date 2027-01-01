@@ -8,6 +8,7 @@ import { toFeed, toLibrary } from "./sign-in-links";
 
 export function TabBar() {
   const me = useMe();
+
   return (
     <nav className="tabs-bar" aria-label={t("nav.sections")}>
       <NavLink to="/" end>

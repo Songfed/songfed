@@ -9,9 +9,14 @@ import { fragment, send } from "./send.ts";
 
 export async function updateActor(app: App, userId: string) {
   const user = await getUser(app, userId);
-  if (!user) return;
+
+  if (!user) {
+    return;
+  }
+
   const ctx = createContext(app);
   const actor = ctx.getActorUri(userId);
+
   await send(
     ctx,
     userId,
@@ -36,6 +41,7 @@ export async function deleteActor(app: App, userId: string) {
       select distinct on (coalesce(u.shared_inbox, u.inbox)) u.id from ${users} u
       where u.domain is not null and u.suspended_at is null and u.deleted_at is null and u.inbox is not null)`,
   );
+
   await send(
     ctx,
     userId,

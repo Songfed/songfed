@@ -16,6 +16,7 @@ export function connect(url: string, max: number) {
       idle_in_transaction_session_timeout: 60_000,
     },
   });
+
   return { client, db: drizzle(client, { schema }) };
 }
 
@@ -25,6 +26,7 @@ export type Tx = Db | Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 export async function runMigrations(url: string) {
   const client = postgres(url, { max: 1, onnotice: () => {} });
+
   try {
     // Several instances may start at once; let one migrate at a time.
     await client`select pg_advisory_lock(727274)`;

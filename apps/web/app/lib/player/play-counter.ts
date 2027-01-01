@@ -30,10 +30,21 @@ export class PlayCounter {
   /** The track played on to this position. */
   playedTo(at: number, track: Track | null) {
     const step = at - this.lastTick;
-    if (step > 0 && step < 2) this.listened += step;
+
+    if (step > 0 && step < 2) {
+      this.listened += step;
+    }
+
     this.lastTick = at;
-    if (!track || this.counted) return;
-    if (this.listened < Math.min(HEARD, (seconds(track) || 10) / 2)) return;
+
+    if (!track || this.counted) {
+      return;
+    }
+
+    if (this.listened < Math.min(HEARD, (seconds(track) || 10) / 2)) {
+      return;
+    }
+
     this.counted = true;
     this.report(track.id);
   }

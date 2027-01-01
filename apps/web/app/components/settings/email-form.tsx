@@ -19,6 +19,7 @@ export function EmailForm({ me }: { me: Me }) {
     await revalidate();
     toast(emailEnabled ? t("settings.email.check") : t("settings.email.changed"));
   });
+
   return (
     <>
       <p className="account-email">
@@ -41,13 +42,20 @@ export function EmailForm({ me }: { me: Me }) {
 }
 
 function Confirmation({ me, emailEnabled }: { me: Me; emailEnabled: boolean }) {
-  if (me.emailVerified) return <span className="note">{t("settings.email.confirmed")}</span>;
-  if (!emailEnabled) return null;
+  if (me.emailVerified) {
+    return <span className="note">{t("settings.email.confirmed")}</span>;
+  }
+
+  if (!emailEnabled) {
+    return null;
+  }
+
   const resend = () =>
     api
       .resendVerification()
       .then(() => toast(t("settings.email.sent")))
       .catch(toastError);
+
   return (
     <>
       <span className="note">{t("settings.email.notConfirmed")}</span>{" "}

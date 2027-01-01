@@ -27,8 +27,10 @@ const convert = (tree: Tree): Tree =>
     ]),
   );
 
-if (process.argv.includes("--remove")) rmSync(file, { force: true });
-else {
+if (process.argv.includes("--remove")) {
+  rmSync(file, { force: true });
+} else {
   const english = JSON.parse(readFileSync(join(dir, "en.json"), "utf8")) as Tree;
+
   writeFileSync(file, JSON.stringify(convert(english), null, 2));
 }

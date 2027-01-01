@@ -11,7 +11,10 @@ export function LanguagePicker() {
   const me = useMe();
   const { language: mainLanguage } = useInstance()!;
   const { revalidate } = useRevalidator();
-  if (!me || languages.length < 2) return null;
+
+  if (!me || languages.length < 2) {
+    return null;
+  }
 
   const choose = async (choice: string | null) => {
     try {
@@ -23,6 +26,7 @@ export function LanguagePicker() {
       toastError(err);
     }
   };
+
   return (
     <Field label={t("language.label")} hint={t("language.hint")}>
       {(field) => (

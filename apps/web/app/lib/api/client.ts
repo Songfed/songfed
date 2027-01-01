@@ -32,10 +32,23 @@ export function toApiError(status: number, body: unknown): ApiError {
       error?: { code?: ErrorCode; message?: string; fields?: Record<string, string> };
     } | null
   )?.error;
-  if (e?.message) return new ApiError(status, e.code ?? "internal", e.message, e.fields);
-  if (status === 0) return new ApiError(0, "offline", t("connection.offline"));
-  if (status === 429) return new ApiError(status, "rate_limited", t("connection.tooMany"));
-  if (status === 413) return new ApiError(status, "payload_too_large", t("connection.tooLarge"));
+
+  if (e?.message) {
+    return new ApiError(status, e.code ?? "internal", e.message, e.fields);
+  }
+
+  if (status === 0) {
+    return new ApiError(0, "offline", t("connection.offline"));
+  }
+
+  if (status === 429) {
+    return new ApiError(status, "rate_limited", t("connection.tooMany"));
+  }
+
+  if (status === 413) {
+    return new ApiError(status, "payload_too_large", t("connection.tooLarge"));
+  }
+
   return new ApiError(status, "internal", t("connection.broken"));
 }
 
@@ -48,8 +61,13 @@ export function endpointUrl(
     encodeURIComponent(String((input.params as Record<string, unknown>)?.[key] ?? "")),
   );
   const query = new URLSearchParams();
-  for (const [k, v] of Object.entries(input.query ?? {}))
-    if (v !== undefined && v !== null && v !== "") query.set(k, String(v));
+
+  for (const [k, v] of Object.entries(input.query ?? {})) {
+    if (v !== undefined && v !== null && v !== "") {
+      query.set(k, String(v));
+    }
+  }
+
   return `${base}${PREFIX}${path}${query.size ? `?${query}` : ""}`;
 }
 
@@ -67,15 +85,19 @@ export function createApi(
       ...options.headers,
     };
     let body: BodyInit | undefined;
+
     if (kind === "file" && input.file) {
       headers["content-type"] = input.file.type || "application/octet-stream";
       body = input.file;
     }
+
     if (kind === "json") {
       headers["content-type"] = "application/json";
       body = JSON.stringify(input.body ?? {});
     }
+
     let res: Response;
+
     try {
       res = await fetch(endpointUrl(name, input, config.base), {
         method,
@@ -88,15 +110,30 @@ export function createApi(
           options.signal ?? (config.timeout ? AbortSignal.timeout(config.timeout) : undefined),
       });
     } catch (err) {
-      if ((err as Error).name === "AbortError") throw err;
+      if ((err as Error).name === "AbortError") {
+        throw err;
+      }
+
       throw toApiError(0, null);
     }
-    if (res.status === 204) return undefined;
+
+    if (res.status === 204) {
+      return undefined;
+    }
+
     const data: unknown = await res.json().catch(() => null);
-    if (!res.ok) throw toApiError(res.status, data);
-    if (data === null) throw toApiError(502, null);
+
+    if (!res.ok) {
+      throw toApiError(res.status, data);
+    }
+
+    if (data === null) {
+      throw toApiError(502, null);
+    }
+
     return data;
   };
+
   return new Proxy({} as Client, {
     get: (_, name) =>
       typeof name === "string" && name in table
@@ -116,12 +153,15 @@ export function uploadAudio(
 ): Promise<Track> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
+
     xhr.open("POST", endpointUrl("uploadTrack", { query: { filename: file.name.slice(-255) } }));
     xhr.responseType = "json";
     xhr.setRequestHeader("accept", "application/json");
     xhr.setRequestHeader("content-type", file.type || "application/octet-stream");
     xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable) onProgress(e.loaded / e.total);
+      if (e.lengthComputable) {
+        onProgress(e.loaded / e.total);
+      }
     };
     xhr.onload = () =>
       xhr.status < 300 && xhr.response

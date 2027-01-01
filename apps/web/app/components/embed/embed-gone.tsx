@@ -7,6 +7,7 @@ import { OutLink } from "./out-link";
 /** In place of the player when a track was deleted or made private, or the server has a problem. */
 export function EmbedGone({ missing }: { missing: boolean }) {
   const server = useInstance()?.name ?? "";
+
   return (
     <main className="embed embed-gone">
       <ServerMark />

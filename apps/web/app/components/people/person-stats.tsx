@@ -8,6 +8,7 @@ import { useFollow } from "~/lib/social";
 export function PersonStats({ user }: { user: Profile }) {
   const { followers } = useFollow(user);
   const { tracks } = user.counts;
+
   return (
     <span className="mini-stats">
       <span>

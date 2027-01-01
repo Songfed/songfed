@@ -29,6 +29,7 @@ const followers = async () =>
 
 it("forgets someone only when their own address is gone too, not just an inbox", async () => {
   const actor = `${server.origin}/ap/users/${alice.me.id}`;
+
   await mastodon.post(`${actor}/inbox`, mastodon.activity("Follow", actor));
   await until("the follower", async () => (await followers()) === 1);
 

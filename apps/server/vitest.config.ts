@@ -4,7 +4,9 @@ import ffmpeg from "@ffmpeg-installer/ffmpeg";
 import ffprobe from "@ffprobe-installer/ffprobe";
 import { defineConfig } from "vitest/config";
 
-for (const { path } of [ffmpeg, ffprobe]) chmodSync(path, 0o755);
+for (const { path } of [ffmpeg, ffprobe]) {
+  chmodSync(path, 0o755);
+}
 
 export default defineConfig({
   test: {

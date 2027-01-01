@@ -23,6 +23,7 @@ function EmbedTrack({
 }) {
   const status = useTrackStatus(track.id);
   const on = status === "playing" || status === "loading";
+
   return (
     <li>
       <button

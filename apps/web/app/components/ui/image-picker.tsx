@@ -30,12 +30,16 @@ export function ImagePicker({
   const [preview, setPreview] = useState<string | null>(null);
   const [error, setError] = useState<string>();
   const input = useRef<HTMLInputElement>(null);
+
   useEffect(
     () => () => {
-      if (preview) URL.revokeObjectURL(preview);
+      if (preview) {
+        URL.revokeObjectURL(preview);
+      }
     },
     [preview],
   );
+
   return (
     <div className={round ? "picker is-round" : "picker"}>
       <button
@@ -60,10 +64,17 @@ export function ImagePicker({
         accept={(accept ?? limits.imageTypes).join(",")}
         onChange={(e) => {
           const f = e.target.files?.[0];
+
           e.target.value = "";
-          if (!f) return;
-          if (f.size > limits.imageBytes)
+
+          if (!f) {
+            return;
+          }
+
+          if (f.size > limits.imageBytes) {
             return setError(t("image.tooLarge", { size: bytes(limits.imageBytes) }));
+          }
+
           setError(undefined);
           setPreview(URL.createObjectURL(f));
           onPick(f);

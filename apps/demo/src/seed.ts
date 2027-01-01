@@ -133,6 +133,7 @@ const blob = (data: Buffer, type: string) => new Blob([new Uint8Array(data)], { 
 /** A client with its own cookie, like a browser. */
 function connect(origin: string): Client {
   let cookie = "";
+
   return createClient({
     baseUrl: origin,
     fetch: async (url, init) => {
@@ -140,7 +141,11 @@ function connect(origin: string): Client {
         ...init,
         headers: { ...(init?.headers as Record<string, string>), cookie },
       });
-      for (const set of response.headers.getSetCookie()) cookie = set.split(";")[0] ?? "";
+
+      for (const set of response.headers.getSetCookie()) {
+        cookie = set.split(";")[0] ?? "";
+      }
+
       return response;
     },
   });
@@ -152,14 +157,20 @@ export async function until<T>(
 ): Promise<T> {
   for (const end = Date.now() + seconds * 1000; Date.now() < end;) {
     const value = await ask().catch(() => null);
-    if (value) return value;
+
+    if (value) {
+      return value;
+    }
+
     await new Promise((resolve) => setTimeout(resolve, 300));
   }
+
   throw new Error("The demo content took too long to load");
 }
 
 async function addArtist(origin: string, artist: Artist) {
   const api = connect(origin);
+
   await api.register({
     body: {
       username: artist.username,
@@ -170,19 +181,23 @@ async function addArtist(origin: string, artist: Artist) {
   });
   await api.updateMe({ body: { bio: artist.bio, location: artist.location } });
   const tracks: Track[] = [];
+
   for (const { title, recipe, details } of artist.songs) {
     const { id } = await api.uploadTrack({
       query: { filename: `${title}.wav` },
       file: blob(render(recipe), "audio/wav"),
     });
+
     await api.updateTrack({ params: { id }, body: { title, slug: undefined, ...details } });
     tracks.push(
       await until(async () => {
         const track = await api.getTrack({ params: { id } });
+
         return track.state === "ready" && track;
       }),
     );
   }
+
   return { api, tracks };
 }
 
@@ -190,24 +205,40 @@ async function addArtist(origin: string, artist: Artist) {
 export async function seed(here: string, there: string | null, log: (line: string) => void) {
   log("Adding demo content (about a minute, only the first time)");
   const people: Record<string, Awaited<ReturnType<typeof addArtist>>> = {};
-  for (const artist of HERE) people[artist.username] = await addArtist(here, artist);
-  for (const artist of there ? THERE : [])
+
+  for (const artist of HERE) {
+    people[artist.username] = await addArtist(here, artist);
+  }
+
+  for (const artist of there ? THERE : []) {
     people[artist.username] = await addArtist(there ?? "", artist);
+  }
 
   const { demo, mara_vey: mara, fieldnotes, kilnhaus, nocturne } = people;
-  if (!demo || !mara || !fieldnotes || !kilnhaus) throw new Error("missing people");
-  for (const ref of ["mara_vey", "fieldnotes", "kilnhaus"])
+
+  if (!demo || !mara || !fieldnotes || !kilnhaus) {
+    throw new Error("missing people");
+  }
+
+  for (const ref of ["mara_vey", "fieldnotes", "kilnhaus"]) {
     await demo.api.follow({ params: { ref } });
-  for (const person of [mara, fieldnotes, kilnhaus])
+  }
+
+  for (const person of [mara, fieldnotes, kilnhaus]) {
     await person.api.follow({ params: { ref: "demo" } });
+  }
+
   await kilnhaus.api.follow({ params: { ref: "mara_vey" } });
 
   const [harbour, second] = mara.tracks;
   const [fog, tide] = fieldnotes.tracks;
   const [pressure] = kilnhaus.tracks;
   const [first] = demo.tracks;
-  if (!harbour || !second || !fog || !tide || !pressure || !first)
+
+  if (!harbour || !second || !fog || !tide || !pressure || !first) {
     throw new Error("missing tracks");
+  }
+
   const comment = (
     who: typeof demo,
     track: Track,
@@ -220,19 +251,24 @@ export async function seed(here: string, there: string | null, log: (line: strin
       body: { text, timestampMs: seconds === null ? null : seconds * 1000, parentId },
     });
   const question = await comment(kilnhaus, harbour, "That bass coming in here. What is it?", 12);
+
   await comment(mara, harbour, "Two sine waves and a lot of patience.", null, question.id);
   await comment(fieldnotes, harbour, "Played this three times on the bus.", 41);
   await comment(mara, fog, "I can hear the cold.", 25);
   await comment(mara, first, "Lovely start. Keep the hiss.", 8);
   await comment(demo, pressure, "My neighbours have opinions about this part.", 33);
+
   for (const [who, tracks] of [
     [demo, [harbour, fog]],
     [fieldnotes, [harbour, first]],
     [kilnhaus, [harbour, second, first]],
     [mara, [fog, pressure]],
   ] as const) {
-    for (const track of tracks) await who.api.like({ params: { id: track.id } });
+    for (const track of tracks) {
+      await who.api.like({ params: { id: track.id } });
+    }
   }
+
   await fieldnotes.api.repost({ params: { id: harbour.id } });
   await mara.api.repost({ params: { id: tide.id } });
   await demo.api.createPlaylist({
@@ -248,12 +284,15 @@ export async function seed(here: string, there: string | null, log: (line: strin
   if (there && nocturne) {
     log("Connecting the two servers over ActivityPub");
     const remote = `nocturne@${new URL(there).host}`;
+
     await demo.api.resolve({ query: { q: `@${remote}` } });
     await demo.api.follow({ params: { ref: remote } });
     const copy = await until(async () => {
       const { items } = await demo.api.listUserTracks({ params: { ref: remote } });
+
       return items.length === 2 && items[0];
     });
+
     await demo.api.like({ params: { id: copy.id } });
     await comment(demo, copy, "Hello from the other server!", 5);
     await nocturne.api.resolve({ query: { q: `@mara_vey@${new URL(here).host}` } });

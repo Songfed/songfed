@@ -10,6 +10,7 @@ import { AccountMenu } from "./account-menu";
 /** The right side of the header for people who are signed in. */
 export function MemberSide({ me }: { me: Me }) {
   const unread = useUnread();
+
   return (
     <>
       <NavLink to="/upload" className="top-link" aria-label={t("nav.upload")}>

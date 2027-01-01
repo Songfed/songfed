@@ -11,5 +11,6 @@ export function useCopied(field: RefObject<HTMLTextAreaElement | HTMLInputElemen
       field.current?.select(); // Ready to copy by hand.
     }
   };
+
   return { copied, copy, reset: () => setCopied(false) };
 }

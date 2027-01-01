@@ -27,8 +27,13 @@ const looks: Record<FollowState, { label: TextKey; icon: React.ReactNode; descri
 export function FollowButton({ user, size = "sm" }: { user: Profile; size?: "sm" | "md" }) {
   const { state, toggle } = useFollow(user);
   const [busy, setBusy] = useState(false);
-  if (user.viewer?.isSelf || user.viewer?.blocking) return null;
+
+  if (user.viewer?.isSelf || user.viewer?.blocking) {
+    return null;
+  }
+
   const { label, icon, describe } = looks[state];
+
   return (
     <Button
       size={size}

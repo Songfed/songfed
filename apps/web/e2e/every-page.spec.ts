@@ -51,11 +51,15 @@ for (const [path, who] of pages) {
     page,
     signIn,
   }) => {
-    if (who) await signIn(who);
+    if (who) {
+      await signIn(who);
+    }
+
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
       await open(page, path);
       const { violations } = await new AxeBuilder({ page }).analyze();
+
       expect(
         violations.map(
           (v) =>
@@ -66,6 +70,7 @@ for (const [path, who] of pages) {
         ),
       ).toEqual([]);
     }
+
     for (const width of [320, 390, 768, 1024, 1600]) {
       await page.setViewportSize({ width, height: 800 });
       expect(
@@ -73,6 +78,7 @@ for (const [path, who] of pages) {
         `overflow at ${width}`,
       ).toBeLessThanOrEqual(0);
     }
+
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   });
 }

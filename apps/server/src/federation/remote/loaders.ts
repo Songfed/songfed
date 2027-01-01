@@ -27,13 +27,20 @@ export async function signedLoader(
   const signed = await ctx.getDocumentLoader({ identifier: INSTANCE_ACTOR_ID });
   const end = Date.now() + seconds * 1000;
   let left = requests;
+
   return async (url, options) => {
-    if (left-- <= 0 || Date.now() > end) throw new Error(`Asked for too much before ${url}`);
+    if (left-- <= 0 || Date.now() > end) {
+      throw new Error(`Asked for too much before ${url}`);
+    }
+
     try {
       return await signed(url, options);
     } catch (error) {
       // Fedify signs without the query, so Funkwhale refuses pages that have one but shows them unsigned.
-      if (![401, 403].includes(failedStatus(error)) || !new URL(url).search) throw error;
+      if (![401, 403].includes(failedStatus(error)) || !new URL(url).search) {
+        throw error;
+      }
+
       return ctx.documentLoader(url, options);
     }
   };

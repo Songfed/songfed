@@ -16,14 +16,21 @@ export const loader = ({ request }: Route.LoaderArgs) =>
       .trim()
       .replace(/^acct:/, "")
       .slice(0, 1000);
-    if (!q) throw redirect("/");
+
+    if (!q) {
+      throw redirect("/");
+    }
+
     const found = await serverApi(request)
       .resolve({ query: { q } })
       .catch((err: unknown) => {
         // The search page says what is wrong, and lets them try again.
-        if (err instanceof ApiError && err.status !== 401)
+        if (err instanceof ApiError && err.status !== 401) {
           throw redirect(`/search?q=${encodeURIComponent(q)}`);
+        }
+
         throw err;
       });
+
     throw redirect(found.type === "user" ? found.user.path : found.track.path);
   });

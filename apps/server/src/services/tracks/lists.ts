@@ -33,6 +33,7 @@ export async function listUserTracks(
     .orderBy(desc(at), desc(tracks.id))
     .limit(limit + 1);
   const { items, nextCursor } = paginate(rows, limit, encodeKeyset);
+
   return { items: await toTracks(app, items, viewer), nextCursor };
 }
 
@@ -60,5 +61,6 @@ export async function listReacted(
     .orderBy(desc(table.createdAt), desc(table.id))
     .limit(limit + 1);
   const { items, nextCursor } = paginate(rows, limit, encodeKeyset);
+
   return { items: await toTracks(app, items, viewer), nextCursor };
 }

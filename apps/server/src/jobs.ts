@@ -85,7 +85,10 @@ export class Jobs {
         runAt: new Date(Date.now() + (options.delaySeconds ?? 0) * 1000),
       })
       .onConflictDoNothing();
-    for (const wake of this.#wakers) wake();
+
+    for (const wake of this.#wakers) {
+      wake();
+    }
   }
 
   /**
@@ -98,6 +101,7 @@ export class Jobs {
     everyMs: number,
   ) {
     const start = Date.now();
+
     for (let i = 0; i < items.length; i += 1000) {
       await this.#db
         .insert(jobs)
@@ -111,7 +115,10 @@ export class Jobs {
         )
         .onConflictDoNothing();
     }
-    for (const wake of this.#wakers) wake();
+
+    for (const wake of this.#wakers) {
+      wake();
+    }
   }
 
   /** Forgets jobs that failed for good two weeks ago. */
@@ -128,6 +135,7 @@ export class Jobs {
     const quick = (Object.keys(ATTEMPTS) as JobType[]).filter(
       (type) => ![...UPLOADS, ...WAVEFORMS, ...BACKFILLS, ...IMPORTS].includes(type),
     );
+
     this.#loops = [
       ...Array.from({ length: uploadsAtOnce }, () => this.#loop(UPLOADS)),
       this.#loop(WAVEFORMS),
@@ -140,7 +148,11 @@ export class Jobs {
   /** Waits for running jobs, up to a limit; unfinished ones run again later. */
   async stop(timeoutMs = 20_000) {
     this.#stopping = true;
-    for (const wake of this.#wakers) wake();
+
+    for (const wake of this.#wakers) {
+      wake();
+    }
+
     await Promise.race([
       Promise.all(this.#loops),
       new Promise((r) => setTimeout(r, timeoutMs).unref()),
@@ -166,25 +178,34 @@ export class Jobs {
         order by run_at limit 1 for update skip locked
       )
       returning id, type, payload, attempts`);
-    if (!job) return false;
+
+    if (!job) {
+      return false;
+    }
+
     const mine = and(eq(jobs.id, job.id), eq(jobs.attempts, job.attempts));
     const renew = setInterval(() => {
       const runAt = new Date(Date.now() + LEASE_SECONDS * 1000);
+
       this.#db
         .update(jobs)
         .set({ runAt })
         .where(and(mine, isNull(jobs.failedAt)))
         .catch((err) => this.#log.warn({ err, job: job.type }, "could not renew a job's lease"));
     }, 30_000).unref();
+
     try {
       // More attempts than allowed means that it took the whole process down each time.
-      if (job.attempts > ATTEMPTS[job.type])
+      if (job.attempts > ATTEMPTS[job.type]) {
         throw new Error("The worker stopped during every attempt");
+      }
+
       await this.#handlers?.[job.type](job.payload);
       await this.#db.delete(jobs).where(mine);
     } catch (error) {
       clearInterval(renew); // or it could undo the time set below
       const final = job.attempts >= ATTEMPTS[job.type];
+
       this.#log.warn({ err: error, job: job.type, attempt: job.attempts, final }, "job failed");
       await this.#db
         .update(jobs)
@@ -194,10 +215,14 @@ export class Jobs {
           ...(final ? { failedAt: new Date(), dedupeKey: null } : {}),
         })
         .where(and(mine, isNull(jobs.failedAt)));
-      if (final) await this.#giveUp[job.type]?.(job.payload);
+
+      if (final) {
+        await this.#giveUp[job.type]?.(job.payload);
+      }
     } finally {
       clearInterval(renew);
     }
+
     return true;
   }
 
@@ -205,8 +230,10 @@ export class Jobs {
     while (!this.#stopping) {
       const worked = await this.runOne(types).catch((error) => {
         this.#log.error({ err: error }, "could not read the job queue");
+
         return false;
       });
+
       if (!worked && !this.#stopping) {
         await new Promise<void>((resolve) => {
           const wake = () => {
@@ -215,6 +242,7 @@ export class Jobs {
             resolve();
           };
           const timer = setTimeout(wake, 2000);
+
           this.#wakers.add(wake);
         });
       }

@@ -8,6 +8,8 @@ const run = (...args) =>
   }).status === 0;
 
 const ok = run("--filter", "@app/i18n", "pseudo") && run("build") && run("test:e2e", "languages");
+
 run("--filter", "@app/i18n", "pseudo", "--remove");
 const cleaned = run("build");
+
 process.exit(ok && cleaned ? 0 : 1);

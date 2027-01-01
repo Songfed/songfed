@@ -33,10 +33,17 @@ export async function createComment(
   owner: UserRow,
   parent?: CommentRow,
 ) {
-  if (track.visibility === "private") return;
+  if (track.visibility === "private") {
+    return;
+  }
+
   const user = await getUser(app, comment.userId);
   const parentUser = parent && (await getUser(app, parent.userId));
-  if (!user) return;
+
+  if (!user) {
+    return;
+  }
+
   const ctx = createContext(app);
   const object = toNote(app, ctx, {
     comment,
@@ -45,6 +52,7 @@ export async function createComment(
     owner,
     parent: parent && parentUser ? { comment: parent, user: parentUser } : null,
   });
+
   await send(
     ctx,
     user.id,
@@ -67,7 +75,11 @@ export async function deleteComment(app: App, comment: CommentRow) {
     .from(tracks)
     .innerJoin(users, eq(users.id, tracks.userId))
     .where(eq(tracks.id, comment.trackId));
-  if (!row) return;
+
+  if (!row) {
+    return;
+  }
+
   const [parent] = comment.parentId
     ? await app.db.select().from(comments).where(eq(comments.id, comment.parentId))
     : [];
@@ -78,11 +90,13 @@ export async function deleteComment(app: App, comment: CommentRow) {
     row.owner,
     parent && (await getUser(app, parent.userId)),
   );
+
   await sendDelete(createContext(app), comment, people);
 }
 
 async function sendDelete(ctx: Ctx, comment: { id: string; userId: string }, people: Remote[]) {
   const uri = commentUri(ctx, { id: comment.id, apId: null });
+
   await send(
     ctx,
     comment.userId,
@@ -110,7 +124,11 @@ export async function planWithdrawal(app: App, tx: Tx, track: TrackRow, where?: 
     .where(
       and(eq(comments.trackId, track.id), isNull(comments.apId), isNull(users.deletedAt), where),
     );
-  if (ours.length === 0) return;
+
+  if (ours.length === 0) {
+    return;
+  }
+
   const owner = await getUser(app, track.userId, tx);
   const people = owner?.domain
     ? await remoteUsers(
@@ -122,6 +140,7 @@ export async function planWithdrawal(app: App, tx: Tx, track: TrackRow, where?: 
   // One person on each server is enough.
   const perServer = new Map(people.map((p) => [p.sharedInbox ?? p.inbox, p.id]));
   const audience = [...perServer.values()];
+
   for (let i = 0; i < ours.length; i += 100) {
     await app.jobs.add(
       "withdraw-comments",
@@ -136,8 +155,10 @@ export async function withdrawComments(app: App, gone: Withdrawal) {
   const people = gone.audience.length
     ? await remoteUsers(app, inArray(users.id, gone.audience))
     : [];
+
   for (const comment of gone.comments) {
     const followers = gone.public ? await remoteFollowers(app, comment.userId) : [];
+
     await sendDelete(ctx, comment, [...people, ...followers]);
   }
 }

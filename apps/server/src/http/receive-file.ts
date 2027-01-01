@@ -22,11 +22,15 @@ let promised = 0;
  */
 async function withFreeSpace<T>(app: App, incoming: number, work: () => Promise<T>): Promise<T> {
   const needed = 2 * incoming; // the temporary file and the stored one
+
   promised += needed;
+
   try {
     const places = [tmpdir(), ...(app.config.S3_BUCKET ? [] : [app.config.STORAGE_DIR])];
+
     for (const place of places) {
       const { bavail, bsize } = await statfs(place);
+
       if (bavail * bsize - promised < app.config.MIN_FREE_BYTES) {
         app.log.error(
           { place, freeBytes: bavail * bsize, promisedBytes: promised },
@@ -35,6 +39,7 @@ async function withFreeSpace<T>(app: App, incoming: number, work: () => Promise<
         throw new AppError("payload_too_large", t("errors.diskFull"));
       }
     }
+
     return await work();
   } finally {
     promised -= needed;
@@ -56,24 +61,41 @@ export async function receiveFile<T>(
     );
   // A body can come without its length. Then it may be as long as is allowed.
   const length = Number(c.req.header("content-length")) || max;
-  if (length > max) throw tooLarge();
+
+  if (length > max) {
+    throw tooLarge();
+  }
+
   const { body } = c.req.raw;
-  if (!body) throw new AppError("validation_failed", t("errors.fileEmpty"));
+
+  if (!body) {
+    throw new AppError("validation_failed", t("errors.fileEmpty"));
+  }
+
   return withFreeSpace(app, length, () =>
     withTempDir(async (dir) => {
       const path = join(dir, "upload");
       let size = 0;
       const source = Readable.fromWeb(body as never);
+
       source.on("data", (chunk: Buffer) => {
         size += chunk.length;
       });
+
       try {
         await pipeline(source, limitBytes(max), createWriteStream(path));
       } catch (error) {
-        if (error instanceof TooLargeError) throw tooLarge();
+        if (error instanceof TooLargeError) {
+          throw tooLarge();
+        }
+
         throw new AppError("validation_failed", t("errors.uploadInterrupted"));
       }
-      if (size === 0) throw new AppError("validation_failed", t("errors.fileEmpty"));
+
+      if (size === 0) {
+        throw new AppError("validation_failed", t("errors.fileEmpty"));
+      }
+
       return use(path);
     }),
   );

@@ -17,6 +17,7 @@ export type Translate = (key: TextKey, values?: Record<string, string | number>)
 export type TextKey = ParseKeys;
 
 const i18n = createInstance();
+
 void i18n.init({
   fallbackLng: SOURCE_LANGUAGE,
   nsSeparator: false,
@@ -33,15 +34,20 @@ i18n.services.formatter?.add("short", (value, language) =>
 );
 
 const codes = [SOURCE_LANGUAGE];
+
 /** The languages there are texts for. */
 export const languageCodes = (): readonly string[] => codes;
 
 export function addLanguage(code: string, texts: object) {
-  if (!codes.includes(code)) codes.push(code);
+  if (!codes.includes(code)) {
+    codes.push(code);
+  }
+
   i18n.addResourceBundle(code, "translation", texts);
 }
 
 let source = () => SOURCE_LANGUAGE;
+
 /** The browser has one language. A server has one per request (see request.ts). */
 export function readLanguageFrom(read: () => string) {
   source = read;
@@ -65,6 +71,7 @@ export const t: Translate = (key, values) => translator(source())(key, values);
 export function formatCount(n: number, language = source()) {
   const options: Intl.NumberFormatOptions =
     n < 10_000 ? {} : { notation: "compact", maximumFractionDigits: 1 };
+
   return new Intl.NumberFormat(language, options).format(n);
 }
 

@@ -18,9 +18,15 @@ export function serveActors(federation: Federation<void>, getApp: () => App) {
   federation
     .setActorDispatcher("/ap/users/{identifier}", async (ctx, identifier) => {
       const user = await findLocal(getApp(), identifier);
-      if (!user || user.suspendedAt) return null;
-      if (user.deletedAt)
+
+      if (!user || user.suspendedAt) {
+        return null;
+      }
+
+      if (user.deletedAt) {
         return new Tombstone({ id: ctx.getActorUri(identifier), deleted: instant(user.deletedAt) });
+      }
+
       return toActor(getApp(), ctx, user);
     })
     .mapHandle(async (_ctx, username) => {
@@ -35,6 +41,7 @@ export function serveActors(federation: Federation<void>, getApp: () => App) {
             isNull(users.suspendedAt),
           ),
         );
+
       return user?.id ?? null;
     })
     .mapAlias((_ctx, resource) => {
@@ -42,15 +49,20 @@ export function serveActors(federation: Federation<void>, getApp: () => App) {
         resource.origin === getApp().config.origin
           ? /^\/@([a-z0-9_]+)\/?$/i.exec(resource.pathname)?.[1]
           : undefined;
+
       return name ? { username: name.toLowerCase() } : null;
     })
     .setKeyPairsDispatcher(async (_ctx, identifier) => {
-      if (!isUuid(identifier)) return [];
+      if (!isUuid(identifier)) {
+        return [];
+      }
+
       const rows = await getApp()
         .db.select()
         .from(userKeys)
         .where(eq(userKeys.userId, identifier))
         .orderBy(desc(userKeys.type));
+
       // RSA first: Mastodon and most others read only the first key.
       return Promise.all(
         rows.map(async (row) => ({

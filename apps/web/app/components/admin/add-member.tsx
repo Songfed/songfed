@@ -18,17 +18,26 @@ export function AddMember() {
   const { revalidate } = useRevalidator();
   const { fields, error, busy, onSubmit } = useForm(async (f, form) => {
     const username = f("username").trim().replace(/^@/, "").toLowerCase();
-    if (username === me?.username) throw refuse(t("team.already"));
+
+    if (username === me?.username) {
+      throw refuse(t("team.already"));
+    }
+
     try {
       await api.adminSetRole({ params: { ref: username }, body: { role: f("role") as Role } });
     } catch (err) {
-      if (err instanceof ApiError && err.status === 404) throw refuse(t("team.nobody"));
+      if (err instanceof ApiError && err.status === 404) {
+        throw refuse(t("team.nobody"));
+      }
+
       throw err;
     }
+
     form.reset();
     await revalidate();
     toast(t("team.added", { username }));
   });
+
   return (
     <form className="stack" onSubmit={onSubmit}>
       <div className="row-2">

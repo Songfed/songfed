@@ -22,10 +22,15 @@ export default function Login() {
   const { revalidate } = useRevalidator();
   const f = useForm(async (v) => {
     const me = await api.login({ body: { login: v("login"), password: v("password") } });
+
     // Chosen on another device, so it holds here too.
-    if (me.language) await setLanguage(me.language, instance.language);
+    if (me.language) {
+      await setLanguage(me.language, instance.language);
+    }
+
     await revalidate();
   });
+
   return (
     <>
       <form className="stack" method="post" onSubmit={f.onSubmit}>

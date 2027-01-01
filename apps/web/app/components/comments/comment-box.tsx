@@ -38,19 +38,29 @@ export function CommentBox({
     hasText: !!text,
   });
   const input = useRef<HTMLInputElement>(null);
+
   useEffect(() => {
-    if (parent) input.current?.focus();
+    if (parent) {
+      input.current?.focus();
+    }
   }, [parent]);
 
-  if (!me) return parent ? null : <CommentGate track={track} />;
+  if (!me) {
+    return parent ? null : <CommentGate track={track} />;
+  }
 
   const label = parent
     ? t("comments.replyTo", { name: parent.user.displayName })
     : t("comments.write");
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!text.trim()) return;
+
+    if (!text.trim()) {
+      return;
+    }
+
     setBusy(true);
+
     try {
       const comment = await api.createComment({
         params: { id: track.id },
@@ -60,6 +70,7 @@ export function CommentBox({
           parentId: parent?.id ?? null,
         },
       });
+
       setText("");
       moment.restart();
       onDone(comment);
@@ -69,6 +80,7 @@ export function CommentBox({
       setBusy(false);
     }
   };
+
   return (
     <form className={cx("comment-box", parent && "is-reply")} onSubmit={submit}>
       <Avatar user={me} size={parent ? 28 : 40} />

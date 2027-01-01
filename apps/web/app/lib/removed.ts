@@ -10,8 +10,13 @@ const none: ReadonlySet<string> = new Set();
 const listeners = new Set<() => void>();
 const change = (id: string, on: boolean) => {
   const next = new Set(removed);
-  if (on) next.add(id);
-  else next.delete(id);
+
+  if (on) {
+    next.add(id);
+  } else {
+    next.delete(id);
+  }
+
   removed = next;
   listeners.forEach((fn) => fn());
 };
@@ -20,6 +25,7 @@ export const useRemoved = () =>
   useSyncExternalStore(
     (fn) => {
       listeners.add(fn);
+
       return () => void listeners.delete(fn);
     },
     () => removed,
@@ -27,6 +33,7 @@ export const useRemoved = () =>
   );
 
 const WAIT = 7000;
+
 export function removeWithUndo(id: string, text: string, commit: () => Promise<unknown>) {
   let open = true;
   const done = () => {
@@ -35,7 +42,10 @@ export function removeWithUndo(id: string, text: string, commit: () => Promise<u
     removeEventListener("pagehide", run);
   };
   const run = () => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
+
     done();
     commit().catch((err: unknown) => {
       change(id, false);
@@ -43,6 +53,7 @@ export function removeWithUndo(id: string, text: string, commit: () => Promise<u
     });
   };
   const timer = setTimeout(run, WAIT);
+
   addEventListener("pagehide", run);
   change(id, true);
   toast(text, {

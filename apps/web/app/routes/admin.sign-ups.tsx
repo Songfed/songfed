@@ -11,6 +11,7 @@ export const meta: Route.MetaFunction = ({ matches }) =>
 
 export default function SignUpSettings() {
   const { registrationOpen } = useInstance()!;
+
   return (
     <section>
       <SaveForm

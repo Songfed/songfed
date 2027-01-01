@@ -33,6 +33,7 @@ export function portrait(seed: number, bg: string, shirt: string): string {
     r() < 0.35
       ? `<g fill="none" stroke="#161413" stroke-width="9"><circle cx="255" cy="290" r="34"/><circle cx="345" cy="290" r="34"/><path d="M289 288h22"/></g>`
       : "";
+
   return svg(
     `${back}<path d="M90 600C90 470 200 440 300 440S510 470 510 600Z" fill="${shirt}"/><path d="M255 390h90v70c-20 32-70 32-90 0Z" fill="${skin}"/><path d="M255 405c25 26 65 26 90 0v22c-25 24-65 24-90 0Z" fill="#000" opacity=".16"/><ellipse cx="300" cy="295" rx="104" ry="126" fill="${skin}"/><circle cx="258" cy="292" r="9" fill="#161413"/><circle cx="342" cy="292" r="9" fill="#161413"/><path d="M268 358q32 ${10 + Math.floor(r() * 18)} 64 0" fill="none" stroke="#161413" stroke-width="8" stroke-linecap="round"/>${top}${glasses}`,
     bg,

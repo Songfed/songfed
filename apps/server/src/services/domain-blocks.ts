@@ -9,6 +9,7 @@ import { AppError, notFound } from "../lib/errors.ts";
 /** The domain itself and every parent domain, since a block covers subdomains. */
 export const withParents = (host: string) => {
   const parts = host.toLowerCase().replace(/:\d+$/, "").split(".");
+
   return [host.toLowerCase(), ...parts.map((_, i) => parts.slice(i).join("."))];
 };
 
@@ -18,11 +19,13 @@ export async function isDomainBlocked(app: App, host: string): Promise<boolean> 
     .from(domainBlocks)
     .where(inArray(domainBlocks.domain, withParents(host)))
     .limit(1);
+
   return row !== undefined;
 }
 
 export async function listDomainBlocks(app: App) {
   const rows = await app.db.select().from(domainBlocks).orderBy(domainBlocks.domain);
+
   return { items: rows.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() })) };
 }
 
@@ -33,27 +36,36 @@ export async function listDomainBlocks(app: App) {
 const coveredBy = (domain: SQL) => {
   const covers = (host: SQL) =>
     sql`(${host} = ${domain} or right('.' || split_part(${host}, ':', 1), length(${domain}) + 1) = '.' || ${domain})`;
+
   return sql`(${covers(sql`${users.domain}`)} or ${covers(sql`split_part(${users.apId}, '/', 3)`)})`;
 };
 
 export async function blockDomain(app: App, domain: string, reason: string) {
-  if (domain === app.config.domain)
+  if (domain === app.config.domain) {
     throw new AppError("validation_failed", t("errors.blockOwnServer"));
+  }
+
   const [row] = await app.db
     .insert(domainBlocks)
     .values({ domain, reason })
     .onConflictDoUpdate({ target: domainBlocks.domain, set: { reason } })
     .returning();
-  if (!row) throw new Error("insert returned nothing");
+
+  if (!row) {
+    throw new Error("insert returned nothing");
+  }
+
   const hidden = await app.db
     .update(users)
     .set({ suspendedAt: new Date(), suspendedByDomain: true })
     .where(and(coveredBy(sql`${domain}::text`), isNull(users.suspendedAt)))
     .returning({ id: users.id });
+
   await deliver.rejectFollowers(
     app,
     hidden.map((user) => user.id),
   );
+
   return { ...row, createdAt: row.createdAt.toISOString() };
 }
 
@@ -62,7 +74,11 @@ export async function unblockDomain(app: App, domain: string) {
     .delete(domainBlocks)
     .where(eq(domainBlocks.domain, domain))
     .returning();
-  if (!gone) throw notFound("domainBlock");
+
+  if (!gone) {
+    throw notFound("domainBlock");
+  }
+
   await app.db
     .update(users)
     .set({ suspendedAt: null, suspendedByDomain: false })

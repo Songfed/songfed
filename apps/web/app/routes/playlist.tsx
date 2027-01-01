@@ -14,6 +14,7 @@ export const loader = ({ request, params }: Route.LoaderArgs) =>
 
 export const meta: Route.MetaFunction = ({ loaderData: p, matches }) => {
   const root = rootOf(matches);
+
   return pageMeta(
     root,
     p

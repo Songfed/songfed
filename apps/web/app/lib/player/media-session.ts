@@ -14,9 +14,12 @@ export function showInMediaSession(track: Track, player: MediaControls) {
     typeof navigator === "undefined" ||
     !("mediaSession" in navigator) ||
     typeof MediaMetadata === "undefined"
-  )
+  ) {
     return;
+  }
+
   const session = navigator.mediaSession;
+
   session.metadata = new MediaMetadata({
     title: track.title,
     artist: track.user.displayName,
@@ -27,6 +30,8 @@ export function showInMediaSession(track: Track, player: MediaControls) {
   session.setActionHandler("nexttrack", () => player.next());
   session.setActionHandler("previoustrack", () => player.previous());
   session.setActionHandler("seekto", (e) => {
-    if (e.seekTime !== undefined) player.seek(e.seekTime);
+    if (e.seekTime !== undefined) {
+      player.seek(e.seekTime);
+    }
   });
 }

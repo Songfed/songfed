@@ -21,6 +21,7 @@ const save = (color: string) =>
 
 function ColorForm({ saved }: { saved: string }) {
   const [color, setColor] = useState(saved);
+
   return (
     <SaveForm save={(f) => save(f("primaryColor"))}>
       {(errors) => (
@@ -55,6 +56,7 @@ export default function ColorSettings() {
       toastError(err);
     }
   };
+
   return (
     <section>
       {/* A new key shows what was saved, also after going back to the standard color. */}

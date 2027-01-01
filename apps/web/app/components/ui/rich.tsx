@@ -23,6 +23,7 @@ export function Rich({
   count?: number;
 }) {
   const marks = Object.fromEntries(Object.keys(values).map((name) => [name, mark(name)]));
+
   return draw(t(text, count === undefined ? marks : { ...marks, count }), values, tags);
 }
 
@@ -33,10 +34,17 @@ function draw(
 ): ReactNode {
   return text.split(/(<(\w+)>.*?<\/\2>)/s).map((part, i) => {
     // The pattern gives plain text, a tagged part and the tag's name, over and over.
-    if (i % 3 === 2) return null;
-    if (i % 3 === 0) return <Fragment key={i}>{fill(part, values)}</Fragment>;
+    if (i % 3 === 2) {
+      return null;
+    }
+
+    if (i % 3 === 0) {
+      return <Fragment key={i}>{fill(part, values)}</Fragment>;
+    }
+
     const [, tag = "", inside = ""] = /^<(\w+)>(.*)<\/\1>$/s.exec(part) ?? [];
     const content = draw(inside, values, tags);
+
     return <Fragment key={i}>{tags[tag]?.(content) ?? content}</Fragment>;
   });
 }

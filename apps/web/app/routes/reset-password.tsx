@@ -23,7 +23,8 @@ export default function ResetPassword() {
     await api.confirmPasswordReset({ body: { token: token!, password: v("password") } });
     setDone(true);
   });
-  if (!token)
+
+  if (!token) {
     return (
       <Empty
         page
@@ -37,7 +38,9 @@ export default function ResetPassword() {
         {t("auth.incompleteText")}
       </Empty>
     );
-  if (done)
+  }
+
+  if (done) {
     return (
       <Empty
         page
@@ -51,6 +54,8 @@ export default function ResetPassword() {
         {t("auth.changedText")}
       </Empty>
     );
+  }
+
   return (
     <form className="stack" method="post" onSubmit={f.onSubmit}>
       <h1>{t("auth.choose")}</h1>

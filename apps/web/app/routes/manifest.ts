@@ -6,6 +6,7 @@ import type { Route } from "./+types/manifest";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const i = await load(new Request(request.url), (a) => a.getInstance());
+
   return Response.json(
     {
       name: i.name,

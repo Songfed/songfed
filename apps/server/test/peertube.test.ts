@@ -60,7 +60,9 @@ function video(name: string, fields: Json = {}): Json {
     url: playlist(file(720, 900, "video"), file(0, 100, "audio")),
     ...fields,
   };
+
   peertube.objects.set(new URL(id).pathname, json);
+
   return json;
 }
 const announceOf = (object: Json, n = 1): Json => ({
@@ -72,6 +74,7 @@ const announceOf = (object: Json, n = 1): Json => ({
 });
 const announce = (object: Json) =>
   peertube.post(shared, announceOf(object), { keyId: `${channel}#main-key` });
+
 /** Follows someone on the PeerTube server, which accepts. */
 async function follow(person: Person, ref: string, id: string) {
   await person.api.follow({ params: { ref } });
@@ -79,9 +82,11 @@ async function follow(person: Person, ref: string, id: string) {
     peertube.received.find((a) => a.type === "Follow" && a.object === id),
   );
   const accept = { id: `${id}/accepts/1`, type: "Accept", actor: id, object: sent };
+
   await peertube.post(shared, accept, { keyId: `${id}#main-key` });
   await until("the Accept", async () => {
     const { viewer } = await person.api.getUser({ params: { ref } });
+
     return viewer?.follow === "following";
   });
 }
@@ -127,6 +132,7 @@ describe("with a PeerTube-style server", () => {
 
   it("finds a channel, with its older videos as tracks", async () => {
     const found = await alice.api.resolve({ query: { q: channel } });
+
     expect(found).toMatchObject({ type: "user", user: { handle: `sets@${peertube.host}` } });
     expect(await until("the older video", () => titled("older"))).toMatchObject({
       streamUrl: "https://video.example/0.mp4",
@@ -143,6 +149,7 @@ describe("with a PeerTube-style server", () => {
     const { db } = server.running.app;
     const [track] = await tracks();
     const channelRow = eq(users.apId, channel);
+
     await db.delete(tracksTable).where(eq(tracksTable.id, track?.id ?? ""));
     await db
       .update(users)
@@ -154,14 +161,17 @@ describe("with a PeerTube-style server", () => {
 
   it("asks again when someone opens the profile, also after a video that fails", async () => {
     const { db } = server.running.app;
+
     await db
       .update(users)
       .set({ backfilledAt: new Date(Date.now() - 25 * 3_600_000) })
       .where(eq(users.apId, channel));
     const outbox = peertube.objects.get("/video-channels/sets/outbox");
     const items = [announceOf(video("broken")), announceOf(video("missed"))];
+
     peertube.objects.set("/video-channels/sets/outbox", { ...outbox, orderedItems: items });
     peertube.failing.set("/videos/watch/broken", 1);
+
     try {
       await alice.api.getUser({ params: { ref: `sets@${peertube.host}` } });
       // Sooner than a second attempt, which would step over the broken one.
@@ -169,6 +179,7 @@ describe("with a PeerTube-style server", () => {
       peertube.failing.set("/videos/watch/broken", 1);
       const q = `${peertube.origin}/videos/watch/broken`;
       const error = await failure(alice.api.resolve({ query: { q } }));
+
       expect(error).toMatchObject({ status: 502, code: "remote_unavailable" });
     } finally {
       peertube.failing.clear();
@@ -178,18 +189,22 @@ describe("with a PeerTube-style server", () => {
   it("receives, changes and removes the videos of a followed channel", async () => {
     await follow(alice, `sets@${peertube.host}`, channel);
     const object = video("fresh");
+
     await announce(object);
     const track = await until("the new video", () => titled("fresh"));
     const feed = await alice.api.getFeed({ query: {} });
+
     expect(JSON.stringify(feed)).toContain(track.id);
     expect(track.counts.reposts).toBe(0);
 
     const renamed = video("fresh", { name: "renamed" });
+
     await peertube.post(shared, peertube.activity("Update", renamed, { to: [PUBLIC] }));
     expect(await until("the new name", () => titled("renamed"))).toMatchObject({ id: track.id });
 
     // Another server has no say over it.
     const mona = await startMastodon("mona");
+
     try {
       await mona.post(shared, mona.activity("Delete", object.id, { to: [PUBLIC] }));
       await sleep(800);
@@ -197,16 +212,19 @@ describe("with a PeerTube-style server", () => {
     } finally {
       await mona.stop();
     }
+
     await peertube.post(shared, peertube.activity("Delete", object.id, { to: [PUBLIC] }));
     await until("the video to go", async () => !(await titled("renamed")));
   });
 
   it("shows videos to people who follow the account instead of the channel", async () => {
     const bob = await server.join("bob");
+
     await bob.api.resolve({ query: { q: peertube.actorId } });
     await follow(bob, peertube.handle, peertube.actorId);
     await peertube.post(shared, peertube.create(video("by-account")));
     const track = await until("the video", () => titled("by-account"));
+
     await until("it in the feed", async () =>
       JSON.stringify(await bob.api.getFeed({ query: {} })).includes(track.id),
     );
@@ -225,6 +243,7 @@ describe("with a PeerTube-style server", () => {
 
 it("picks the file that costs a listener the least", () => {
   const url = (...files: Json[]) => pickFile(playlist(...files))?.url;
+
   expect(url(file(144, 50, "audio", "video"), file(0, 100, "audio"))).toMatch("/0.mp4");
   expect(url(file(720, 900, "audio", "video"), file(144, 50, "audio", "video"))).toMatch(
     "/144.mp4",

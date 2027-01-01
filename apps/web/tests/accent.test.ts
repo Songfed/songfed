@@ -12,12 +12,14 @@ describe("a server's own color", () => {
     expect(shadesOf(null)).toBeUndefined();
     expect(shadesOf(STANDARD_COLOR)).toBeUndefined();
     const css = readFileSync("app/styles/tokens.css", "utf8");
+
     expect(css).toContain(`--play: ${STANDARD_COLOR};`);
   });
 
   it("can be read in both themes, whatever it is", () => {
     const faint = colors.filter((color) => {
       const s = shadesOf(color) as Record<string, string>;
+
       return !(
         contrast(s["--on-hot"]!, s["--play"]!) >= 3 &&
         contrast(s["--on-hot"]!, s["--hot-fill"]!) >= 4.5 &&
@@ -27,6 +29,7 @@ describe("a server's own color", () => {
         contrast(s["--hot-text-on-dark"]!, "#2a2725") >= 5.5
       );
     });
+
     expect(faint).toEqual([]);
   });
 

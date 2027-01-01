@@ -13,6 +13,7 @@ const Tag = z
   .trim()
   .transform((s) => s.replace(/^#/, "").toLowerCase())
   .pipe(z.string().regex(/^[\p{L}\p{N}_]{1,50}$/u, text("errors.tagLetters")));
+
 export const TagList = z
   .array(Tag)
   .max(20, text("errors.tooManyTags"))

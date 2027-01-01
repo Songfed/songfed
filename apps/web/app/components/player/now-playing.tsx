@@ -12,6 +12,7 @@ import { LikeNow } from "./like-now";
 
 export function NowPlaying({ track, onOpen }: { track: Track; onOpen: () => void }) {
   const error = usePlayer((s) => s.error);
+
   return (
     <div className="now">
       <Link to={track.path} tabIndex={-1} aria-hidden="true">

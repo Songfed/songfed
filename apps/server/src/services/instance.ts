@@ -20,12 +20,14 @@ async function countEverything(app: App) {
     .select({ n: sql<number>`count(distinct domain)::int` })
     .from(users)
     .where(isNotNull(users.domain));
+
   return { users: people?.n ?? 0, tracks: music?.n ?? 0, knownServers: servers?.n ?? 0 };
 }
 
 export async function getInstance(app: App) {
   const { config } = app;
   const settings = await getSettings(app);
+
   return {
     name: settings.name,
     description: settings.description,

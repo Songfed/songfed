@@ -19,12 +19,14 @@ export function PlaylistTracks({
   onMove: (index: number, by: 1 | -1) => void;
   onRemove: (trackId: string) => void;
 }) {
-  if (!tracks.length)
+  if (!tracks.length) {
     return (
       <Empty title={t("playlist.empty")}>
         {mine ? t("playlist.emptyMine") : t("playlist.emptyTheirs")}
       </Empty>
     );
+  }
+
   return (
     <ol className="lines">
       {tracks.map((track, i) => (

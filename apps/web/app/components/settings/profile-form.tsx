@@ -30,6 +30,7 @@ export function ProfileForm({ me }: { me: Me }) {
     await revalidate();
     toast(t("settings.profile.saved"));
   });
+
   return (
     <form ref={edits.ref} className="stack" onSubmit={onSubmit} onChange={edits.check}>
       <Field

@@ -10,6 +10,7 @@ import { fragment, pairKey, sendTo } from "./send.ts";
 type FollowRow = typeof follows.$inferSelect;
 const followActivity = (ctx: Ctx, row: FollowRow, target: UserRow) => {
   const actor = ctx.getActorUri(row.followerId);
+
   return new Follow({
     id: fragment(actor, `follows/${row.id}`),
     actor,
@@ -20,6 +21,7 @@ const followActivity = (ctx: Ctx, row: FollowRow, target: UserRow) => {
 
 export async function follow(app: App, row: FollowRow, target: UserRow) {
   const ctx = createContext(app);
+
   await sendTo(
     ctx,
     row.followerId,
@@ -32,6 +34,7 @@ export async function follow(app: App, row: FollowRow, target: UserRow) {
 export async function unfollow(app: App, row: FollowRow, target: UserRow) {
   const ctx = createContext(app);
   const object = followActivity(ctx, row, target);
+
   await sendTo(
     ctx,
     row.followerId,
@@ -56,6 +59,7 @@ export async function answerFollow(
   const ctx = createContext(app);
   const actor = ctx.getActorUri(userId);
   const Type = accept ? Accept : Reject;
+
   await sendTo(
     ctx,
     userId,
@@ -76,6 +80,9 @@ export async function answerFollow(
 
 /** After a server block: ends the follows that its people have here. */
 export async function rejectFollowers(app: App, remoteIds: string[]) {
-  if (remoteIds.length === 0) return;
+  if (remoteIds.length === 0) {
+    return;
+  }
+
   await app.db.delete(follows).where(inArray(follows.followerId, remoteIds));
 }

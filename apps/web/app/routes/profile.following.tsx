@@ -13,6 +13,7 @@ export const loader = ({ request, params }: Route.LoaderArgs) =>
 
 export default function Following({ loaderData }: Route.ComponentProps) {
   const user = useOutletContext<Profile>();
+
   return (
     <>
       <h2 className="section-title">{t("profile.following")}</h2>

@@ -107,6 +107,7 @@ test("settings save, and reject a wrong password", async ({ page, signIn }) => {
   await expect(page.locator(".labels")).toContainText("Halle");
   await open(page, "/settings/sign-in");
   const form = page.locator("form", { has: page.getByLabel("New password") });
+
   await form.getByLabel("Current password").fill("wrong-password");
   await form.getByLabel("New password").fill("another-long-pass");
   await form.getByRole("button", { name: "Change password" }).click();

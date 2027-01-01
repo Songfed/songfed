@@ -13,6 +13,7 @@ export function Empty({
   page?: boolean;
 }) {
   const H = page ? "h1" : "h2";
+
   return (
     <div className="empty">
       <H>{title}</H>

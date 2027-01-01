@@ -61,6 +61,7 @@ export function embedCode(origin: string, what: Embeddable, theme?: Theme) {
     loading: "lazy",
   };
   const written = Object.entries(attributes).map(([name, value]) => `${name}="${escape(value)}"`);
+
   return `<iframe ${written.join(" ")}></iframe>`;
 }
 

@@ -13,6 +13,7 @@ export const meta: Route.MetaFunction = ({ matches }) =>
 
 export default function ProfileSettings() {
   const me = useOutletContext<Me>();
+
   return (
     <section>
       <ProfileImages me={me} />

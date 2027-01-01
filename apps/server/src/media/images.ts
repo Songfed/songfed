@@ -26,7 +26,11 @@ export async function processImage(
   try {
     // SVG and other documents can hold scripts or be slow to draw.
     const { format } = await sharp(input).metadata();
-    if (!FORMATS.has(format)) throw new Error(`${format} is not allowed`);
+
+    if (!FORMATS.has(format)) {
+      throw new Error(`${format} is not allowed`);
+    }
+
     return await inTurn(() =>
       sharp(input, { limitInputPixels: MAX_PIXELS })
         .rotate()
@@ -46,7 +50,11 @@ const LOGO_SIZE = 512;
 export async function processLogo(input: Buffer | string): Promise<Buffer> {
   try {
     const { format } = await sharp(input).metadata();
-    if (format !== "svg" && !FORMATS.has(format)) throw new Error(`${format} is not allowed`);
+
+    if (format !== "svg" && !FORMATS.has(format)) {
+      throw new Error(`${format} is not allowed`);
+    }
+
     return await inTurn(() =>
       sharp(input, { limitInputPixels: MAX_PIXELS })
         .rotate()

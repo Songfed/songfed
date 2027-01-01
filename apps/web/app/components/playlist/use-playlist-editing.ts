@@ -16,7 +16,9 @@ export function usePlaylistEditing(initial: PlaylistDetail) {
   /** Shows the new order at once, and goes back to the old one if the server refuses. */
   const arrange = async (trackIds: string[]) => {
     const order = trackIds.map((trackId) => tracks.find((t) => t.id === trackId)!);
+
     setChanged({ ...playlist, tracks: order });
+
     try {
       setChanged(await api.setPlaylistTracks({ params: { id }, body: { trackIds } }));
     } catch (err) {
@@ -30,6 +32,7 @@ export function usePlaylistEditing(initial: PlaylistDetail) {
     moveTrack: (from: number, by: number) => {
       const ids = tracks.map((t) => t.id);
       const [moved] = ids.splice(from, 1);
+
       ids.splice(from + by, 0, moved!);
       void arrange(ids);
     },
@@ -37,7 +40,10 @@ export function usePlaylistEditing(initial: PlaylistDetail) {
       void arrange(tracks.map((t) => t.id).filter((other) => other !== trackId)),
     /** After the edit form was saved. A new title can mean a new address. */
     showSaved: async (saved: PlaylistDetail) => {
-      if (saved.path !== playlist.path) return navigate(saved.path, { replace: true });
+      if (saved.path !== playlist.path) {
+        return navigate(saved.path, { replace: true });
+      }
+
       setChanged(saved);
       await revalidate();
     },

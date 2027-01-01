@@ -33,19 +33,29 @@ export default function handleRequest(
   context: EntryContext,
 ) {
   const nonce = randomBytes(16).toString("base64");
+
   headers.set("content-type", "text/html; charset=utf-8");
   headers.set("vary", "Cookie, Accept-Language");
+
   // Pages carry viewer data, so shared caches must not keep them.
-  if (!headers.has("cache-control")) headers.set("cache-control", "private, no-store");
+  if (!headers.has("cache-control")) {
+    headers.set("cache-control", "private, no-store");
+  }
+
   headers.set("x-content-type-options", "nosniff");
   headers.set("referrer-policy", "strict-origin-when-cross-origin");
   headers.set("permissions-policy", "camera=(), microphone=(), geolocation=()");
+
   if (import.meta.env.PROD) {
     // The server in front reads this too, before it forbids frames in the older way.
     const framedBy = isEmbed(new URL(request.url).pathname) ? "*" : "'none'";
+
     headers.set("content-security-policy", policy(nonce, framedBy));
   }
-  if (request.method === "HEAD") return new Response(null, { status, headers });
+
+  if (request.method === "HEAD") {
+    return new Response(null, { status, headers });
+  }
 
   return new Promise<Response>((resolve, reject) => {
     let shell = false;
@@ -63,6 +73,7 @@ export default function handleRequest(
               done();
             },
           });
+
           pipe(body);
           resolve(new Response(createReadableStreamFromReadable(body), { status, headers }));
         },
@@ -71,7 +82,9 @@ export default function handleRequest(
           reject(err);
         },
         onError(err: unknown) {
-          if (shell) console.error(err);
+          if (shell) {
+            console.error(err);
+          }
         },
       },
     );
@@ -80,6 +93,7 @@ export default function handleRequest(
 
 /** Expected API answers such as 404 become error pages; only real faults reach the log. */
 export function handleError(error: unknown, { request }: { request: Request }) {
-  if (!request.signal.aborted)
+  if (!request.signal.aborted) {
     console.error(`${request.method} ${new URL(request.url).pathname}`, error);
+  }
 }

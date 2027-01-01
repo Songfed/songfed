@@ -34,14 +34,17 @@ export const settingsHandlers: Handlers = {
   getInstance: instance,
   adminUpdateSettings: (c) => {
     Object.assign(db.settings, c.body);
+
     return instance();
   },
   adminSetLogo: (c) => {
     db.settings.logoUrl = storeFile(c);
+
     return instance();
   },
   adminDeleteLogo: () => {
     db.settings.logoUrl = null;
+
     return instance();
   },
   adminListTeam: () => ({

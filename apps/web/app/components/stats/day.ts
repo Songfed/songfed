@@ -20,13 +20,20 @@ const mediumDay = (day: string) => format({ dateStyle: "medium" }).format(date(d
  * browsers put different spaces around the dash, and then React draws the page a second time.
  */
 export function daySpan(from: string, to: string) {
-  if (from === to) return mediumDay(to);
+  if (from === to) {
+    return mediumDay(to);
+  }
+
   const sameYear = from.slice(0, 4) === to.slice(0, 4);
+
   return `${sameYear ? shortDay(from) : mediumDay(from)} – ${mediumDay(to)}`;
 }
 
 /** What a column stands for. The last one isn't over yet. */
 export function columnName({ from, to, open }: Column) {
-  if (!open) return daySpan(from, to);
+  if (!open) {
+    return daySpan(from, to);
+  }
+
   return from === to ? t("stats.today") : t("stats.soFar", { days: daySpan(from, to) });
 }

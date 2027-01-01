@@ -15,10 +15,15 @@ export async function syncTrack(app: App, trackId: string) {
     .from(tracks)
     .innerJoin(users, eq(users.id, tracks.userId))
     .where(eq(tracks.id, trackId));
-  if (!row || row.user.domain) return;
+
+  if (!row || row.user.domain) {
+    return;
+  }
+
   const { track, user } = row;
   const ctx = createContext(app);
   const uri = trackUri(ctx, track);
+
   if (track.state === "ready" && track.visibility === "public" && !track.announcedAt) {
     // Only one caller wins, so followers never get two Creates.
     const announcedAt = new Date();
@@ -27,7 +32,11 @@ export async function syncTrack(app: App, trackId: string) {
       .set({ announcedAt })
       .where(and(eq(tracks.id, trackId), isNull(tracks.announcedAt)))
       .returning({ id: tracks.id });
-    if (!won) return;
+
+    if (!won) {
+      return;
+    }
+
     await send(
       ctx,
       user.id,
@@ -40,6 +49,7 @@ export async function syncTrack(app: App, trackId: string) {
     await deleteTrack(app, track);
   } else if (track.announcedAt) {
     const object = toAudio(app, ctx, track, user);
+
     await send(
       ctx,
       user.id,
@@ -58,9 +68,13 @@ export async function syncTrack(app: App, trackId: string) {
 
 /** Call before the row goes away, since the audience comes from it. */
 export async function deleteTrack(app: App, track: TrackRow) {
-  if (!track.publishedAt) return;
+  if (!track.publishedAt) {
+    return;
+  }
+
   const ctx = createContext(app);
   const uri = trackUri(ctx, track);
+
   await send(
     ctx,
     track.userId,

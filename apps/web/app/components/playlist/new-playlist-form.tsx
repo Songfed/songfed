@@ -23,8 +23,10 @@ export function NewPlaylistForm({
   const create = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
+
     setBusy(true);
     onError(undefined);
+
     try {
       const playlist = await api.createPlaylist({
         body: {
@@ -33,6 +35,7 @@ export function NewPlaylistForm({
           trackIds: [track.id],
         },
       });
+
       toast(t("playlist.added", { title: playlist.title }));
       onDone();
     } catch (err) {
@@ -41,6 +44,7 @@ export function NewPlaylistForm({
       setBusy(false);
     }
   };
+
   return (
     <form onSubmit={create} className="stack">
       <Field label={t("playlist.new")}>

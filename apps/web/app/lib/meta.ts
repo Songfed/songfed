@@ -18,6 +18,7 @@ interface PageMeta {
 
 const clean = (s: string) => {
   const text = s.replace(/\s+/g, " ").trim();
+
   return text.length > 200 ? `${text.slice(0, 197)}...` : text;
 };
 
@@ -26,6 +27,7 @@ function picture(root: RootData | undefined, own: string | null | undefined, ori
   const { name = brand.name, logoUrl } = root?.instance ?? {};
   const wide = !own && !logoUrl && name === brand.name;
   const path = own ?? logoUrl ?? (wide ? "/share.png" : "/icon-512.png");
+
   return { wide, image: new URL(path, origin || "http://localhost").href };
 }
 
@@ -37,6 +39,7 @@ export function pageMeta(root: RootData | undefined, m: PageMeta): MetaDescripto
   const url = m.path ? origin + m.path : undefined;
   const { image, wide } = picture(root, m.image, origin);
   const canonical = m.original ?? url;
+
   return [
     { title },
     { name: "description", content: description },

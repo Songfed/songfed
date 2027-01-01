@@ -51,15 +51,21 @@ export async function createAccount(
   if (RESERVED.has(input.username) && !options.allowReserved) {
     throw invalidField("username", t("errors.usernameReserved"));
   }
+
   // Slow, so not inside the transaction, where it would hold a database connection.
   const [passwordHash, keys] = await Promise.all([hashPassword(input.password), makeKeys()]);
+
   try {
     return await app.db.transaction(async (tx) => {
       const [user] = await tx
         .insert(users)
         .values({ username: input.username, displayName: input.displayName ?? "" })
         .returning();
-      if (!user) throw new Error("insert returned nothing");
+
+      if (!user) {
+        throw new Error("insert returned nothing");
+      }
+
       await tx.insert(accounts).values({
         userId: user.id,
         email: input.email,
@@ -68,6 +74,7 @@ export async function createAccount(
         emailVerifiedAt: options.verified ? new Date() : null,
       });
       await createKeys(tx, user.id, keys);
+
       return user;
     });
   } catch (error) {
@@ -76,10 +83,13 @@ export async function createAccount(
         fields: { username: t("errors.usernameTaken") },
       });
     }
+
     if (isUniqueViolation(error, "accounts_email")) {
       const message = t("errors.emailExists");
+
       throw new AppError("conflict", message, { fields: { email: message } });
     }
+
     throw error;
   }
 }
@@ -88,8 +98,13 @@ export async function register(app: App, input: Registration) {
   if (!(await getSettings(app)).registrationOpen) {
     throw new AppError("registration_closed", t("errors.registrationClosed"));
   }
+
   const user = await createAccount(app, input);
-  if (app.mailer.enabled) await sendVerification(app, user.id);
+
+  if (app.mailer.enabled) {
+    await sendVerification(app, user.id);
+  }
+
   return { userId: user.id, token: await createSession(app, user.id) };
 }
 
@@ -105,9 +120,14 @@ export async function login(app: App, login: string, password: string) {
         : and(eq(users.username, name), isNull(users.domain)),
     );
   const ok = await verifyPassword(row?.accounts.passwordHash, password);
+
   if (!row || !ok) {
     throw new AppError("invalid_credentials", t("errors.wrongLogin"));
   }
-  if (row.users.suspendedAt) throw new AppError("forbidden", t("errors.suspended"));
+
+  if (row.users.suspendedAt) {
+    throw new AppError("forbidden", t("errors.suspended"));
+  }
+
   return { userId: row.users.id, token: await createSession(app, row.users.id) };
 }

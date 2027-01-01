@@ -11,6 +11,7 @@ import { DeleteTrack } from "./delete-track";
 /** Nobody can hear the track, so there is nothing to like or share: only a way to start over. */
 export function FailedTrackActions({ track }: { track: Track }) {
   const [deleting, setDeleting] = useState(false);
+
   return (
     <div className="actions">
       <Link to="/upload" className="btn btn-solid btn-sm">

@@ -13,6 +13,7 @@ const PLAY_WINDOW_MS = 30 * 60_000;
 /** Counts a play, at most once per listener every half hour. */
 export async function recordPlay(app: App, id: string, viewer: ViewerId, listener: string) {
   const { user: owner } = await findTrack(app, id, viewer);
+
   await app.db.transaction(async (tx) => {
     const [counted] = await tx
       .insert(plays)
@@ -23,7 +24,11 @@ export async function recordPlay(app: App, id: string, viewer: ViewerId, listene
         setWhere: lt(plays.playedAt, new Date(Date.now() - PLAY_WINDOW_MS)),
       })
       .returning();
-    if (counted) await countPlay(tx, id, owner.domain === null);
+
+    if (counted) {
+      await countPlay(tx, id, owner.domain === null);
+    }
+
     if (viewer) {
       await tx
         .insert(history)
@@ -41,8 +46,12 @@ async function countPlay(tx: Tx, trackId: string, isLocal: boolean) {
     .update(tracks)
     .set({ playCount: sql`${tracks.playCount} + 1` })
     .where(eq(tracks.id, trackId));
+
   // Artists elsewhere have no page here that could show it.
-  if (!isLocal) return;
+  if (!isLocal) {
+    return;
+  }
+
   await tx
     .insert(trackDays)
     .values({ trackId, day: utcDay(new Date()), plays: 1 })
@@ -73,9 +82,11 @@ export async function listHistory(app: App, userId: string, { cursor, limit }: P
     .limit(limit + 1);
   const { items, nextCursor } = paginate(rows, limit, encodeKeyset);
   const list = await toTracks(app, items, userId);
+
   return {
     items: items.flatMap((row, i) => {
       const track = list[i];
+
       return track ? [{ playedAt: row.at.toISOString(), track }] : [];
     }),
     nextCursor,

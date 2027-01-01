@@ -9,6 +9,7 @@ import { fragment, pairKey, sendTo } from "./send.ts";
 type BlockRow = typeof blocks.$inferSelect;
 const blockActivity = (ctx: Ctx, row: BlockRow, target: UserRow) => {
   const actor = ctx.getActorUri(row.blockerId);
+
   return new Block({
     id: fragment(actor, `blocks/${row.id}`),
     actor,
@@ -19,6 +20,7 @@ const blockActivity = (ctx: Ctx, row: BlockRow, target: UserRow) => {
 
 export async function block(app: App, row: BlockRow, target: UserRow) {
   const ctx = createContext(app);
+
   await sendTo(
     ctx,
     row.blockerId,
@@ -31,6 +33,7 @@ export async function block(app: App, row: BlockRow, target: UserRow) {
 export async function unblock(app: App, row: BlockRow, target: UserRow) {
   const ctx = createContext(app);
   const object = blockActivity(ctx, row, target);
+
   await sendTo(
     ctx,
     row.blockerId,

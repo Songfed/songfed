@@ -9,11 +9,14 @@ test("tracks without artwork get their own cover, the same one everywhere", asyn
   await mock("bare=1");
   await open(page, "/@mara/stairwell-hymn");
   const cover = page.locator(".hero-art .is-drawn");
+
   await expect(cover).toBeVisible();
   const shape = await cover.locator("path").getAttribute("d");
+
   await expect(page.locator(".hero-bg.is-drawn")).toBeAttached();
   await open(page, "/@mara/tracks");
   const post = page.getByRole("article", { name: /^Stairwell Hymn/ });
+
   expect(await post.locator(".is-drawn path").getAttribute("d")).toBe(shape);
   await open(page, "/@mara/sets");
   await expect(page.locator(".card .is-set > .artwork")).toHaveCount(4);
@@ -70,6 +73,7 @@ test("offline: the page says so, the music goes on, and it recovers by itself", 
   await page.locator(".top").getByRole("link", { name: "The Loft home" }).click();
   await expect(page.getByRole("heading", { name: "You're offline" })).toBeVisible();
   const at = await position(page);
+
   await expect.poll(() => position(page)).toBeGreaterThan(at);
   await context.setOffline(false);
   await expect(page.getByRole("heading", { name: "Trending this month" })).toBeVisible();
@@ -83,6 +87,7 @@ test("moderation: deleting asks first, and a suspension can be lifted", async ({
   await signIn("ada");
   await open(page, "/moderation");
   const report = page.locator(".report").first();
+
   await report.getByRole("button", { name: "Delete track" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Keep track" }).click();
   await expect(report).toBeVisible();
@@ -161,6 +166,7 @@ test("each track appears once in the feed, with everybody who reposted it", asyn
   const names = await page
     .getByRole("article")
     .evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+
   expect(new Set(names).size).toBe(names.length);
 });
 
@@ -168,6 +174,7 @@ test("a deleted comment can be brought back", async ({ page, signIn }) => {
   await signIn("mara");
   await open(page, "/@mara/stairwell-hymn");
   const comment = page.locator(".comment", { hasText: "pulled over to listen" });
+
   await comment.getByRole("button", { name: "Delete comment" }).click();
   await expect(comment).toHaveCount(0);
   await expect(page.locator("#comments-title")).toHaveText("8 comments");
@@ -187,6 +194,7 @@ test("a comment lands where writing started, not on an old click", async ({ page
   await open(page, "/@mara/stairwell-hymn");
   const wave = page.locator(".hero .wave-hit");
   const box = (await wave.boundingBox())!;
+
   await wave.click({ position: { x: 20, y: 40 } });
   await expect.poll(() => position(page)).toBeGreaterThan(0);
   await page.getByLabel("Position in track").fill("100");
@@ -232,6 +240,7 @@ test("playlists: like, find it in the library, queue it, tick tracks in and out"
   await page.locator(".track-bar").getByRole("button", { name: "More" }).click();
   await page.getByRole("menuitem", { name: "Add to playlist" }).click();
   const box = page.getByRole("checkbox", { name: /Songs with doors in them/ });
+
   await expect(box).toBeChecked();
   await box.uncheck();
   await expect(page.getByRole("dialog")).toContainText("3 tracks");
@@ -241,9 +250,11 @@ test("playlists: like, find it in the library, queue it, tick tracks in and out"
 
 test("a dead stream can be tried again from the row it is in", async ({ page }) => {
   let dead = true;
+
   await page.route("**/media/audio/**", (r) => (dead ? r.abort() : r.continue()));
   await open(page, "/@mara/tracks");
   const post = page.getByRole("article").first();
+
   await post.getByRole("button", { name: /^Play/ }).click();
   await expect(post.locator(".play-error")).toBeVisible();
   dead = false;
@@ -263,11 +274,13 @@ test("keys: list, like, step through posts, and off", async ({ page, signIn }) =
   await expect(page.getByRole("article").nth(0).locator(".post-title a")).toBeFocused();
   await page.getByRole("article").nth(0).getByRole("button", { name: /^Play/ }).click();
   const like = player(page).getByRole("button", { name: "Like" });
+
   await expect(like).toHaveAttribute("aria-pressed", "false");
   await page.keyboard.press("l");
   await expect(like).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("?");
   const list = page.getByRole("dialog", { name: "Keyboard shortcuts" });
+
   await list.getByRole("checkbox", { name: /letter keys/ }).uncheck();
   await list.getByRole("button", { name: "Close" }).click();
   await page.keyboard.press("m");
@@ -278,8 +291,10 @@ test("the queue gives focus back and closes on a click elsewhere", async ({ page
   await open(page, "/@mara/stairwell-hymn");
   await page.locator(".hero").getByRole("button", { name: /^Play/ }).click();
   const button = player(page).getByRole("button", { name: "Queue", exact: true });
+
   await button.click();
   const queue = page.getByRole("dialog", { name: "Queue" });
+
   await expect(
     queue.getByRole("button", { name: "Play Stairwell Hymn by Mara Voss, 2 minutes 28 seconds" }),
   ).toBeVisible();
@@ -315,6 +330,7 @@ test("artists and public playlists have an RSS link", async ({ page, signIn }) =
   );
   const feed = page.locator('link[rel="alternate"][type="application/rss+xml"]');
   const copied = page.getByRole("dialog", { name: "Copy this link" });
+
   for (const path of ["/@mara", "/@mara/sets/songs-with-doors-in-them"]) {
     await open(page, path);
     await expect(feed).toHaveAttribute("href", new RegExp(`^http.*${path}/feed.xml$`));
@@ -323,6 +339,7 @@ test("artists and public playlists have an RSS link", async ({ page, signIn }) =
     await expect(copied.getByLabel("Link")).toHaveValue(new RegExp(`${path}/feed.xml$`));
     await page.keyboard.press("Escape");
   }
+
   // On your own profile it is the only thing in the menu.
   await signIn("mara");
   await open(page, "/@mara");
@@ -337,6 +354,7 @@ test("on a phone the player opens in full", async ({ page, signIn }) => {
   await page.locator(".hero").getByRole("button", { name: /^Play/ }).click();
   await page.getByRole("button", { name: "Open the player" }).click();
   const full = page.getByRole("dialog", { name: "Now playing" });
+
   await full.getByRole("button", { name: "Shuffle" }).click();
   await full.getByRole("button", { name: "Shuffle" }).click();
   await full.getByRole("button", { name: "Next track" }).click();

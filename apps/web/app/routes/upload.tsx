@@ -20,14 +20,15 @@ export default function Upload({ loaderData: me }: Route.ComponentProps) {
   const { limits, name: server, emailEnabled } = useInstance()!;
   const { job, problem, start, finished, discard } = useUpload(limits);
 
-  if (emailEnabled && !me.emailVerified)
+  if (emailEnabled && !me.emailVerified) {
     return (
       <div className="wrap narrow">
         <ConfirmEmail email={me.email} />
       </div>
     );
+  }
 
-  if (job)
+  if (job) {
     return (
       <div className="wrap narrow">
         <UploadDetails
@@ -39,6 +40,7 @@ export default function Upload({ loaderData: me }: Route.ComponentProps) {
         />
       </div>
     );
+  }
 
   return (
     <div className="wrap narrow">

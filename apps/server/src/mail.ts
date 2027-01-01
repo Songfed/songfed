@@ -16,17 +16,21 @@ export function createMailer(
       enabled: false,
       // Development only: production logs must not hold sign-in links.
       send: async (mail) => {
-        if (config.NODE_ENV === "development")
+        if (config.NODE_ENV === "development") {
           log.info({ mail }, "email not sent, SMTP_URL is not set");
+        }
       },
     };
   }
+
   const transport = nodemailer.createTransport(config.SMTP_URL);
   const address = `noreply@${new URL(config.origin).hostname}`;
+
   return {
     enabled: true,
     send: async (mail) => {
       const from = config.MAIL_FROM ?? { name: await serverName(), address };
+
       await transport.sendMail({ from, ...mail });
     },
   };

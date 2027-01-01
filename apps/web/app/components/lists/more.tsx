@@ -12,7 +12,11 @@ export function More({
   auto?: boolean;
 }) {
   const ref = useNearViewport(pages.more, auto && pages.hasMore && !pages.failed && !pages.loading);
-  if (!pages.hasMore) return null;
+
+  if (!pages.hasMore) {
+    return null;
+  }
+
   return (
     <div ref={ref} className="more" aria-live="polite">
       {pages.loading ? (

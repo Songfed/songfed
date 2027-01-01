@@ -28,7 +28,10 @@ class FakeAudio extends EventTarget {
   }
   load() {}
   async play() {
-    if (this.blocked) throw new DOMException("no", "NotAllowedError");
+    if (this.blocked) {
+      throw new DOMException("no", "NotAllowedError");
+    }
+
     this.readyState = 4;
     this.fire("loadedmetadata");
     this.fire("playing");
@@ -66,6 +69,7 @@ const settle = () => new Promise((r) => setTimeout(r, 0));
 let audio: FakeAudio;
 let played: string[];
 let p: Player;
+
 beforeEach(() => {
   localStorage.clear();
   audio = new FakeAudio();
@@ -179,6 +183,7 @@ describe("files whose length the browser finds out while loading", () => {
     audio.duration = to;
     audio.fire("durationchange");
   };
+
   beforeEach(async () => {
     audio.duration = 11;
     p.play(list[0]!, list);
@@ -260,6 +265,7 @@ describe("memory", () => {
       () => audio as unknown as HTMLAudioElement,
       () => {},
     );
+
     again.restore();
     expect(again.track?.id).toBe("b");
     expect(again.state.status).toBe("paused");
@@ -273,6 +279,7 @@ describe("memory", () => {
     const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new Error("blocked");
     });
+
     expect(() => p.play(list[0]!)).not.toThrow();
     spy.mockRestore();
   });
@@ -308,6 +315,7 @@ describe("seek and volume", () => {
       () => audio as unknown as HTMLAudioElement,
       () => {},
     );
+
     next.cue(track("b"), list, "/b", 18);
     expect(next.track?.id).toBe("b");
     expect(next.time.current).toBe(18);

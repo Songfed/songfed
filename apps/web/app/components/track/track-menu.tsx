@@ -31,6 +31,7 @@ type Items = (MenuItem | false)[];
 function usePhoneItems(track: Track): Items {
   const like = useLike(track);
   const repost = useRepost(track);
+
   return [
     {
       label: like.on ? t("track.unlike") : t("track.like"),
@@ -52,6 +53,7 @@ function useListenerItems(track: Track, open: (dialog: TrackDialog) => void): It
   const requireLogin = useRequireLogin();
   const download = safeUrl(track.downloadUrl);
   const original = safeUrl(track.originalUrl);
+
   return [
     track.state === "ready" && {
       label: t("track.playNext"),
@@ -115,6 +117,7 @@ export function TrackMenu({
     icon: <Flag />,
     onSelect: () => requireLogin({ to: "report", name: track.title }) && onOpen("report"),
   };
+
   return (
     <Menu
       label={row ? t("track.moreNamed", { title: track.title }) : t("common.more")}

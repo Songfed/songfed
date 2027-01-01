@@ -46,8 +46,10 @@ describe("server settings", () => {
       const [actor] = await app.db.execute<{ display_name: string }>(
         "select display_name from users where kind = 'instance'",
       );
+
       return actor?.display_name;
     };
+
     expect(await actorName("New env")).toBe("New env");
     await update({ name: "Mine" });
     expect(await actorName("Newer env")).toBe("Mine");
@@ -62,12 +64,15 @@ describe("server settings", () => {
       contactEmail: null,
     });
     const nodeInfo = await (await fetch(`${server.origin}/nodeinfo/2.1`)).json();
+
     expect(nodeInfo).toMatchObject({ metadata: { nodeName: "Night Shift" } });
     const openApi = await (await fetch(`${server.origin}/api/openapi.json`)).json();
+
     expect(openApi).toMatchObject({ info: { title: "Night Shift API" } });
     const [actor] = await server.running.app.db.execute(
       "select display_name from users where kind = 'instance'",
     );
+
     expect(actor).toMatchObject({ display_name: "Night Shift" });
   });
 
@@ -79,11 +84,13 @@ describe("server settings", () => {
       { language: "xx" },
       { primaryColor: "red" },
       { primaryColor: "#fff;}" },
-    ])
+    ]) {
       expect(await failure(update(body))).toMatchObject({
         status: 400,
         fields: { [Object.keys(body)[0] ?? ""]: expect.any(String) },
       });
+    }
+
     expect((await nobody().getInstance()).name).toBe("Night Shift");
   });
 
@@ -118,14 +125,18 @@ describe("server settings", () => {
     );
     const { logoUrl } = await boss.api.adminSetLogo({ file: svg });
     const response = await fetch(logoUrl ?? "");
+
     expect(response.headers.get("content-type")).toBe("image/png");
     const logo = sharp(Buffer.from(await response.arrayBuffer()));
+
     expect(await logo.metadata()).toMatchObject({ width: 512, height: 512, hasAlpha: true });
     const { data, info } = await logo.raw().toBuffer({ resolveWithObject: true });
     const alpha = (x: number, y: number) => data[(y * info.width + x) * info.channels + 3];
+
     expect([alpha(256, 5), alpha(256, 256)]).toEqual([0, 255]);
 
     const next = await boss.api.adminSetLogo({ file: await image() });
+
     expect(next.logoUrl).not.toBe(logoUrl);
     await until("the old file to go", async () => (await fetch(logoUrl ?? "")).status === 404);
     expect(await failure(boss.api.adminSetLogo({ file: new Blob(["x"]) }))).toMatchObject({
@@ -138,6 +149,7 @@ describe("server settings", () => {
     await boss.api.adminSetRole({ params: { ref: "bob" }, body: { role: "moderator" } });
     const team = async () =>
       (await boss.api.adminListTeam()).items.map((m) => [m.user.handle, m.role]);
+
     expect(await team()).toEqual([
       ["boss", "admin"],
       ["bob", "moderator"],

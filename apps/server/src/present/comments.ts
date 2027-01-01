@@ -11,6 +11,7 @@ export function toComment(
   trackOwnerId: string,
 ): api.Comment {
   const { comment, user } = row;
+
   return {
     id: comment.id,
     trackId: comment.trackId,

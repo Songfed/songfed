@@ -14,6 +14,7 @@ export const meta: Route.MetaFunction = ({ matches }) =>
 
 export default function ListSettings({ loaderData }: Route.ComponentProps) {
   const { domain } = useInstance()!;
+
   return (
     <>
       <section>

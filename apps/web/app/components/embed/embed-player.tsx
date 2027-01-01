@@ -39,11 +39,15 @@ export function EmbedPlayer({
 }) {
   const server = useInstance()?.name ?? "";
   const autoplay = useSearchParams()[0].get("autoplay") === "1";
+
   useOneAtATime();
   useEffect(() => {
     player.standAlone();
+
     // Where the browser does not allow it, the player waits for a press.
-    if (autoplay && track) player.play(track, list, path);
+    if (autoplay && track) {
+      player.play(track, list, path);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the page opens
   }, []);
 

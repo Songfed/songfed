@@ -43,13 +43,19 @@ export class LocalStorage implements Storage {
   }
   #path(key: string) {
     const path = resolve(this.#root, key);
-    if (!path.startsWith(this.#root + sep)) throw new Error(`Bad storage key: ${key}`);
+
+    if (!path.startsWith(this.#root + sep)) {
+      throw new Error(`Bad storage key: ${key}`);
+    }
+
     return path;
   }
   async #write(key: string, write: (temporary: string) => Promise<unknown>) {
     const path = this.#path(key);
+
     await mkdir(dirname(path), { recursive: true });
     const temporary = `${path}.part`;
+
     await write(temporary);
     await rename(temporary, path); // never leave half a file under the real name
   }
@@ -64,6 +70,7 @@ export class LocalStorage implements Storage {
   }
   async read(key: string, range?: Range) {
     const handle = await open(this.#path(key));
+
     return createReadStream("", { fd: handle, ...range });
   }
   download(key: string, path: string) {
@@ -75,6 +82,7 @@ export class LocalStorage implements Storage {
   async check() {
     await mkdir(this.#root, { recursive: true });
     const probe = join(this.#root, ".write-check");
+
     await writeFile(probe, "");
     await rm(probe, { force: true });
   }
@@ -104,6 +112,7 @@ export class S3Storage implements Storage {
   }
   async putFile(key: string, path: string, type: string) {
     const { size } = await stat(path);
+
     await this.#client.send(
       new PutObjectCommand({
         Bucket: this.#bucket,
@@ -124,10 +133,15 @@ export class S3Storage implements Storage {
       const head = await this.#client.send(
         new HeadObjectCommand({ Bucket: this.#bucket, Key: key }),
       );
+
       return head.ContentLength ?? null;
     } catch (error) {
-      if ((error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode === 404)
+      if (
+        (error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode === 404
+      ) {
         return null;
+      }
+
       throw error;
     }
   }
@@ -139,6 +153,7 @@ export class S3Storage implements Storage {
         Range: range ? `bytes=${range.start}-${range.end}` : undefined,
       }),
     );
+
     return result.Body as Readable;
   }
   async download(key: string, path: string) {

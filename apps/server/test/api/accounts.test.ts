@@ -26,6 +26,7 @@ afterAll(() => server?.stop());
 describe("accounts", () => {
   it("signs up, signs out and signs in by name or email", async () => {
     const { api } = await server.join("carol");
+
     expect((await api.getMe()).handle).toBe("carol");
     await api.logout();
     expect(await failure(api.getMe())).toMatchObject({ status: 401, code: "unauthorized" });
@@ -42,6 +43,7 @@ describe("accounts", () => {
           body: { username: "dora", email: "dora@example.com", password: PASSWORD, ...body },
         }),
       );
+
     expect(await register({ username: "no spaces" })).toMatchObject({
       status: 400,
       fields: { username: expect.any(String) },
@@ -71,6 +73,7 @@ describe("accounts", () => {
     const unknown = await failure(
       nobody().login({ body: { login: "nobody_here", password: "nope nope nope" } }),
     );
+
     expect(wrong).toEqual(unknown);
     expect(wrong).toMatchObject({ status: 401, code: "invalid_credentials" });
   });
@@ -78,6 +81,7 @@ describe("accounts", () => {
   it("changes the password and ends other sessions", async () => {
     const first = await server.join("erin");
     const second = browser(server.origin);
+
     await second.api.login({ body: { login: "erin", password: PASSWORD } });
     expect(
       await failure(
@@ -104,6 +108,7 @@ describe("accounts", () => {
         links: [{ label: "Site", url: "https://example.com" }],
       },
     });
+
     expect(me.displayName).toBe("Alice A");
     expect(me.bioHtml).not.toContain("<script>");
     expect(me.bioHtml).toContain('href="https://example.com/x"');
@@ -117,6 +122,7 @@ describe("accounts", () => {
   it("stores avatars as cropped JPEGs and refuses other files", async () => {
     const me = await alice.api.setAvatar({ file: await image() });
     const response = await fetch(me.avatarUrl ?? "");
+
     expect(response.headers.get("content-type")).toBe("image/jpeg");
     expect(await sharp(Buffer.from(await response.arrayBuffer())).metadata()).toMatchObject({
       width: 400,
@@ -128,6 +134,7 @@ describe("accounts", () => {
     ).toMatchObject({ status: 415 });
     const svg =
       '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><rect width="9" height="9"/></svg>';
+
     expect(await failure(alice.api.setAvatar({ file: new Blob([svg]) }))).toMatchObject({
       status: 415,
     });
@@ -136,6 +143,7 @@ describe("accounts", () => {
 
   it("deletes an account and keeps its name reserved", async () => {
     const gone = await server.join("gone");
+
     await publishTrack(gone, "Last one");
     expect(await failure(gone.api.deleteMe({ body: { password: "wrong" } }))).toMatchObject({
       status: 400,
@@ -150,6 +158,7 @@ describe("accounts", () => {
     const actor = await fetch(`${server.origin}/ap/users/${gone.me.id}`, {
       headers: { accept: "application/activity+json" },
     });
+
     expect(actor.status).toBe(410);
   });
 });
@@ -166,6 +175,7 @@ describe("requests from other sites", () => {
       headers,
       body: '{"displayName":"Hacked"}',
     });
+
     expect(write.status).toBe(403);
     expect((await alice.api.getMe()).displayName).toBe("Alice A");
     expect((await fetch(`${server.origin}/api/v1/instance`, { headers })).status).toBe(200);
@@ -176,9 +186,11 @@ describe("requests from other sites", () => {
       nobody().getUser({ params: { ref: "a\0b" } }),
       alice.api.updateMe({ body: { displayName: "a\0b" } }),
     ];
+
     // All at once: a call that fails while nobody waits for it yet fails the whole run.
-    for (const refusal of await Promise.all(calls.map(failure)))
+    for (const refusal of await Promise.all(calls.map(failure))) {
       expect(refusal).toMatchObject({ status: 400 });
+    }
   });
 
   it("answers unknown paths, bad JSON and bad cursors in the usual shape", async () => {
@@ -190,6 +202,7 @@ describe("requests from other sites", () => {
       headers: { "content-type": "application/json" },
       body: "{",
     });
+
     expect(bad.status).toBe(400);
     expect(
       await failure(nobody().listLatestTracks({ query: { cursor: "garbage" } })),
@@ -211,6 +224,7 @@ describe("server", () => {
     });
     expect((await (await fetch(`${server.origin}/readyz`)).json()).ok).toBe(true);
     const doc = await (await fetch(`${server.origin}/api/openapi.json`)).json();
+
     expect(Object.keys(doc.paths).length).toBeGreaterThan(50);
     expect((await fetch(`${server.origin}/some-page`)).status).toBe(502); // no web UI in this test
   });

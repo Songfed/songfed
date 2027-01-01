@@ -33,6 +33,7 @@ export default function History({ loaderData }: Route.ComponentProps) {
       toastError(err);
     }
   };
+
   return (
     <>
       {loaderData.items.length > 0 && (

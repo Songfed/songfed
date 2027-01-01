@@ -17,7 +17,10 @@ export async function getStatistics(
   userId: string,
   { days: count, track: trackId }: StatisticsQuery,
 ): Promise<Statistics> {
-  if (trackId) await ownTrack(app, trackId, userId);
+  if (trackId) {
+    await ownTrack(app, trackId, userId);
+  }
+
   const days = daysUntil(new Date(), count);
   const own = and(
     eq(tracks.userId, userId),
@@ -43,6 +46,7 @@ export async function getStatistics(
   ]);
   const byDay = new Map(perDay.map(({ day, plays }) => [day, plays]));
   const list = days.map((day) => ({ day, plays: byDay.get(day) ?? 0 }));
+
   return {
     since,
     plays: list.reduce((sum, { plays }) => sum + plays, 0),
@@ -58,12 +62,16 @@ async function hasTracks(app: App, userId: string) {
     .from(tracks)
     .where(eq(tracks.userId, userId))
     .limit(1);
+
   return rows.length > 0;
 }
 
 /** Adds what the list shows of each track. The waveforms stay out: they are most of a track's size. */
 async function describe(app: App, top: { id: string; plays: number }[]) {
-  if (top.length === 0) return [];
+  if (top.length === 0) {
+    return [];
+  }
+
   const rows = await app.db
     .select({
       id: tracks.id,
@@ -88,10 +96,16 @@ async function describe(app: App, top: { id: string; plays: number }[]) {
       ),
     );
   const byId = new Map(rows.map((row) => [row.id, row]));
+
   return top.flatMap(({ id, plays }) => {
     const row = byId.get(id);
-    if (!row) return [];
+
+    if (!row) {
+      return [];
+    }
+
     const { slug, artwork, owner, ...track } = row;
+
     return [
       {
         plays,

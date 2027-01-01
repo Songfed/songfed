@@ -20,6 +20,7 @@ export function CsvDownload({
   const [busy, setBusy] = useState(false);
   const save = async () => {
     setBusy(true);
+
     try {
       downloadText(name, (await get()).csv);
     } catch (err) {
@@ -28,6 +29,7 @@ export function CsvDownload({
       setBusy(false);
     }
   };
+
   return (
     <Button icon={<DownloadSimple weight="bold" />} busy={busy} onClick={save}>
       {children}
@@ -51,10 +53,15 @@ export function CsvUpload({
 }) {
   const { fields, error, busy, onSubmit } = useForm(async (_, form) => {
     const file = new FormData(form).get("csv");
-    if (!(file instanceof File)) return;
+
+    if (!(file instanceof File)) {
+      return;
+    }
+
     await send((await file.text()) || " ");
     form.reset();
   });
+
   return (
     <form className="stack" onSubmit={onSubmit}>
       <Field label={label} hint={hint} error={fields.csv}>

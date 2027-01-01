@@ -8,8 +8,10 @@ import { useForm } from "~/lib/use-form";
 export function RemoteAccount({ address }: { address: string }) {
   const { fields, error, busy, onSubmit } = useForm(async (value) => {
     const { template } = await api.findRemoteAccount({ query: { account: value("account") } });
+
     window.location.assign(template.replace("{uri}", encodeURIComponent(address)));
   });
+
   return (
     <form className="stack elsewhere" onSubmit={onSubmit}>
       <h2>{t("auth.elsewhere.title")}</h2>

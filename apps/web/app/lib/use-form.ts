@@ -13,13 +13,16 @@ export function useForm(
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
+
     setBusy(true);
     setError(undefined);
     setFields({});
+
     try {
       await submit((name) => String(data.get(name) ?? ""), form);
     } catch (err) {
       const f = err instanceof ApiError ? err.fields : {};
+
       setFields(f);
       // When every problem has its own field message, repeating it above the button adds nothing.
       setError(
@@ -28,10 +31,14 @@ export function useForm(
       const first = Object.keys(f)
         .map((k) => form.elements.namedItem(k))
         .find((el) => el instanceof HTMLElement);
-      if (first instanceof HTMLElement) first.focus();
+
+      if (first instanceof HTMLElement) {
+        first.focus();
+      }
     } finally {
       setBusy(false);
     }
   };
+
   return { busy, error, fields, onSubmit };
 }

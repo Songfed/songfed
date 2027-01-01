@@ -24,6 +24,7 @@ import { toast } from "~/lib/toast";
 
 const addToQueue = ({ tracks }: PlaylistDetail) => {
   const added = player.enqueue(tracks);
+
   toast(added ? t("playlist.queued", { count: added }) : t("playlist.alreadyQueued"));
 };
 
@@ -47,6 +48,7 @@ export function PlaylistActions({
   const like = useLikePlaylist(p);
   const { share, copy } = useShare();
   const canShare = p.visibility !== "private";
+
   return (
     <div className="actions">
       <button

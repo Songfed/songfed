@@ -20,6 +20,7 @@ export function TrackCard({
   source: string;
 }) {
   const status = useTrackStatus(track.id);
+
   return (
     <li className={cx("card", status && "is-current")}>
       <div className="card-art">

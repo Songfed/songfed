@@ -12,20 +12,30 @@ const LOOPBACK = /^(127\.|::1$|::ffff:127\.)/;
  */
 export function clientIp(app: App, c: Context): string {
   let peer = "unknown";
+
   try {
     peer = getConnInfo(c).remote.address ?? "unknown";
   } catch {
     // No socket when a test calls the app directly.
   }
+
   const forwarded = c.req.header("x-forwarded-for")?.split(",").at(-1)?.trim();
+
   return networkOf(forwarded && (app.config.TRUST_PROXY || LOOPBACK.test(peer)) ? forwarded : peer);
 }
 
 /** An IPv6 visitor owns at least a /64, so limits count that and not each address in it. */
 export function networkOf(address: string): string {
-  if (!ipaddr.isValid(address)) return address;
+  if (!ipaddr.isValid(address)) {
+    return address;
+  }
+
   const ip = ipaddr.process(address);
-  if (ip.kind() === "ipv4") return ip.toString();
+
+  if (ip.kind() === "ipv4") {
+    return ip.toString();
+  }
+
   return `${(ip as ipaddr.IPv6).parts
     .slice(0, 4)
     .map((part) => part.toString(16))

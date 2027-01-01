@@ -39,17 +39,30 @@ async function serveFile(
   res: ServerResponse,
   path: string,
 ): Promise<boolean> {
-  if (req.method !== "GET" && req.method !== "HEAD") return false;
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    return false;
+  }
+
   let file: string;
+
   try {
     file = normalize(join(root, decodeURIComponent(path)));
   } catch {
     return false;
   }
-  if (!file.startsWith(root + sep)) return false;
+
+  if (!file.startsWith(root + sep)) {
+    return false;
+  }
+
   const info = await stat(file).catch(() => null);
-  if (!info?.isFile()) return false;
+
+  if (!info?.isFile()) {
+    return false;
+  }
+
   const etag = `"${info.size.toString(36)}-${Math.floor(info.mtimeMs).toString(36)}"`;
+
   res.setHeader("etag", etag);
   res.setHeader("x-content-type-options", "nosniff");
   // Names under /assets carry a content hash, so they never change.
@@ -57,21 +70,31 @@ async function serveFile(
     "cache-control",
     path.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "public, max-age=3600",
   );
+
   // Some websites put the player in a frame without an origin. Its code and fonts then come from "outside".
-  if (path.startsWith("/assets/")) res.setHeader("access-control-allow-origin", "*");
+  if (path.startsWith("/assets/")) {
+    res.setHeader("access-control-allow-origin", "*");
+  }
+
   if (req.headers["if-none-match"] === etag) {
     res.writeHead(304).end();
+
     return true;
   }
+
   res.writeHead(200, {
     "content-type": types[extname(file)] ?? "application/octet-stream",
     "content-length": info.size,
   });
-  if (req.method === "HEAD") res.end();
-  else
+
+  if (req.method === "HEAD") {
+    res.end();
+  } else {
     createReadStream(file)
       .on("error", () => res.destroy())
       .pipe(res);
+  }
+
   return true;
 }
 
@@ -85,8 +108,12 @@ function forward(req: IncomingMessage, res: ServerResponse) {
       r.pipe(res);
     },
   );
+
   up.on("error", () => {
-    if (!res.headersSent) res.writeHead(502, { "content-type": "application/json" });
+    if (!res.headersSent) {
+      res.writeHead(502, { "content-type": "application/json" });
+    }
+
     res.end(
       '{"error":{"code":"internal","message":"The server is not answering. Try again in a moment."}}',
     );
@@ -97,29 +124,42 @@ function forward(req: IncomingMessage, res: ServerResponse) {
 
 const server = createServer(async (req, res) => {
   const path = (req.url ?? "/").split("?")[0]!;
-  if (path === "/healthz")
+
+  if (path === "/healthz") {
     return void res.writeHead(200, { "content-type": "text/plain" }).end("ok");
+  }
+
   if (/^\/(api|media)\//.test(path)) {
     // The backend keeps these to itself, so one that comes from it would go in circles.
-    if (req.headers["x-forwarded-host"])
+    if (req.headers["x-forwarded-host"]) {
       return void res.writeHead(404, { "content-type": "text/plain" }).end("Not found");
+    }
+
     return forward(req, res);
   }
-  if (await serveFile(req, res, path)) return;
-  if (path.startsWith("/assets/"))
+
+  if (await serveFile(req, res, path)) {
+    return;
+  }
+
+  if (path.startsWith("/assets/")) {
     return void res.writeHead(404, { "cache-control": "no-store" }).end();
+  }
+
   pages(req, res);
 });
 
 const port = Number(process.env.PORT ?? 3001);
 const host = process.env.HOST ?? "127.0.0.1";
+
 server.listen(port, host, () =>
   console.log(`Web UI on http://${host}:${port}, API at ${api.origin}`),
 );
 
-for (const signal of ["SIGTERM", "SIGINT"] as const)
+for (const signal of ["SIGTERM", "SIGINT"] as const) {
   process.once(signal, () => {
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(0), 5000).unref();
     server.closeIdleConnections();
   });
+}

@@ -23,6 +23,7 @@ export default function DeleteAccount() {
     player.reset();
     location.assign("/");
   });
+
   return (
     <section>
       <h2>{t("settings.delete.title")}</h2>

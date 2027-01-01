@@ -24,6 +24,7 @@ interface Page {
 /** The address of a person, track or comment that every other server can look up. */
 export function useAddressOf() {
   const origin = useRoot()?.origin ?? "";
+
   return ({ path, originalUrl }: Page) => originalUrl ?? origin + path;
 }
 
@@ -33,13 +34,18 @@ export function useRequireLogin() {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const addressOf = useAddressOf();
+
   return (why?: Pick<Intent, "to" | "name">, act?: Intent["act"], page?: Page) => {
-    if (me) return true;
+    if (me) {
+      return true;
+    }
+
     void navigate(`/login?next=${encodeURIComponent(pathname + search)}`, {
       state: why
         ? { intent: { ...why, act, address: page && addressOf(page) } satisfies Intent }
         : null,
     });
+
     return false;
   };
 }

@@ -19,6 +19,7 @@ export function DropZone({
 }) {
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+
   return (
     <div
       className={cx("drop", over && "is-over")}
@@ -31,7 +32,10 @@ export function DropZone({
         e.preventDefault();
         setOver(false);
         const file = e.dataTransfer.files[0];
-        if (file) onFile(file);
+
+        if (file) {
+          onFile(file);
+        }
       }}
     >
       <UploadSimple aria-hidden="true" />
@@ -50,9 +54,13 @@ export function DropZone({
         data-testid="file"
         onChange={(e) => {
           const file = e.target.files?.[0];
+
           // Lets the same file be chosen again after a problem.
           e.target.value = "";
-          if (file) onFile(file);
+
+          if (file) {
+            onFile(file);
+          }
         }}
       />
       <p>

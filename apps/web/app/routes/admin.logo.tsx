@@ -14,6 +14,7 @@ export const meta: Route.MetaFunction = ({ matches }) =>
 
 export default function LogoSettings() {
   const { logoUrl, limits, name, showName } = useInstance()!;
+
   return (
     <section className="stack">
       <div className="logo-settings">

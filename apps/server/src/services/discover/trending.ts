@@ -39,6 +39,7 @@ const chart = (app: App, input: TrendingInput) =>
         )
         .orderBy(desc(heat), desc(tracks.id))
         .limit(CHART_LENGTH);
+
       return rows.map((row) => row.id);
     },
   );
@@ -46,7 +47,11 @@ const chart = (app: App, input: TrendingInput) =>
 export async function trending(app: App, viewer: ViewerId, input: TrendingInput) {
   const offset = decodeOffset(input.cursor);
   const ids = await chart(app, input);
-  if (ids.length === 0) return { items: [], nextCursor: null };
+
+  if (ids.length === 0) {
+    return { items: [], nextCursor: null };
+  }
+
   // What this viewer may see is asked every time.
   const rows = await app.db
     .select(trackWithUser)
@@ -59,6 +64,7 @@ export async function trending(app: App, viewer: ViewerId, input: TrendingInput)
   const { items, nextCursor } = paginate(rows, input.limit, () =>
     encodeOffset(offset + input.limit),
   );
+
   return { items: await toTracks(app, items, viewer), nextCursor };
 }
 
@@ -72,5 +78,6 @@ export const trendingTags = (app: App, limit: number) =>
           order by ${tracks.publishedAt} desc limit 3000
         ) tracks
       ) t group by tag order by tracks desc, tag limit ${limit}`);
+
     return { items: rows.map(({ tag, tracks }) => ({ tag, tracks })) };
   });

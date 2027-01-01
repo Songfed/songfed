@@ -26,10 +26,12 @@ export function WaveComments({
     current > 0
       ? timed.filter((c) => atSecond(c) <= current && current - atSecond(c) < SPEAKING).at(-1)
       : undefined;
+
   return (
     <div className="wave-comments" aria-hidden="true">
       {timed.slice(0, MOST_SHOWN).map((c) => {
         const place = atSecond(c) / duration;
+
         return (
           <span
             key={c.id}

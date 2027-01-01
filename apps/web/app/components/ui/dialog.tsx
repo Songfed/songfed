@@ -19,12 +19,23 @@ export function Dialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
+
   useEffect(() => {
     const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) d.showModal();
-    if (!open && d.open) d.close();
+
+    if (!d) {
+      return;
+    }
+
+    if (open && !d.open) {
+      d.showModal();
+    }
+
+    if (!open && d.open) {
+      d.close();
+    }
   }, [open]);
+
   return (
     <dialog
       ref={ref}

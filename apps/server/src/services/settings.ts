@@ -18,6 +18,7 @@ const storedSettings = async (app: App) => {
   const [row] = await app.cache.get("settings", CACHE_SECONDS, async () =>
     app.db.select().from(instanceSettings),
   );
+
   return row;
 };
 
@@ -29,6 +30,7 @@ export const dailyPlaysSince = async (app: App) =>
 export async function getSettings(app: App): Promise<InstanceSettings & { logo: string | null }> {
   const row = await storedSettings(app);
   const { config } = app;
+
   return {
     name: row?.name ?? config.INSTANCE_NAME,
     description: row?.description ?? config.INSTANCE_DESCRIPTION,
@@ -49,27 +51,37 @@ const store = (tx: Tx, values: Stored) =>
     .onConflictDoUpdate({ target: instanceSettings.id, set: values });
 
 export async function updateSettings(app: App, changes: Partial<InstanceSettings>) {
-  if (Object.keys(changes).length === 0) return;
+  if (Object.keys(changes).length === 0) {
+    return;
+  }
+
   const { contactEmail, ...rest } = changes;
-  if (rest.language && !isLanguage(rest.language))
+
+  if (rest.language && !isLanguage(rest.language)) {
     throw invalidField("language", t("errors.badLanguage"));
+  }
+
   await store(app.db, {
     ...rest,
     ...(contactEmail === undefined ? {} : { contactEmail: contactEmail ?? "" }),
   });
   app.cache.delete("settings");
+
   // Other servers see this name on requests that no person makes.
-  if (changes.name)
+  if (changes.name) {
     await app.db
       .update(users)
       .set({ displayName: changes.name })
       .where(and(eq(users.kind, "instance"), isNull(users.domain)));
+  }
 }
 
 export async function setLogo(app: App, file: string | null) {
   await replaceImage(app, "logo", file, async (tx, logo) => {
     const [before] = await tx.select().from(instanceSettings).for("update");
+
     await store(tx, { logo });
+
     return before?.logo;
   });
   app.cache.delete("settings");

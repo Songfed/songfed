@@ -29,6 +29,7 @@ export function toast(
   } = {},
 ) {
   const id = next++;
+
   toasts = [...toasts.slice(-2), { id, text, tone: opts.tone ?? "info", action: opts.action }];
   emit();
   setTimeout(() => dismiss(id), opts.for ?? (opts.action || opts.tone === "error" ? 8000 : 4000));
@@ -40,6 +41,7 @@ export const useToasts = () =>
   useSyncExternalStore(
     (fn) => {
       listeners.add(fn);
+
       return () => void listeners.delete(fn);
     },
     () => toasts,

@@ -22,6 +22,7 @@ const keySteps: Record<string, number> = {
 /** Where in the waveform the pointer is, from 0 to 1. */
 const pointedAt = (e: MouseEvent) => {
   const box = e.currentTarget.getBoundingClientRect();
+
   return Math.min(1, Math.max(0, (e.clientX - box.left) / box.width));
 };
 
@@ -52,21 +53,32 @@ export function Waveform({
   const [hover, setHover] = useState<number | null>(null);
   const peaks = useMemo(() => track.waveform?.map((v) => v / 100) ?? [], [track.waveform]);
   const progress = duration ? current / duration : 0;
+
   useWaveCanvas(canvas, { peaks, progress, hover }, size === "hero");
 
   const go = (to: number) => {
     onPick?.(to);
-    if (active) player.seek(to);
-    else player.play(track, list, source ?? null, to);
+
+    if (active) {
+      player.seek(to);
+    } else {
+      player.play(track, list, source ?? null, to);
+    }
   };
   const onKeyDown = (e: KeyboardEvent) => {
     const step = keySteps[e.key];
+
     if (step !== undefined) {
       e.stopPropagation();
       go(Math.max(0, current + step));
-    } else if (e.key === "Home") go(0);
-    else if (e.key === "Enter") player.toggle(track, list, source);
-    else return;
+    } else if (e.key === "Home") {
+      go(0);
+    } else if (e.key === "Enter") {
+      player.toggle(track, list, source);
+    } else {
+      return;
+    }
+
     e.preventDefault();
   };
 

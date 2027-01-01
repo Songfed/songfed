@@ -14,6 +14,7 @@ import { ProfileCounts } from "./profile-counts";
 /** The side column of a profile: numbers, bio, links and recent likes. */
 export function ProfileSide({ user, likes }: { user: Profile; likes: Track[] }) {
   const likesPath = `${user.path}/likes`;
+
   return (
     <aside className="side" aria-label={t("profile.about", { name: user.displayName })}>
       <ProfileCounts user={user} />
@@ -40,10 +41,12 @@ export function ProfileSide({ user, likes }: { user: Profile; likes: Track[] }) 
 function ProfileLinks({ user }: { user: Profile }) {
   const rel = `${user.isLocal ? "me " : ""}nofollow noopener noreferrer`;
   const verified = t("profile.verified", { name: user.displayName });
+
   return (
     <ul className="links">
       {user.links.map((link) => {
         const href = safeUrl(link.url);
+
         return (
           href && (
             <li key={link.url}>
@@ -68,7 +71,11 @@ function ProfileLinks({ user }: { user: Profile }) {
 function ProfileOrigin({ user }: { user: Profile }) {
   const instance = useInstance()!;
   const original = safeUrl(user.originalUrl);
-  if (!original) return null;
+
+  if (!original) {
+    return null;
+  }
+
   return (
     <p className="origin">
       <GlobeSimple aria-hidden="true" />

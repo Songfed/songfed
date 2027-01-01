@@ -45,6 +45,7 @@ export async function search(app: App, viewer: ViewerId, input: SearchInput) {
         )
       : [],
   ]);
+
   return {
     tracks: await toTracks(app, trackRows, viewer),
     users: userRows.map((row) => toUser(app.config, row)),
@@ -74,6 +75,7 @@ function searchTracks(app: App, viewer: ViewerId, pattern: string, input: Search
     ],
     sql` union `,
   );
+
   return app.db
     .select(trackWithUser)
     .from(tracks)

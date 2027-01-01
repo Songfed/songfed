@@ -33,6 +33,7 @@ ${i.name} is a server running ${brand.name}, open source audio sharing software.
 
 Each track states its own license. "All rights reserved" means ask the artist before reuse.
 `;
+
   return new Response(text, {
     headers: {
       "content-type": "text/plain; charset=utf-8",

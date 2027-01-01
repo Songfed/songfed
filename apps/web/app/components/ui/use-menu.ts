@@ -15,11 +15,15 @@ const EDGE = 8;
 
 /** Below the button when there is room, else above it, and always inside the window. */
 function place(button: HTMLElement | null, menu: HTMLElement | null) {
-  if (!button || !menu) return;
+  if (!button || !menu) {
+    return;
+  }
+
   const at = button.getBoundingClientRect();
   const { offsetWidth: width, offsetHeight: height } = menu;
   const fitsBelow = at.bottom + GAP + height < innerHeight;
   const top = fitsBelow ? at.bottom + GAP : at.top - GAP - height;
+
   menu.style.top = `${Math.max(EDGE, top)}px`;
   menu.style.left = `${Math.min(innerWidth - width - EDGE, Math.max(EDGE, at.right - width))}px`;
   menu.style.visibility = "";
@@ -51,20 +55,30 @@ export function useMenu(
   /** Where the button was when its menu was placed. */
   const placedAt = useRef<DOMRect>(undefined);
   const close = useCallback(() => {
-    if (popover.current?.matches(":popover-open")) popover.current.hidePopover();
+    if (popover.current?.matches(":popover-open")) {
+      popover.current.hidePopover();
+    }
   }, [popover]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
+
     // Close when the button moves away from its menu. Other scrolling is fine, and so is the late
     // report of a scroll from just before the menu opened.
     const onScroll = () => {
       const now = button.current?.getBoundingClientRect();
       const then = placedAt.current;
-      if (!now || !then || now.top !== then.top || now.left !== then.left) close();
+
+      if (!now || !then || now.top !== then.top || now.left !== then.left) {
+        close();
+      }
     };
+
     addEventListener("scroll", onScroll, { capture: true, passive: true });
     addEventListener("resize", close);
+
     return () => {
       removeEventListener("scroll", onScroll, { capture: true });
       removeEventListener("resize", close);
@@ -74,25 +88,40 @@ export function useMenu(
   // The browser shows a menu before it reports it open, and only an open menu can be measured.
   // Without this it would flash in the corner, or where it was last time.
   const onBeforeToggle = (e: ToggleEvent<HTMLDivElement>) => {
-    if (e.newState === "open") e.currentTarget.style.visibility = "hidden";
+    if (e.newState === "open") {
+      e.currentTarget.style.visibility = "hidden";
+    }
   };
 
   const onToggle = (e: ToggleEvent<HTMLDivElement>) => {
     const isOpen = e.newState === "open";
+
     setOpen(isOpen);
-    if (!isOpen) return;
+
+    if (!isOpen) {
+      return;
+    }
+
     place(button.current, popover.current);
     placedAt.current = button.current?.getBoundingClientRect();
     const items = visibleItems(popover.current);
+
     (items.find((el) => el.ariaCurrent) ?? items[0])?.focus({ preventScroll: true });
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === "Tab") return close();
+    if (e.key === "Tab") {
+      return close();
+    }
+
     const items = visibleItems(popover.current);
     const current = items.indexOf(document.activeElement as HTMLElement);
     const to = target(e.key, current, items.length);
-    if (to === undefined) return;
+
+    if (to === undefined) {
+      return;
+    }
+
     e.preventDefault();
     e.stopPropagation();
     items[(to + items.length) % items.length]?.focus();

@@ -8,13 +8,21 @@ export function useUnread() {
   const me = useMe();
   const loaded = me?.unreadNotifications ?? 0;
   const [unread, setUnread] = useState(loaded);
+
   useEffect(() => setUnread(loaded), [me, loaded]);
   const id = me?.id;
+
   useEffect(() => {
-    if (!id) return;
+    if (!id) {
+      return;
+    }
+
     let last = Date.now();
     const check = () => {
-      if (document.hidden || Date.now() - last < 55_000) return;
+      if (document.hidden || Date.now() - last < 55_000) {
+        return;
+      }
+
       last = Date.now();
       api.getMe().then(
         (m) => setUnread(m.unreadNotifications),
@@ -22,11 +30,14 @@ export function useUnread() {
       );
     };
     const timer = setInterval(check, 60_000);
+
     document.addEventListener("visibilitychange", check);
+
     return () => {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", check);
     };
   }, [id]);
+
   return unread;
 }

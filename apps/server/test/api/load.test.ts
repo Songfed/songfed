@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { image, type Instance, publishTrack, sleep, startInstance } from "../harness.ts";
 
 let server: Instance;
+
 beforeAll(async () => {
   server = await startInstance();
 });
@@ -24,6 +25,7 @@ describe("many requests at once", () => {
     const edits = Array.from({ length: 20 }, () =>
       api.setPlaylistTracks({ params: { id }, body: { trackIds: [track.id] } }),
     );
+
     expect(await outcome(edits)).toBe("answered");
     expect((await api.getPlaylist({ params: { id } })).tracks).toHaveLength(1);
   });
@@ -35,13 +37,16 @@ describe("many requests at once", () => {
     const uploads = Array.from({ length: 12 }, () =>
       api.setPlaylistArtwork({ params: { id }, file }),
     );
+
     expect(await outcome(uploads)).toBe("answered");
     const { artworkUrl } = await api.getPlaylist({ params: { id } });
+
     expect((await fetch(artworkUrl ?? "")).status).toBe(200);
   });
 
   it("lets many people join", async () => {
     const people = Array.from({ length: 12 }, (_, i) => server.join(`crowd${i}`));
+
     expect(await outcome(people)).toBe("answered");
   });
 });
@@ -51,6 +56,7 @@ describe("follower counts", () => {
     const star = await server.join("star");
     const fan = await server.join("fan");
     const count = async () => (await fan.api.getUser({ params: { ref: "star" } })).counts.followers;
+
     await fan.api.follow({ params: { ref: "star" } });
     await fan.api.follow({ params: { ref: "star" } });
     expect(await count()).toBe(1);

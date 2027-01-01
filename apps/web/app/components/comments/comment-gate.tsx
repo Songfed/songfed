@@ -8,6 +8,7 @@ import { type Intent, useAddressOf } from "~/lib/social";
 export function CommentGate({ track }: { track: Track }) {
   const { pathname } = useLocation();
   const address = useAddressOf()(track);
+
   return (
     <p className="comment-gate">
       <Rich

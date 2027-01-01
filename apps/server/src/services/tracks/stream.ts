@@ -32,6 +32,7 @@ async function listStream(
       kind === "track"
         ? sql`${tracks}`
         : sql`${reposts} join ${tracks} on ${tracks.id} = ${reposts.trackId}`;
+
     return sql`(select ${kind} as type, ${at} as at, ${id} as id, ${actor} as actor_id, ${tracks.id} as track_id
       from ${source} join ${users} on ${users.id} = ${tracks.userId}
       where ${actor} in (${people}) and ${at} is not null and ${listedTrack(viewer)} and ${only}
@@ -51,7 +52,11 @@ async function listStream(
   const { items, nextCursor } = paginate([...rows], limit, (row) =>
     encodeKeyset({ at: new Date(row.at), id: row.id }),
   );
-  if (items.length === 0) return { items: [], nextCursor: null };
+
+  if (items.length === 0) {
+    return { items: [], nextCursor: null };
+  }
+
   const trackRows = await app.db
     .select(trackWithUser)
     .from(tracks)
@@ -74,11 +79,16 @@ async function listStream(
   const presented = new Map(
     (await toTracks(app, trackRows, viewer)).map((track) => [track.id, track]),
   );
+
   return {
     items: items.flatMap((row) => {
       const track = presented.get(row.track_id);
       const actor = actors.find((user) => user.id === row.actor_id);
-      if (!track || !actor) return [];
+
+      if (!track || !actor) {
+        return [];
+      }
+
       return [
         {
           id: `${row.type}:${row.id}`,
@@ -104,5 +114,6 @@ export const listFeed = (app: App, userId: string, page: PageInput) =>
   );
 export async function listUserStream(app: App, ref: string, viewer: ViewerId, page: PageInput) {
   const person = await findUser(app, ref);
+
   return listStream(app, sql`select ${person.id}::uuid`, viewer, page);
 }

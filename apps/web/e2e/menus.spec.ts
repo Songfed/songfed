@@ -13,31 +13,45 @@ async function placesSeen(button: HTMLButtonElement) {
   const menu = button.popoverTargetElement as HTMLElement;
   const places = new Set<string>();
   const look = () => {
-    if (!menu.checkVisibility({ visibilityProperty: true })) return;
+    if (!menu.checkVisibility({ visibilityProperty: true })) {
+      return;
+    }
+
     const { left, top } = menu.getBoundingClientRect();
+
     places.add(`${Math.round(left)},${Math.round(top)}`);
   };
+
   button.click();
   look();
+
   for (let frame = 0; frame < 10; frame++) {
     await new Promise(requestAnimationFrame);
     look();
   }
+
   return { places: [...places], focused: menu.contains(document.activeElement) };
 }
 
-for (const [path, who] of pages)
+for (const [path, who] of pages) {
   test(`menus open in one place on ${path} for ${who ?? "a visitor"}`, async ({ page, signIn }) => {
-    if (who) await signIn(who);
+    if (who) {
+      await signIn(who);
+    }
+
     await open(page, path);
     const buttons = page.locator("button[popovertarget]:visible");
     const count = Math.min(await buttons.count(), 6);
+
     expect(count).toBeGreaterThan(0);
+
     for (let i = 0; i < count; i++) {
       await buttons.nth(i).scrollIntoViewIfNeeded();
+
       // Twice: the second time the menu still has its place from the first.
       for (const time of ["first", "second"]) {
         const { places, focused } = await buttons.nth(i).evaluate(placesSeen);
+
         expect(places, `menu ${i}, ${time} time`).toHaveLength(1);
         expect(focused, `menu ${i} has the focus`).toBe(true);
         await page.keyboard.press("Escape");
@@ -45,6 +59,7 @@ for (const [path, who] of pages)
       }
     }
   });
+}
 
 test("a menu opened right after scrolling stays open", async ({ page, signIn }) => {
   await signIn("listener");
@@ -54,16 +69,29 @@ test("a menu opened right after scrolling stays open", async ({ page, signIn }) 
     const button = document.querySelector<HTMLButtonElement>("main button[popovertarget]")!;
     const menu = button.popoverTargetElement as HTMLElement;
     let closed = 0;
+
     for (let round = 0; round < 20; round++) {
       scrollBy(0, round % 2 ? -60 : 60);
       button.click();
-      for (let frame = 0; frame < 6; frame++) await new Promise(requestAnimationFrame);
-      if (!menu.matches(":popover-open")) closed++;
-      else menu.hidePopover();
-      for (let frame = 0; frame < 3; frame++) await new Promise(requestAnimationFrame);
+
+      for (let frame = 0; frame < 6; frame++) {
+        await new Promise(requestAnimationFrame);
+      }
+
+      if (!menu.matches(":popover-open")) {
+        closed++;
+      } else {
+        menu.hidePopover();
+      }
+
+      for (let frame = 0; frame < 3; frame++) {
+        await new Promise(requestAnimationFrame);
+      }
     }
+
     return closed;
   });
+
   expect(lost).toBe(0);
 });
 

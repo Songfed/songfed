@@ -18,19 +18,28 @@ export function PlaylistCard({ playlist }: { playlist: Playlist }) {
   const [loading, setLoading] = useState(false);
   const on = status === "playing" || status === "loading";
   const play = async () => {
-    if (status) return player.toggle();
+    if (status) {
+      return player.toggle();
+    }
+
     setLoading(true);
+
     try {
       const { tracks } = await api.getPlaylist({ params: { id: playlist.id } });
       const first = tracks.find((t) => t.state === "ready");
-      if (first) player.play(first, tracks, playlist.path);
-      else toast(t("playlist.nothingPlayable"));
+
+      if (first) {
+        player.play(first, tracks, playlist.path);
+      } else {
+        toast(t("playlist.nothingPlayable"));
+      }
     } catch (err) {
       toastError(err);
     } finally {
       setLoading(false);
     }
   };
+
   return (
     <li className={cx("card", status && "is-current")}>
       <div className="card-art">

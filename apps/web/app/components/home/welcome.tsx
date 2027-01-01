@@ -14,6 +14,7 @@ import { useInstance } from "~/lib/session";
 export function Welcome({ lead, list }: { lead?: Track; list: Track[] }) {
   const instance = useInstance()!;
   const { tracks, users, knownServers } = instance.stats;
+
   return (
     <section className="welcome on-dark" aria-labelledby="welcome-title">
       <HeroBackground src={lead?.artworkUrl ?? null} seed={lead?.title ?? instance.domain} />

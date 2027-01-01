@@ -26,6 +26,7 @@ export const loader = ({ request }: Route.LoaderArgs) =>
     const tags = people.items.length
       ? []
       : (await a.listTrendingTags({ query: { limit: 12 } })).items.map((t) => t.tag);
+
     return { feed, people: people.items, history: history.items.map((h) => h.track), tags };
   });
 
@@ -37,13 +38,18 @@ export default function Feed({ loaderData: d }: Route.ComponentProps) {
   const followed = useFollowed();
   const before = useRef(followed);
   const quiet = !d.feed.items.length;
+
   // The first follow should fill an empty feed right away. One that is being read stays as it is.
   useEffect(() => {
     if (followed !== before.current) {
       before.current = followed;
-      if (quiet) void revalidate();
+
+      if (quiet) {
+        void revalidate();
+      }
     }
   }, [followed, quiet, revalidate]);
+
   return (
     <div className="wrap split">
       <div className="main-col">

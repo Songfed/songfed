@@ -17,7 +17,11 @@ export function PeopleList({
   empty: ReactNode;
 }) {
   const pages = usePages(first, next);
-  if (!pages.items.length) return empty;
+
+  if (!pages.items.length) {
+    return empty;
+  }
+
   return (
     <>
       <PeopleGrid people={pages.items} />

@@ -24,16 +24,23 @@ export const loader = ({ request }: Route.LoaderArgs) => {
   const q = (url.searchParams.get("q") ?? "").trim().slice(0, 200);
   // Hashtags in posts on other servers point here.
   const tag = /^#([^\s#/]+)$/.exec(q)?.[1];
-  if (tag) throw redirect(`/tags/${encodeURIComponent(tag)}`);
+
+  if (tag) {
+    throw redirect(`/tags/${encodeURIComponent(tag)}`);
+  }
+
   const asked = url.searchParams.get("type") ?? "";
   const type = Object.hasOwn(tabs(), asked) ? (asked as SearchType) : "all";
-  if (!q)
+
+  if (!q) {
     return serverApi(request)
       .listTrendingTags({ query: { limit: 30 } })
       .then(
         (r) => ({ q, type, results: null, tags: r.items.map((x) => x.tag) }),
         () => ({ q, type, results: null, tags: [] as string[] }),
       );
+  }
+
   return load(request, async (a) => ({
     q,
     type,
@@ -55,6 +62,7 @@ export default function Search({ loaderData: { q, type, results, tags } }: Route
     results && !results.tracks.length && !results.users.length && !results.playlists.length;
   // Nobody here by that handle or link, so the other server is asked at once.
   const unseen = Boolean(none) && type === "all" && looksRemote(q);
+
   return (
     <div className="wrap">
       <form

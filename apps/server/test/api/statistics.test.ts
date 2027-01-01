@@ -25,10 +25,15 @@ describe("statistics", () => {
     const quiet = await publishTrack(artist, "Quiet");
     const loud = await publishTrack(artist, "Loud");
     const foreign = await publishTrack(other, "Not mine");
-    for (const id of [loud.id, loud.id, quiet.id, foreign.id]) await play(other.api, id);
+
+    for (const id of [loud.id, loud.id, quiet.id, foreign.id]) {
+      await play(other.api, id);
+    }
+
     await play(server.anonymous(), loud.id);
 
     const stats = await artist.api.getStatistics({ query: { days: 7 } });
+
     expect(stats.since).toBe(ago(0));
     expect(stats.days.map(({ day }) => day)).toEqual(daysUntil(new Date(), 7));
     expect(stats.days.map(({ plays }) => plays)).toEqual([0, 0, 0, 0, 0, 0, 3]);
@@ -42,10 +47,12 @@ describe("statistics", () => {
 
   it("adds up only the days asked for", async () => {
     const track = await publishTrack(artist, "Old favourite");
+
     await store(track.id, ago(6), 5);
     await store(track.id, ago(7), 100);
     const ask = (days: number) =>
       artist.api.getStatistics({ query: { days, track: track.id } }).then((s) => s.plays);
+
     expect(await ask(7)).toBe(5);
     expect(await ask(8)).toBe(105);
   });
@@ -53,6 +60,7 @@ describe("statistics", () => {
   it("shows one track, also before anyone played it", async () => {
     const track = await publishTrack(artist, "Unheard", { visibility: "private" });
     const stats = await artist.api.getStatistics({ query: { track: track.id } });
+
     expect(stats.days).toHaveLength(30);
     expect(stats).toMatchObject({ plays: 0, tracks: [{ plays: 0, track: { id: track.id } }] });
   });
@@ -62,10 +70,12 @@ describe("statistics", () => {
     const hidden = await publishTrack(artist, "Hidden", { visibility: "private" });
     const ask = (who: Person["api"], track?: string) =>
       failure(who.getStatistics({ query: { track } }));
+
     expect(await ask(server.anonymous())).toMatchObject({ status: 401 });
     expect(await ask(other.api, mine.id)).toMatchObject({ status: 403 });
     expect(await ask(other.api, hidden.id)).toMatchObject({ status: 404 });
     const nobodyYet = await server.join("newcomer");
+
     expect(await nobodyYet.api.getStatistics()).toMatchObject({
       plays: 0,
       tracks: [],
@@ -78,16 +88,20 @@ describe("statistics", () => {
   it("loses no play when many arrive at once", async () => {
     const track = await publishTrack(artist, "Rush hour");
     const crowd = await Promise.all(Array.from({ length: 12 }, (_, i) => server.join(`fan${i}`)));
+
     await Promise.all(crowd.map(({ api }) => play(api, track.id)));
     const { plays } = await artist.api.getStatistics({ query: { track: track.id } });
+
     expect(plays).toBe(12);
   });
 
   it("goes away with the track", async () => {
     const track = await publishTrack(artist, "Short life");
+
     await play(other.api, track.id);
     await artist.api.deleteTrack({ params: { id: track.id } });
     const rows = await server.running.app.db.select().from(trackDays);
+
     expect(rows.some((row) => row.trackId === track.id)).toBe(false);
   });
 });

@@ -30,6 +30,7 @@ function EmbedForm({ what }: { what: Embeddable }) {
   const [theme, setTheme] = useState<Theme>("system");
   const code = useRef<HTMLTextAreaElement>(null);
   const { copied, copy, reset } = useCopied(code);
+
   // The preview has a player of its own.
   useOneAtATime();
   const text = embedCode(origin, what, theme);

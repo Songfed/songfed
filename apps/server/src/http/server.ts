@@ -23,11 +23,17 @@ export function createServer(app: App) {
   server.use(addHeadersAndLog(app));
   server.onError((error, c) => {
     if (error instanceof AppError) {
-      for (const [name, value] of Object.entries(error.headers ?? {})) c.header(name, value);
+      for (const [name, value] of Object.entries(error.headers ?? {})) {
+        c.header(name, value);
+      }
+
       c.header("cache-control", "no-store");
+
       return c.json(error.toBody(), error.status as 400);
     }
+
     app.log.error({ err: error, method: c.req.method, path: c.req.path }, "request failed");
+
     return c.json(new AppError("internal", t("errors.internal")).toBody(), 500);
   });
 
@@ -35,6 +41,7 @@ export function createServer(app: App) {
   server.get("/readyz", async (c) => {
     try {
       await app.db.execute(sql`select 1`);
+
       return c.json({ ok: true });
     } catch {
       return c.json({ ok: false }, 503);
@@ -43,6 +50,7 @@ export function createServer(app: App) {
 
   server.get("/api/openapi.json", async (c) => {
     const { name, description } = await getSettings(app);
+
     c.header("access-control-allow-origin", "*");
     const document = await app.cache.get(`openapi:${name}:${description}`, 3600, async () =>
       buildOpenApi({
@@ -52,6 +60,7 @@ export function createServer(app: App) {
         serverUrl: config.origin,
       }),
     );
+
     return c.json(document);
   });
 
@@ -76,14 +85,20 @@ export function createServer(app: App) {
       ACTIVITY_JSON.test(c.req.header("accept") ?? "")
     ) {
       const uri = await activityPubFor(app, c.req.path);
-      if (!uri) return c.json(new AppError("not_found", t("errors.notFound.page")).toBody(), 404);
+
+      if (!uri) {
+        return c.json(new AppError("not_found", t("errors.notFound.page")).toBody(), 404);
+      }
+
       return federate(
         app,
         c,
         new Request(uri, { headers: { accept: "application/activity+json" } }),
       );
     }
+
     return proxyToWeb(app, c);
   });
+
   return server;
 }

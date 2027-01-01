@@ -8,6 +8,7 @@ import { SavedImage } from "./saved-image";
 
 export function ProfileImages({ me }: { me: Me }) {
   const { limits } = useInstance()!;
+
   return (
     <div className="stack images">
       <div>

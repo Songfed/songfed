@@ -15,6 +15,7 @@ export const loader = ({ request, params }: Route.LoaderArgs) =>
   load(request, async (a) => {
     const latest = new URL(request.url).searchParams.get("sort") === "new";
     const query = tagQuery(params.tag);
+
     return {
       latest,
       tracks: latest
@@ -25,6 +26,7 @@ export const loader = ({ request, params }: Route.LoaderArgs) =>
 /** Genres have capitals or spaces ("Drum & Bass"); hashtags never do. */
 const isTag = (name: string) => /^[\p{Ll}\p{N}_]+$/u.test(name);
 const tagQuery = (name: string) => (isTag(name) ? { tag: name } : { genre: name });
+
 export const meta: Route.MetaFunction = ({ params, matches }) =>
   pageMeta(rootOf(matches), {
     title: t("tag.title", { tag: params.tag }),
@@ -34,6 +36,7 @@ export const meta: Route.MetaFunction = ({ params, matches }) =>
 
 export default function Tag({ loaderData: { latest, tracks }, params }: Route.ComponentProps) {
   const path = tagPath(params.tag);
+
   return (
     <div className="wrap split">
       <div className="main-col">
@@ -63,6 +66,7 @@ export default function Tag({ loaderData: { latest, tracks }, params }: Route.Co
           source={`tag:${params.tag}:${latest}`}
           next={(cursor) => {
             const query = { ...tagQuery(params.tag), cursor };
+
             return latest
               ? api.listLatestTracks({ query })
               : api.listTrendingTracks({ query: { ...query, days: 90 } });

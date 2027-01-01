@@ -55,10 +55,15 @@ export function endpointUrl(
     encodeURIComponent(String(input.params?.[key] ?? "")),
   );
   const query = new URLSearchParams();
+
   for (const [key, value] of Object.entries(input.query ?? {})) {
-    if (value !== undefined && value !== null) query.set(key, String(value));
+    if (value !== undefined && value !== null) {
+      query.set(key, String(value));
+    }
   }
+
   const search = query.size > 0 ? `?${query}` : "";
+
   return `${baseUrl}${API_PREFIX}${path}${search}`;
 }
 
@@ -87,6 +92,7 @@ export function createClient(
       ...options.headers,
     };
     let payload: BodyInit | undefined;
+
     if (endpoint.upload && file) {
       headers["content-type"] = file.type || "application/octet-stream";
       payload = file;
@@ -94,6 +100,7 @@ export function createClient(
       headers["content-type"] = "application/json";
       payload = JSON.stringify(body ?? {});
     }
+
     const response = await (config.fetch ?? fetch)(
       endpointUrl(name, { params, query }, config.baseUrl),
       {
@@ -104,10 +111,16 @@ export function createClient(
         credentials: "include",
       },
     );
-    if (response.status === 204) return undefined;
+
+    if (response.status === 204) {
+      return undefined;
+    }
+
     const data = await response.json().catch(() => null);
+
     if (!response.ok) {
       const error = data?.error;
+
       throw new ApiClientError(
         response.status,
         error?.code ?? "internal",
@@ -115,8 +128,10 @@ export function createClient(
         error?.fields,
       );
     }
+
     return data;
   };
+
   return new Proxy({} as Client, {
     get: (_, name: string) =>
       name in endpoints

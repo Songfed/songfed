@@ -30,6 +30,7 @@ export async function listUserPlaylists(
     .orderBy(desc(playlists.createdAt), desc(playlists.id))
     .limit(limit + 1);
   const { items, nextCursor } = paginate(rows, limit, encodeKeyset);
+
   return { items: await toPlaylists(app, items, viewer), nextCursor };
 }
 
@@ -48,6 +49,7 @@ export async function searchPlaylists(
     .orderBy(desc(playlists.updatedAt))
     .limit(limit)
     .offset(offset);
+
   return toPlaylists(app, rows, viewer);
 }
 
@@ -57,5 +59,6 @@ export async function listPlaylistsWithTrack(app: App, userId: string, trackId: 
     .from(playlistTracks)
     .innerJoin(playlists, eq(playlists.id, playlistTracks.playlistId))
     .where(and(eq(playlists.userId, userId), eq(playlistTracks.trackId, trackId)));
+
   return { playlistIds: rows.map((row) => row.id) };
 }

@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { expect, type Page, test as base } from "@playwright/test";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
+
 type Servers = { web: string; mock: string };
 
 function run(file: string, env: Record<string, string>): ChildProcess {
@@ -21,10 +22,13 @@ async function up(url: string) {
         (r) => r.ok,
         () => false,
       )
-    )
+    ) {
       return;
+    }
+
     await new Promise((r) => setTimeout(r, 200));
   }
+
   throw new Error(`${url} did not start`);
 }
 
@@ -49,9 +53,13 @@ export const test = base.extend<
           API_ORIGIN: mock,
         }),
       ];
+
       await Promise.all([up(`${mock}/api/v1/instance`), up(`${web}/healthz`)]);
       await use({ web, mock });
-      for (const p of procs) p.kill();
+
+      for (const p of procs) {
+        p.kill();
+      }
     },
     { scope: "worker" },
   ],
@@ -65,6 +73,7 @@ export const test = base.extend<
       const r = await p.request.post("/api/v1/auth/login", {
         data: { login: who, password: "listen-loudly" },
       });
+
       expect(r.ok()).toBe(true);
     }),
   // Runs for every test: clean data, and no uncaught errors or hydration warnings.
@@ -72,10 +81,12 @@ export const test = base.extend<
     async ({ page, servers }, use) => {
       await fetch(`${servers.mock}/__reset`, { method: "POST" });
       const problems: string[] = [];
+
       page.on("pageerror", (e) => problems.push(e.message));
       page.on("console", (m) => {
-        if (m.type() === "error" && !m.text().includes("Failed to load resource"))
+        if (m.type() === "error" && !m.text().includes("Failed to load resource")) {
           problems.push(m.text());
+        }
       });
       await use();
       expect(problems).toEqual([]);
@@ -98,6 +109,7 @@ export async function open(page: Page, path: string) {
 export function wav(seconds = 1) {
   const data = 8000 * seconds;
   const b = Buffer.alloc(44 + data, 128);
+
   b.write("RIFF", 0);
   b.writeUInt32LE(36 + data, 4);
   b.write("WAVEfmt ", 8);
@@ -110,5 +122,6 @@ export function wav(seconds = 1) {
   b.writeUInt16LE(8, 34);
   b.write("data", 36);
   b.writeUInt32LE(data, 40);
+
   return b;
 }

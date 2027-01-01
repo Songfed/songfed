@@ -6,7 +6,10 @@ import { defineConfig, type Plugin } from "vite";
 
 /** What the browser sends along: a file, JSON or nothing. */
 const sends = (endpoint: object) => {
-  if ("upload" in endpoint) return "file";
+  if ("upload" in endpoint) {
+    return "file";
+  }
+
   return "body" in endpoint ? "json" : "";
 };
 
@@ -16,14 +19,19 @@ const sends = (endpoint: object) => {
  */
 function endpointTable(): Plugin {
   const id = "virtual:endpoints";
+
   return {
     name: "endpoint-table",
     resolveId: (source) => (source === id ? `\0${id}` : undefined),
     load: (source) => {
-      if (source !== `\0${id}`) return;
+      if (source !== `\0${id}`) {
+        return;
+      }
+
       const table = Object.fromEntries(
         Object.entries(endpoints).map(([name, e]) => [name, [e.method, e.path, sends(e)]]),
       );
+
       return `export default ${JSON.stringify(table)}`;
     },
   };

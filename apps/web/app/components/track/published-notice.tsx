@@ -12,13 +12,21 @@ export function PublishedNotice({ track }: { track: Track }) {
   const { state } = useLocation();
   const [show, setShow] = useState(() => !!(state as { published?: boolean } | null)?.published);
   const { copy } = useShare();
+
   // Forgotten straight away, so a reload or the back button doesn't say it again.
   useEffect(() => {
-    if (show) history.replaceState({ ...history.state, usr: null }, "");
+    if (show) {
+      history.replaceState({ ...history.state, usr: null }, "");
+    }
   }, [show]);
-  if (!show || track.state === "failed") return null;
+
+  if (!show || track.state === "failed") {
+    return null;
+  }
+
   const isPublic = track.visibility === "public" && (track.state === "ready" ? "live" : "soon");
   const news = isPublic || (track.visibility === "private" ? "private" : "unlisted");
+
   return (
     <div className="published" role="status">
       <CheckCircle weight="fill" aria-hidden="true" />

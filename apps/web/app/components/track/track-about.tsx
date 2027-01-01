@@ -9,6 +9,7 @@ import { t } from "~/lib/i18n";
 /** Description, tags, license, and where a track from another server was published. */
 export function TrackAbout({ track }: { track: Track }) {
   const license = licenseUrl(track.license);
+
   return (
     <>
       {track.descriptionHtml && (
@@ -39,6 +40,7 @@ export function TrackAbout({ track }: { track: Track }) {
 
 function TrackOrigin({ track }: { track: Track }) {
   const original = safeUrl(track.originalUrl);
+
   return (
     <p className="origin">
       <GlobeSimple aria-hidden="true" />

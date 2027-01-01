@@ -11,6 +11,7 @@ import { player, usePlayer } from "~/lib/player/store";
 
 export function QueueHeader({ onClose }: { onClose?: () => void }) {
   const more = usePlayer((s) => s.index < s.queue.length - 1);
+
   return (
     <header>
       <h2>{t("player.next")}</h2>
@@ -37,6 +38,7 @@ export function QueueItems() {
   const queue = usePlayer((s) => s.queue);
   const index = usePlayer((s) => s.index);
   const navigate = useNavigate();
+
   return (
     <ol>
       {queue.map((track, i) => (

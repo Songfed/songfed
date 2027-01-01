@@ -11,6 +11,7 @@ import { getPlaylistFeed, getUserFeed } from "../services/feeds/index.ts";
  */
 export function createFeeds(app: App) {
   const feeds = new Hono();
+
   // Readers ask again and again, and mostly nothing is new.
   feeds.use("/:handle{@[^/]+}/feed.xml", etag());
   feeds.use("/:handle{@[^/]+}/sets/:slug/feed.xml", etag());
@@ -24,7 +25,10 @@ export function createFeeds(app: App) {
     });
   /** PostgreSQL can't take a NUL, and no name has one. */
   const read = (value: string) => {
-    if (value.includes("\0")) throw notFound("feed");
+    if (value.includes("\0")) {
+      throw notFound("feed");
+    }
+
     return value;
   };
 
@@ -34,5 +38,6 @@ export function createFeeds(app: App) {
   feeds.get("/:handle{@[^/]+}/sets/:slug/feed.xml", async (c) =>
     send(c, await getPlaylistFeed(app, read(c.req.param("handle")), read(c.req.param("slug")))),
   );
+
   return feeds;
 }

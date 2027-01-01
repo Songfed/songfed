@@ -57,6 +57,7 @@ export function AccountMenu({ me }: { me: Me }) {
         : pathname === page.to || pathname.startsWith(`${page.to}/`),
   }));
   const onMenuOnlyPage = pages.some((page) => page.current && page.menuOnly);
+
   return (
     <Menu
       label={t("nav.account")}

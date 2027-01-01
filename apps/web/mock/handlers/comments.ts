@@ -20,6 +20,7 @@ export const commentsHandlers: Handlers = {
     const all = db.comments
       .filter((x) => x.trackId === t.id && !isBlocked(c.me, x.user.id))
       .sort(order);
+
     return paged(all.map(showComment(c.me)), c.query);
   },
   createComment: (c) => {
@@ -37,14 +38,22 @@ export const commentsHandlers: Handlers = {
       canDelete: true,
       createdAt: new Date().toISOString(),
     };
+
     db.comments.push(n);
+
     return n;
   },
   deleteComment: (c) => {
     const x = db.comments.find((k) => k.id === c.params.id);
-    if (!x) throw missing("That comment");
-    if (!showComment(c.me)(x).canDelete)
+
+    if (!x) {
+      throw missing("That comment");
+    }
+
+    if (!showComment(c.me)(x).canDelete) {
       throw new Fail(403, "forbidden", "You can't delete that comment.");
+    }
+
     db.comments = db.comments.filter((k) => k !== x && k.parentId !== x.id);
   },
 };

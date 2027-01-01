@@ -25,6 +25,7 @@ export function SaveForm({
     await revalidate();
     toast(t("settings.saved"));
   });
+
   return (
     <form ref={edits.ref} className="stack" onSubmit={onSubmit} onChange={edits.check}>
       {children(fields)}

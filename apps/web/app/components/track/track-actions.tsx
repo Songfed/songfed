@@ -28,7 +28,11 @@ interface TrackActionsProps {
 export function TrackActions(props: TrackActionsProps) {
   const me = useMe();
   const { track } = props;
-  if (track.state !== "failed") return <WorkingTrackActions {...props} />;
+
+  if (track.state !== "failed") {
+    return <WorkingTrackActions {...props} />;
+  }
+
   return me?.id === track.user.id ? <FailedTrackActions track={track} /> : null;
 }
 
@@ -39,6 +43,7 @@ function WorkingTrackActions({ track, labels = false, row = false }: TrackAction
   const [dialog, setDialog] = useState<TrackDialog | null>(null);
   const closeDialog = () => setDialog(null);
   const shared = { trackTitle: track.title, row, labels };
+
   return (
     <div className={cx("actions", row && "is-row")}>
       <ToggleAction {...shared} kind="like" icon={<Heart weight="fill" />} state={like} />

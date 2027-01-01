@@ -17,6 +17,7 @@ export function PlayButton({
 }) {
   const status = useTrackStatus(track.id);
   const on = status === "playing" || status === "loading";
+
   return (
     <button
       type="button"

@@ -29,7 +29,9 @@ export const moderationHandlers: Handlers = {
       status: "open",
       createdAt: new Date().toISOString(),
     };
+
     db.reports.unshift(r);
+
     return { id: r.id };
   },
   adminListReports: (c) =>
@@ -39,22 +41,33 @@ export const moderationHandlers: Handlers = {
     ),
   adminUpdateReport: (c) => {
     const r = db.reports.find((x) => x.id === c.params.id);
-    if (!r) throw missing();
+
+    if (!r) {
+      throw missing();
+    }
+
     r.status = (c.body as { status: Report["status"] }).status;
+
     return r;
   },
   adminSuspendUser: (c) => {
     const u = findUser(c.params.ref!);
+
     db.suspended = [publicUser(u), ...db.suspended.filter((x) => x.id !== u.id)];
   },
   adminUnsuspendUser: (c) => {
     const u = findUser(c.params.ref!);
+
     db.suspended = db.suspended.filter((x) => x.id !== u.id);
   },
   adminListSuspendedUsers: (c) => paged(db.suspended, c.query),
   adminSetRole: (c) => {
     const account = db.me.get(findUser(c.params.ref!).id);
-    if (!account) throw missing("That account");
+
+    if (!account) {
+      throw missing("That account");
+    }
+
     account.role = (c.body as Pick<Me, "role">).role;
   },
   adminListDomainBlocks: () => ({ items: db.blocksDomains }),
@@ -74,7 +87,9 @@ export const moderationHandlers: Handlers = {
         severity === "suspend" && !db.blocksDomains.some((b) => b.domain === domain),
     );
     const createdAt = new Date().toISOString();
+
     db.blocksDomains.push(...added.map(([domain]) => ({ domain: domain!, reason: "", createdAt })));
+
     return { added: added.length, known: 0, skipped: rows.length - added.length };
   },
   adminBlockDomain: (c) => {
@@ -83,7 +98,9 @@ export const moderationHandlers: Handlers = {
       reason: (c.body as { reason: string }).reason,
       createdAt: new Date().toISOString(),
     };
+
     db.blocksDomains = [b, ...db.blocksDomains.filter((x) => x.domain !== b.domain)];
+
     return b;
   },
   adminUnblockDomain: (c) => {

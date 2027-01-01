@@ -33,11 +33,16 @@ export function PlaysChart({ stats }: { stats: Statistics }) {
   const point = (event: PointerEvent<HTMLDivElement>) => {
     const { left, width } = event.currentTarget.getBoundingClientRect();
     const at = Math.floor(((event.clientX - left) / width) * columns.length);
+
     setPicked(Math.max(0, Math.min(last, at)));
   };
   const step = (event: KeyboardEvent) => {
     const move = moves[event.key];
-    if (!move) return;
+
+    if (!move) {
+      return;
+    }
+
     event.preventDefault();
     setPicked(move(shown ?? last, last));
   };
@@ -100,6 +105,7 @@ const Tip = ({ column, at }: { column: Column; at: number }) => (
 
 function Dates({ columns }: { columns: Column[] }) {
   const last = columns.length - 1;
+
   return (
     <div className="plays-dates" aria-hidden="true">
       {labelled(columns.length)

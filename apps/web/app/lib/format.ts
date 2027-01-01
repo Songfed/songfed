@@ -17,6 +17,7 @@ export function clock(seconds: number): string {
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
   const ss = String(s % 60).padStart(2, "0");
+
   return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
 }
 
@@ -34,6 +35,7 @@ export function spoken(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds || 0));
   const m = Math.floor(s / 60);
   const r = s % 60;
+
   return [m ? measure(m, "minute", "long") : "", r || !m ? measure(r, "second", "long") : ""]
     .filter(Boolean)
     .join(" ");
@@ -56,19 +58,28 @@ const steps: [Intl.RelativeTimeFormatUnit, number][] = [
 
 export function ago(iso: string, now = Date.now()): string {
   const diff = (new Date(iso).getTime() - now) / 1000;
+
   for (const [unit, size] of steps) {
-    if (Math.abs(diff) >= size)
+    if (Math.abs(diff) >= size) {
       return new Intl.RelativeTimeFormat(currentLanguage(), { numeric: "auto" }).format(
         Math.trunc(diff / size),
         unit,
       );
+    }
   }
+
   return t("time.justNow");
 }
 
 export function bytes(n: number): string {
-  if (n >= 1024 ** 3) return measure(n / 1024 ** 3, "gigabyte", "short", 1);
-  if (n >= 1024 ** 2) return measure(n / 1024 ** 2, "megabyte", "short");
+  if (n >= 1024 ** 3) {
+    return measure(n / 1024 ** 3, "gigabyte", "short", 1);
+  }
+
+  if (n >= 1024 ** 2) {
+    return measure(n / 1024 ** 2, "megabyte", "short");
+  }
+
   return measure(Math.max(1, n / 1024), "kilobyte", "short");
 }
 
@@ -76,9 +87,13 @@ export const tagPath = (tag: string) => `/tags/${encodeURIComponent(tag)}`;
 
 /** Only http(s) links from remote servers are ever rendered as links. */
 export function safeUrl(url: string | null | undefined): string | null {
-  if (!url) return null;
+  if (!url) {
+    return null;
+  }
+
   try {
     const u = new URL(url);
+
     return u.protocol === "https:" || u.protocol === "http:" ? u.href : null;
   } catch {
     return null;
@@ -98,9 +113,16 @@ const licenses: Record<string, string> = {
   "cc-by-nd": "CC BY-ND",
   "cc-by-nc-nd": "CC BY-NC-ND",
 };
+
 export function licenseLabel(l: string) {
-  if (l === "all-rights-reserved") return t("license.allRightsReserved");
-  if (l === "cc0") return t("license.publicDomain");
+  if (l === "all-rights-reserved") {
+    return t("license.allRightsReserved");
+  }
+
+  if (l === "cc0") {
+    return t("license.publicDomain");
+  }
+
   return licenses[l] ?? l;
 }
 export const licenseOptions = () =>
@@ -109,7 +131,13 @@ export const licenseOptions = () =>
     label: licenseLabel(value),
   }));
 export function licenseUrl(license: string): string | null {
-  if (license === "cc0") return "https://creativecommons.org/publicdomain/zero/1.0/";
-  if (!license.startsWith("cc-")) return null;
+  if (license === "cc0") {
+    return "https://creativecommons.org/publicdomain/zero/1.0/";
+  }
+
+  if (!license.startsWith("cc-")) {
+    return null;
+  }
+
   return `https://creativecommons.org/licenses/${license.slice(3)}/4.0/`;
 }

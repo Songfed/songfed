@@ -21,6 +21,7 @@ export const loader = ({ request, params }: Route.LoaderArgs) =>
       a.listLikers({ ...p, query: { limit: 9 } }),
       a.listReposters({ ...p, query: { limit: 9 } }),
     ]);
+
     return {
       track,
       artist,
@@ -34,10 +35,15 @@ export const loader = ({ request, params }: Route.LoaderArgs) =>
 
 export const meta: Route.MetaFunction = ({ loaderData, matches }) => {
   const root = rootOf(matches);
-  if (!loaderData) return pageMeta(root, { title: t("track.notFound"), noindex: true });
+
+  if (!loaderData) {
+    return pageMeta(root, { title: t("track.notFound"), noindex: true });
+  }
+
   const track = loaderData.track;
   const url = (root?.origin ?? "") + track.path;
   const abs = (u: string | null) => (u ? new URL(u, url).href : undefined);
+
   return pageMeta(root, {
     title: t("common.byArtist", { title: track.title, artist: track.user.displayName }),
     description:

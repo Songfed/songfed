@@ -9,6 +9,7 @@ import { sendVerification } from "./email-links.ts";
 
 async function requirePassword(app: App, userId: string, password: string, field: string) {
   const [account] = await app.db.select().from(accounts).where(eq(accounts.userId, userId));
+
   if (!account || !(await verifyPassword(account.passwordHash, password))) {
     throw invalidField(field, t("errors.wrongPassword"));
   }
@@ -23,6 +24,7 @@ export async function changePassword(
 ) {
   await requirePassword(app, userId, current, "currentPassword");
   const passwordHash = await hashPassword(next);
+
   await app.db.transaction(async (tx) => {
     await tx.update(accounts).set({ passwordHash }).where(eq(accounts.userId, userId));
     await tx
@@ -36,6 +38,7 @@ export async function changePassword(
 
 export async function changeEmail(app: App, userId: string, password: string, email: string) {
   await requirePassword(app, userId, password, "password");
+
   try {
     await app.db.transaction(async (tx) => {
       await tx
@@ -47,9 +50,14 @@ export async function changeEmail(app: App, userId: string, password: string, em
   } catch (error) {
     if (isUniqueViolation(error, "accounts_email")) {
       const message = t("errors.emailUsed");
+
       throw new AppError("conflict", message, { fields: { email: message } });
     }
+
     throw error;
   }
-  if (app.mailer.enabled) await sendVerification(app, userId);
+
+  if (app.mailer.enabled) {
+    await sendVerification(app, userId);
+  }
 }

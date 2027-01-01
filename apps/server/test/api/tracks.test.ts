@@ -32,6 +32,7 @@ describe("tracks", () => {
         query: { filename: `my_tone.${format}` },
         file,
       });
+
       expect(created).toMatchObject({
         state: "processing",
         visibility: "private",
@@ -41,8 +42,10 @@ describe("tracks", () => {
       expect(created.title).toBe(format === "wav" ? "my tone" : `Tone ${format}`);
       const track = await until("processing", async () => {
         const now = await alice.api.getTrack({ params: { id: created.id } });
+
         return now.state !== "processing" && now;
       });
+
       expect(track.state).toBe("ready");
       expect(track.durationMs).toBeGreaterThan(2900);
       expect(track.durationMs).toBeLessThan(3200);
@@ -56,6 +59,7 @@ describe("tracks", () => {
   it("refuses files without audio, and playlists that point elsewhere", async () => {
     const upload = (content: string, filename: string) =>
       failure(alice.api.uploadTrack({ query: { filename }, file: new Blob([content]) }));
+
     expect(await upload("just text", "song.mp3")).toMatchObject({ status: 415 });
     expect(await upload("", "song.mp3")).toMatchObject({ status: 400 });
     expect(
@@ -77,21 +81,26 @@ describe("tracks", () => {
     const url = track.streamUrl ?? "";
     const whole = await fetch(url);
     const bytes = Buffer.from(await whole.arrayBuffer());
+
     expect(whole.status).toBe(200);
     expect(whole.headers.get("accept-ranges")).toBe("bytes");
     const part = await fetch(url, { headers: { range: "bytes=100-199" } });
+
     expect(part.status).toBe(206);
     expect(part.headers.get("content-range")).toBe(`bytes 100-199/${bytes.length}`);
     expect(Buffer.from(await part.arrayBuffer()).equals(bytes.subarray(100, 200))).toBe(true);
     const tail = await fetch(url, { headers: { range: "bytes=-50" } });
+
     expect(Buffer.from(await tail.arrayBuffer()).equals(bytes.subarray(-50))).toBe(true);
     expect((await fetch(url, { headers: { range: `bytes=${bytes.length}-` } })).status).toBe(416);
     const head = await fetch(url, { method: "HEAD" });
+
     expect(head.headers.get("content-length")).toBe(String(bytes.length));
   });
 
   it("hides private tracks everywhere, including the file", async () => {
     const track = await publishTrack(alice, "Secret demo", { visibility: "private" });
+
     for (const attempt of [
       () => nobody().getTrack({ params: { id: track.id } }),
       () => bob.api.getTrack({ params: { id: track.id } }),
@@ -103,6 +112,7 @@ describe("tracks", () => {
     ]) {
       expect(await failure(attempt())).toMatchObject({ status: 404 });
     }
+
     expect((await fetch(track.streamUrl ?? "")).status).toBe(404);
     expect(
       (
@@ -119,6 +129,7 @@ describe("tracks", () => {
       (await nobody().listUserTracks({ params: { ref: "alice" } })).items.filter(
         (t) => t.id === track.id,
       ).length;
+
     expect(await listed()).toBe(0);
     // Unlisted: reachable by link, absent from lists.
     await alice.api.updateTrack({ params: { id: track.id }, body: { visibility: "unlisted" } });
@@ -129,12 +140,14 @@ describe("tracks", () => {
   it("lets only the owner edit, and keeps addresses unique", async () => {
     const one = await publishTrack(alice, "Night Drive");
     const two = await publishTrack(alice, "Night Drive");
+
     expect([one.slug, two.slug]).toEqual(["night-drive", "night-drive-2"]);
     expect((await publishTrack(alice, "Likes")).slug).toBe("likes-2"); // /@alice/likes is a tab
     const renamed = await alice.api.updateTrack({
       params: { id: one.id },
       body: { title: "Night Drives" },
     });
+
     expect(renamed.slug).toBe("night-drive"); // published links keep working
     expect(
       await failure(bob.api.updateTrack({ params: { id: one.id }, body: { title: "Mine" } })),
@@ -152,6 +165,7 @@ describe("tracks", () => {
       params: { id: two.id },
       body: { slug: "night-drive-remix", tags: ["#House", "house", "Deep_House"], genre: "House" },
     });
+
     expect(edited).toMatchObject({
       slug: "night-drive-remix",
       tags: ["house", "deep_house"],
@@ -164,13 +178,16 @@ describe("tracks", () => {
 
   it("offers the original only when the owner allows it", async () => {
     const track = await publishTrack(alice, 'Tone "raw"/1');
+
     expect((await bob.api.getTrack({ params: { id: track.id } })).downloadUrl).toBeNull();
     const url = `${server.origin}/media/tracks/${track.id}/original`;
+
     expect((await fetch(url)).status).toBe(404);
     await alice.api.updateTrack({ params: { id: track.id }, body: { downloadable: true } });
     const response = await fetch(
       (await bob.api.getTrack({ params: { id: track.id } })).downloadUrl ?? "",
     );
+
     expect(response.headers.get("content-disposition")).toContain(
       'attachment; filename="Tone _raw__1.mp3"',
     );
@@ -182,6 +199,7 @@ describe("tracks", () => {
       params: { id: track.id },
       file: await image("#0044ff"),
     });
+
     expect((await fetch(artworkUrl ?? "")).status).toBe(200);
     await alice.api.deleteTrack({ params: { id: track.id } });
     expect(await failure(alice.api.getTrack({ params: { id: track.id } }))).toMatchObject({
@@ -202,7 +220,11 @@ describe("tracks", () => {
 
   it("counts a listener once and keeps their history", async () => {
     const track = await publishTrack(alice, "Counted");
-    for (let i = 0; i < 3; i++) await bob.api.recordPlay({ params: { id: track.id } });
+
+    for (let i = 0; i < 3; i++) {
+      await bob.api.recordPlay({ params: { id: track.id } });
+    }
+
     await nobody().recordPlay({ params: { id: track.id } });
     expect((await nobody().getTrack({ params: { id: track.id } })).counts.plays).toBe(2);
     expect(

@@ -19,6 +19,7 @@ export function SetAsideAccount({
 }) {
   const { revalidate } = useRevalidator();
   const [busy, setBusy] = useState(false);
+
   return (
     <li>
       <Avatar user={user} size={32} link />
@@ -28,6 +29,7 @@ export function SetAsideAccount({
         busy={busy}
         onClick={async () => {
           setBusy(true);
+
           try {
             await undo({ params: { ref: user.handle } });
             await revalidate();

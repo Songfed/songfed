@@ -18,6 +18,7 @@ export const useRefused = () =>
   useSyncExternalStore(
     (fn) => {
       listeners.add(fn);
+
       return () => void listeners.delete(fn);
     },
     () => refused,
@@ -36,13 +37,17 @@ async function copyLink(url: string) {
 /** `copy` always copies. `share` opens the phone's own share sheet where there is one. */
 export function useShare() {
   const origin = useRoot()?.origin ?? "";
+
   return {
     copy: (path: string) => void copyLink(origin + path),
     share: (path: string, title: string) => {
       const url = origin + path;
-      if (navigator.share && matchMedia("(pointer: coarse)").matches)
+
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) {
         void navigator.share({ title, url }).catch(() => {});
-      else void copyLink(url);
+      } else {
+        void copyLink(url);
+      }
     },
   };
 }

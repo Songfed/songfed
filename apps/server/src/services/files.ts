@@ -10,7 +10,9 @@ export async function storeImage(app: App, kind: Kind, file: string | Buffer): P
   const logo = kind === "logo";
   const bytes = logo ? await processLogo(file) : await processImage(file, kind);
   const key = `images/${randomToken(16)}.${logo ? "png" : "jpg"}`;
+
   await app.storage.putBytes(key, bytes, logo ? "image/png" : "image/jpeg");
+
   return key;
 }
 
@@ -27,14 +29,20 @@ export async function replaceImage(
 ) {
   // Before the transaction: drawing takes long, and would hold a database connection.
   const key = file === null ? null : await storeImage(app, kind, file);
+
   try {
     await app.db.transaction(async (tx) => {
       const previous = await save(tx, key);
-      if (previous && !/^https?:/.test(previous))
+
+      if (previous && !/^https?:/.test(previous)) {
         await app.jobs.add("delete-files", { keys: [previous] }, { tx });
+      }
     });
   } catch (error) {
-    if (key) await app.jobs.add("delete-files", { keys: [key] });
+    if (key) {
+      await app.jobs.add("delete-files", { keys: [key] });
+    }
+
     throw error;
   }
 }

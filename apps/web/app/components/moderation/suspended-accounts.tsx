@@ -11,6 +11,7 @@ export function SuspendedAccounts({ first }: { first: Page<User> }) {
   const pages = usePages(first, (cursor) =>
     api.adminListSuspendedUsers({ query: { cursor, limit: 50 } }),
   );
+
   return (
     <section>
       <h2>{t("moderation.suspendedTitle")}</h2>

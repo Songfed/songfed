@@ -14,6 +14,7 @@ export function DomainBlocks({ blocks, isAdmin }: { blocks: DomainBlock[]; isAdm
   const { revalidate } = useRevalidator();
   const unblock = (domain: string) =>
     api.adminUnblockDomain({ params: { domain } }).then(revalidate).catch(toastError);
+
   return (
     <section>
       <h2>{t("moderation.servers.title")}</h2>
@@ -43,6 +44,7 @@ export function DomainBlocks({ blocks, isAdmin }: { blocks: DomainBlock[]; isAdm
 function BlockLists() {
   const { revalidate } = useRevalidator();
   const { domain } = useInstance()!;
+
   return (
     <>
       <h3>{t("moderation.servers.lists")}</h3>
@@ -53,6 +55,7 @@ function BlockLists() {
         danger
         send={async (csv) => {
           const { added, known, skipped } = await api.adminImportDomainBlocks({ body: { csv } });
+
           await revalidate();
           toast(
             [
@@ -90,6 +93,7 @@ function BlockDomainForm() {
     await revalidate();
     toast(t("moderation.servers.done"));
   });
+
   return (
     <form className="stack" onSubmit={onSubmit}>
       <h3>{t("moderation.servers.add")}</h3>

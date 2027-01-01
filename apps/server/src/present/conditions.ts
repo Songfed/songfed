@@ -13,7 +13,10 @@ export function notBlocked(
   viewer: ViewerId,
   userId: SQL | typeof users.id | typeof comments.userId = users.id,
 ) {
-  if (!viewer) return sql`true`;
+  if (!viewer) {
+    return sql`true`;
+  }
+
   return sql`not exists (select 1 from ${blocks} b where (b.blocker_id = ${viewer} and b.blocked_id = ${userId}) or (b.blocker_id = ${userId} and b.blocked_id = ${viewer}))`;
 }
 
@@ -22,7 +25,10 @@ export function notBlocked(
  * charts, comments and notifications. A muted person's own pages stay as they are.
  */
 export function notMuted(viewer: ViewerId, userId: SQL | typeof users.id = users.id) {
-  if (!viewer) return sql`true`;
+  if (!viewer) {
+    return sql`true`;
+  }
+
   return sql`not exists (select 1 from ${mutes} m where m.muter_id = ${viewer} and m.muted_id = ${userId})`;
 }
 

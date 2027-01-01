@@ -21,6 +21,7 @@ export const seedPlaylists = (tracks: Track[]): PlaylistDetail[] =>
     const user = users[u]!;
     const set = ids.map((n) => tracks[n]!);
     const slug = slugify(title);
+
     return {
       id: uid(4, i + 1),
       slug,

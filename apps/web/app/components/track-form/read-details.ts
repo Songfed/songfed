@@ -6,6 +6,7 @@ export function readDetails(form: HTMLFormElement, track: Track | null): TrackUp
   const data = new FormData(form);
   const text = (name: string) => String(data.get(name) ?? "").trim();
   const slug = text("slug");
+
   return {
     title: text("title"),
     description: text("description"),

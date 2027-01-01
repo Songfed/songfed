@@ -9,6 +9,7 @@ import { canSee, isMuted, newest, paged, showPlaylist, showProfile, showTrack } 
 
 const publicTracks = (c: Context) => {
   const q = c.query as { tag?: string; genre?: string; scope?: string };
+
   return db.tracks.filter(
     (t) =>
       t.visibility === "public" &&
@@ -35,6 +36,7 @@ const stream = (ids: string[], c: Context, show: (t: Track) => boolean = () => t
     ...ids.flatMap((u) =>
       [...(db.reposts.get(u) ?? [])].flatMap((tid, i) => {
         const t = db.tracks.find((x) => x.id === tid);
+
         return t
           ? [
               {
@@ -49,6 +51,7 @@ const stream = (ids: string[], c: Context, show: (t: Track) => boolean = () => t
       }),
     ),
   ];
+
   return paged(
     items.filter((item) => show(item.track)).sort((a, b) => b.at.localeCompare(a.at)),
     c.query,
@@ -79,7 +82,13 @@ export const streamsHandlers: Handlers = {
     ),
   listTrendingTags: (c) => {
     const n = new Map<string, number>();
-    for (const t of db.tracks) for (const g of t.tags) n.set(g, (n.get(g) ?? 0) + 1);
+
+    for (const t of db.tracks) {
+      for (const g of t.tags) {
+        n.set(g, (n.get(g) ?? 0) + 1);
+      }
+    }
+
     return {
       items: [...n]
         .sort((a, b) => b[1] - a[1])
@@ -98,6 +107,7 @@ export const streamsHandlers: Handlers = {
     const hit = (...s: (string | null)[]) => s.some((x) => x?.toLowerCase().includes(n));
     const cut = <X>(k: string, a: X[]) =>
       type === "all" || type === k ? a.slice(offset, offset + limit) : [];
+
     return {
       tracks: cut(
         "tracks",
@@ -122,23 +132,37 @@ export const streamsHandlers: Handlers = {
   findRemoteAccount: (c) => {
     const { account } = c.query as { account: string };
     const server = account.split("@").at(-1)!;
-    if (server === "down.example")
+
+    if (server === "down.example") {
       throw new Fail(
         502,
         "remote_unavailable",
         "down.example doesn't know this account, or it isn't answering.",
       );
+    }
+
     return { template: `https://${server}/authorize_interaction?uri={uri}` };
   },
   resolve: async (c) => {
     const q = (c.query as { q: string }).q;
+
     await new Promise((r) => setTimeout(r, 400));
     const u = db.users.find((x) => x.handle === q.replace(/^@/, "") || x.originalUrl === q);
-    if (u) return { type: "user", user: showProfile(c.me)(u) };
+
+    if (u) {
+      return { type: "user", user: showProfile(c.me)(u) };
+    }
+
     const t = db.tracks.find((x) => x.originalUrl === q);
-    if (t) return { type: "track", track: showTrack(c.me)(t) };
-    if (q.includes("down.example"))
+
+    if (t) {
+      return { type: "track", track: showTrack(c.me)(t) };
+    }
+
+    if (q.includes("down.example")) {
       throw new Fail(502, "remote_unavailable", "down.example isn't answering. Try again later.");
+    }
+
     throw missing();
   },
 };

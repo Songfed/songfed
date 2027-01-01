@@ -4,10 +4,12 @@ export const LANGUAGE_COOKIE = "lang";
 /** "hy" -> "Հայերեն": people look for their language by its own name. */
 export function languageName(code: string): string {
   const name = new Intl.DisplayNames([code], { type: "language" }).of(code) ?? code;
+
   return name.charAt(0).toLocaleUpperCase(code) + name.slice(1);
 }
 
 const RIGHT_TO_LEFT = new Set(["ar", "ckb", "dv", "fa", "he", "ps", "sd", "ug", "ur", "yi"]);
+
 export const directionOf = (code: string) =>
   RIGHT_TO_LEFT.has(code.split("-")[0]!) ? "rtl" : "ltr";
 
@@ -15,6 +17,7 @@ export const directionOf = (code: string) =>
 function match(wanted: string, available: readonly string[]) {
   const code = wanted.toLowerCase();
   const base = code.split("-")[0]!;
+
   return (
     available.find((a) => a.toLowerCase() === code) ??
     available.find((a) => a.toLowerCase() === base) ??
@@ -29,8 +32,12 @@ export function pickLanguage(
 ): string | undefined {
   for (const code of wanted) {
     const found = code && match(code, available);
-    if (found) return found;
+
+    if (found) {
+      return found;
+    }
   }
+
   return undefined;
 }
 
@@ -42,6 +49,7 @@ export function parseAcceptLanguage(header: string | null | undefined): string[]
     .map((part) => {
       const [code = "", ...params] = part.trim().split(";");
       const q = params.map((p) => /^\s*q=([\d.]+)\s*$/.exec(p)?.[1]).find(Boolean);
+
       return { code: code.trim(), q: q ? Number(q) : 1 };
     })
     .filter(({ code, q }) => code && code !== "*" && q > 0)

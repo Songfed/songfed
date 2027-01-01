@@ -33,6 +33,7 @@ export async function assertQuota(app: App, userId: string, extra: number) {
     .select({ used: sql<string>`coalesce(sum(${tracks.bytes}), 0)` })
     .from(tracks)
     .where(eq(tracks.userId, userId));
+
   if (Number(row?.used ?? 0) + extra > app.config.USER_QUOTA_BYTES) {
     throw new AppError("payload_too_large", t("errors.storageFull"));
   }
@@ -41,19 +42,23 @@ export async function assertQuota(app: App, userId: string, extra: number) {
 /** Takes an uploaded file from a temporary path. */
 export async function createTrack(app: App, userId: string, path: string, filename: string) {
   const { size } = await stat(path);
+
   await assertQuota(app, userId, size);
   const info = await probe(app.config, path).catch((error) => {
     if (error instanceof MediaError) {
       throw new AppError("unsupported_media_type", t("errors.noAudio"));
     }
+
     throw error;
   });
+
   if (info.durationMs > app.config.MAX_TRACK_SECONDS * 1000) {
     throw new AppError(
       "payload_too_large",
       t("errors.trackTooLong", { count: Math.round(app.config.MAX_TRACK_SECONDS / 60) }),
     );
   }
+
   const extension = extname(filename).toLowerCase();
   const safeExtension = AUDIO_TYPES.includes(extension) ? extension : ".audio";
   const title = (
@@ -66,6 +71,7 @@ export async function createTrack(app: App, userId: string, path: string, filena
   ).slice(0, 200);
   const [account] = await app.db.select().from(accounts).where(eq(accounts.userId, userId));
   const originalKey = `tracks/${randomToken(16)}/original${safeExtension}`;
+
   await app.storage.putFile(originalKey, path, "application/octet-stream");
   const insert = () =>
     app.db.transaction(async (tx) => {
@@ -85,19 +91,28 @@ export async function createTrack(app: App, userId: string, path: string, filena
           durationMs: info.durationMs || null,
         })
         .returning({ id: tracks.id });
-      if (!track) throw new Error("insert returned nothing");
+
+      if (!track) {
+        throw new Error("insert returned nothing");
+      }
+
       await app.jobs.add("process-track", { trackId: track.id }, { tx });
+
       return track.id;
     });
   // Two uploads with one title can pick the same slug; the second try sees the first.
   const id = await insert()
     .catch((error) => {
-      if (isUniqueViolation(error, "tracks_user_slug")) return insert();
+      if (isUniqueViolation(error, "tracks_user_slug")) {
+        return insert();
+      }
+
       throw error;
     })
     .catch(async (error) => {
       await app.storage.delete(originalKey); // no track will ever name it
       throw error;
     });
+
   return getTrack(app, id, userId);
 }

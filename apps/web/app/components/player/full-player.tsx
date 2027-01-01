@@ -33,22 +33,37 @@ export function FullPlayer({
   const { share } = useShare();
   const { pathname } = useLocation();
   const close = useRef(onClose);
+
   close.current = onClose;
   useEffect(() => {
     const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) d.showModal();
-    if (!open && d.open) d.close();
+
+    if (!d) {
+      return;
+    }
+
+    if (open && !d.open) {
+      d.showModal();
+    }
+
+    if (!open && d.open) {
+      d.close();
+    }
   }, [open]);
   useEffect(() => close.current(), [pathname]);
   useEffect(() => {
     const wide = matchMedia("(min-width: 761px)");
     const leave = () => {
-      if (wide.matches) close.current();
+      if (wide.matches) {
+        close.current();
+      }
     };
+
     wide.addEventListener("change", leave);
+
     return () => wide.removeEventListener("change", leave);
   }, []);
+
   return (
     <dialog ref={ref} className="full" aria-label={t("player.now")} onClose={onClose}>
       {open && (

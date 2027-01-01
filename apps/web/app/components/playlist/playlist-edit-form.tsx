@@ -25,7 +25,9 @@ export function PlaylistEditForm({
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
+
     setBusy(true);
+
     try {
       let next = await api.updatePlaylist({
         params: { id: p.id },
@@ -36,13 +38,18 @@ export function PlaylistEditForm({
           visibility: f.get("visibility") as Visibility,
         },
       });
-      if (artwork) next = await api.setPlaylistArtwork({ params: { id: p.id }, file: artwork });
+
+      if (artwork) {
+        next = await api.setPlaylistArtwork({ params: { id: p.id }, file: artwork });
+      }
+
       onDone(next);
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);
     }
   };
+
   return (
     <form className="stack" onSubmit={submit}>
       <Field label={t("common.title")}>

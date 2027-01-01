@@ -5,6 +5,7 @@ import { t } from "~/lib/i18n";
 
 export function Progress() {
   const busy = useNavigation().state === "loading";
+
   return (
     <div
       className={cx("nav-progress", busy && "is-busy")}

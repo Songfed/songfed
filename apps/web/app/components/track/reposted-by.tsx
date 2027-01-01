@@ -8,6 +8,7 @@ import type { User } from "~/lib/api/client";
 
 export function RepostedBy({ people, at }: { people: User[]; at: string }) {
   const [first, second, ...rest] = people;
+
   return (
     <p className="posted">
       <Avatar user={first!} size={24} link />

@@ -20,7 +20,11 @@ export function serveOutbox(federation: Federation<void>, getApp: () => App) {
   federation
     .setOutboxDispatcher("/ap/users/{identifier}/outbox", async (ctx, identifier, cursor) => {
       const user = cursor === null ? null : await activeLocal(getApp(), identifier);
-      if (!user || cursor === null) return null;
+
+      if (!user || cursor === null) {
+        return null;
+      }
+
       const offset = offsetOf(cursor);
       const rows = await getApp()
         .db.select(trackColumns)
@@ -29,17 +33,22 @@ export function serveOutbox(federation: Federation<void>, getApp: () => App) {
         .orderBy(desc(tracks.publishedAt), desc(tracks.id))
         .offset(offset)
         .limit(PAGE + 1);
+
       return {
         items: rows.slice(0, PAGE).map((track) => createActivity(getApp(), ctx, track, user)),
         nextCursor: nextOf(offset, rows.length),
       };
     })
     .setCounter(async (_ctx, identifier) => {
-      if (!(await activeLocal(getApp(), identifier))) return null;
+      if (!(await activeLocal(getApp(), identifier))) {
+        return null;
+      }
+
       const [row] = await getApp()
         .db.select({ n: count() })
         .from(tracks)
         .where(published(identifier));
+
       return row?.n ?? 0;
     })
     .setFirstCursor(async () => "0");
@@ -50,7 +59,11 @@ export function serveFollows(federation: Federation<void>, getApp: () => App) {
   federation
     .setFollowersDispatcher("/ap/users/{identifier}/followers", async (ctx, identifier, cursor) => {
       const page = await followPage(getApp(), "followers", identifier, cursor);
-      if (!page) return null;
+
+      if (!page) {
+        return null;
+      }
+
       return {
         items: page.people.map((user) => ({
           id: actorUri(ctx, user),
@@ -65,7 +78,11 @@ export function serveFollows(federation: Federation<void>, getApp: () => App) {
   federation
     .setFollowingDispatcher("/ap/users/{identifier}/following", async (ctx, identifier, cursor) => {
       const page = await followPage(getApp(), "following", identifier, cursor);
-      if (!page) return null;
+
+      if (!page) {
+        return null;
+      }
+
       return {
         items: page.people.map((user) => actorUri(ctx, user)),
         nextCursor: page.nextCursor,
@@ -84,7 +101,10 @@ const columnsOf = (side: Side) =>
     : { mine: follows.followerId, other: follows.followeeId };
 
 async function followPage(app: App, side: Side, identifier: string, cursor: string | null) {
-  if (cursor === null || !(await activeLocal(app, identifier))) return null;
+  if (cursor === null || !(await activeLocal(app, identifier))) {
+    return null;
+  }
+
   const { mine, other } = columnsOf(side);
   const offset = offsetOf(cursor);
   const rows = await app.db
@@ -95,6 +115,7 @@ async function followPage(app: App, side: Side, identifier: string, cursor: stri
     .orderBy(asc(follows.createdAt), asc(follows.id))
     .offset(offset)
     .limit(PAGE + 1);
+
   return {
     people: rows.slice(0, PAGE).map(({ user }) => user),
     nextCursor: nextOf(offset, rows.length),
@@ -102,11 +123,15 @@ async function followPage(app: App, side: Side, identifier: string, cursor: stri
 }
 
 async function countFollows(app: App, side: Side, identifier: string) {
-  if (!(await activeLocal(app, identifier))) return null;
+  if (!(await activeLocal(app, identifier))) {
+    return null;
+  }
+
   const { mine } = columnsOf(side);
   const [row] = await app.db
     .select({ n: count() })
     .from(follows)
     .where(and(eq(mine, identifier), eq(follows.accepted, true)));
+
   return row?.n ?? 0;
 }

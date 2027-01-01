@@ -13,14 +13,20 @@ import { userRef } from "./users/find.ts";
 
 export async function createReport(app: App, reporterId: string, input: ReportCreate) {
   let targetUserId: string;
-  if (input.targetType === "track")
+
+  if (input.targetType === "track") {
     targetUserId = (await findTrack(app, input.targetId, reporterId)).track.userId;
-  else {
+  } else {
     const table = input.targetType === "user" ? users : comments;
     const [row] = await app.db.select().from(table).where(eq(table.id, input.targetId));
-    if (!row) throw notFound("reported");
+
+    if (!row) {
+      throw notFound("reported");
+    }
+
     targetUserId = "userId" in row ? row.userId : row.id;
   }
+
   const [report] = await app.db
     .insert(reports)
     .values({
@@ -33,7 +39,11 @@ export async function createReport(app: App, reporterId: string, input: ReportCr
       details: input.details,
     })
     .returning({ id: reports.id });
-  if (!report) throw new Error("insert returned nothing");
+
+  if (!report) {
+    throw new Error("insert returned nothing");
+  }
+
   return report;
 }
 
@@ -62,10 +72,13 @@ async function present(app: App, rows: (typeof reports.$inferSelect)[]) {
   const presented = await toTracks(app, trackRows, null);
   const person = (id: string | null) => {
     const row = people.find((user) => user.id === id);
+
     return row ? toUser(app.config, row) : null;
   };
+
   return rows.map((r) => {
     const comment = commentRows.find((c) => c.comment.id === r.commentId);
+
     return {
       id: r.id,
       reporter: person(r.reporterId),
@@ -98,6 +111,7 @@ export async function listReports(
   const { items, nextCursor } = paginate(rows, limit, (r) =>
     encodeKeyset({ at: r.createdAt, id: r.id }),
   );
+
   return { items: await present(app, items), nextCursor };
 }
 
@@ -108,7 +122,11 @@ export async function updateReport(
 ) {
   const [row] = await app.db.update(reports).set({ status }).where(eq(reports.id, id)).returning();
   const [report] = row ? await present(app, [row]) : [];
-  if (!report) throw notFound("report");
+
+  if (!report) {
+    throw notFound("report");
+  }
+
   return report;
 }
 
@@ -118,17 +136,26 @@ async function anyUser(app: App, ref: string) {
     .select()
     .from(users)
     .where(and(userRef(app, ref), isNull(users.deletedAt)));
-  if (!user || user.kind === "instance") throw notFound("user");
+
+  if (!user || user.kind === "instance") {
+    throw notFound("user");
+  }
+
   return user;
 }
 
 export async function suspend(app: App, moderator: Viewer, ref: string) {
   const user = await anyUser(app, ref);
   const [account] = await app.db.select().from(accounts).where(eq(accounts.userId, user.id));
-  if (user.id === moderator.id) throw new AppError("forbidden", t("errors.suspendSelf"));
+
+  if (user.id === moderator.id) {
+    throw new AppError("forbidden", t("errors.suspendSelf"));
+  }
+
   if (account && account.role !== "user" && moderator.role !== "admin") {
     throw new AppError("forbidden", t("errors.suspendModerator"));
   }
+
   await app.db
     .update(users)
     .set({ suspendedAt: new Date(), suspendedByDomain: false })
@@ -138,7 +165,11 @@ export async function suspend(app: App, moderator: Viewer, ref: string) {
 
 export async function unsuspend(app: App, ref: string) {
   const user = await anyUser(app, ref);
-  if (user.suspendedByDomain) throw new AppError("conflict", t("errors.serverIsBlocked"));
+
+  if (user.suspendedByDomain) {
+    throw new AppError("conflict", t("errors.serverIsBlocked"));
+  }
+
   await app.db.update(users).set({ suspendedAt: null }).where(eq(users.id, user.id));
 }
 
@@ -162,6 +193,7 @@ export async function listSuspended(
   const { items, nextCursor } = paginate(rows, limit, (u) =>
     encodeKeyset({ at: u.suspendedAt ?? u.createdAt, id: u.id }),
   );
+
   return { items: items.map((u) => toUser(app.config, u)), nextCursor };
 }
 
@@ -172,7 +204,14 @@ export async function setRole(
   role: "user" | "moderator" | "admin",
 ) {
   const user = await anyUser(app, ref);
-  if (user.domain) throw new AppError("validation_failed", t("errors.roleOnlyLocal"));
-  if (user.id === admin.id) throw new AppError("forbidden", t("errors.roleOwn"));
+
+  if (user.domain) {
+    throw new AppError("validation_failed", t("errors.roleOnlyLocal"));
+  }
+
+  if (user.id === admin.id) {
+    throw new AppError("forbidden", t("errors.roleOwn"));
+  }
+
   await app.db.update(accounts).set({ role }).where(eq(accounts.userId, user.id));
 }

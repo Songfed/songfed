@@ -15,13 +15,15 @@ export const loader = ({ request }: Route.LoaderArgs) =>
       a.listUserPlaylists({ params: { ref: me.handle } }),
       a.listLikedPlaylists(),
     ]);
+
     return { mine, liked };
   });
 
 export default function Section({ loaderData: { mine, liked } }: Route.ComponentProps) {
   const me = useOutletContext<Me>();
   const both = mine.items.length > 0 && liked.items.length > 0;
-  if (!mine.items.length && !liked.items.length)
+
+  if (!mine.items.length && !liked.items.length) {
     return (
       <Empty
         title={t("profile.noPlaylists")}
@@ -34,6 +36,8 @@ export default function Section({ loaderData: { mine, liked } }: Route.Component
         {t("library.noPlaylistsText")}
       </Empty>
     );
+  }
+
   return (
     <>
       {mine.items.length > 0 && (

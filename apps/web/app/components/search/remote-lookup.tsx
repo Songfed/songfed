@@ -25,33 +25,43 @@ export function RemoteLookup({ q, auto }: { q: string; auto: boolean }) {
   const lookUp = async () => {
     setBusy(true);
     setProblem(undefined);
+
     try {
       const found = await api.resolve({ query: { q } });
-      if (left.current) return;
+
+      if (left.current) {
+        return;
+      }
+
       // Back must not return to a search that would jump here again.
       await navigate(found.type === "user" ? found.user.path : found.track.path, {
         replace: starts,
       });
     } catch (err) {
       const missing = err instanceof ApiError && err.status === 404;
+
       setProblem(missing ? t("search.missing", { server: host }) : (err as Error).message);
       setBusy(false);
     }
   };
   const started = useRef(false);
+
   useEffect(() => {
     left.current = false;
+
     if (starts && !started.current) {
       started.current = true;
       void lookUp();
     }
+
     return () => {
       left.current = true;
     };
     // Only once: the search page makes a new component for every query.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  if (!me)
+
+  if (!me) {
     return (
       <p className="remote">
         <GlobeSimple aria-hidden="true" />
@@ -73,7 +83,10 @@ export function RemoteLookup({ q, auto }: { q: string; auto: boolean }) {
         </span>
       </p>
     );
+  }
+
   const label = problem ? t("common.tryAgain") : t("search.lookUp");
+
   return (
     <div className="remote">
       <GlobeSimple aria-hidden="true" />

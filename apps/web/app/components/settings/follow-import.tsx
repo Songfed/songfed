@@ -11,16 +11,22 @@ const ASK_AGAIN_MS = 4000;
 export function FollowImport({ first }: { first: Progress }) {
   const [progress, setProgress] = useState(first);
   const { waiting, failed } = progress;
+
   useEffect(() => {
-    if (waiting === 0) return;
+    if (waiting === 0) {
+      return;
+    }
+
     const timer = setInterval(() => {
       // When asking fails, the next time may work.
       api.getFollowImport().then(setProgress, () => {});
     }, ASK_AGAIN_MS);
+
     return () => clearInterval(timer);
   }, [waiting]);
   const [started, setStarted] = useState(false);
   const state = waiting > 0 ? t("settings.lists.waiting", { count: waiting }) : null;
+
   return (
     <>
       <CsvUpload

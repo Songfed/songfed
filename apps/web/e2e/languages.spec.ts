@@ -14,6 +14,7 @@ test.describe("a browser that asks for the language", () => {
     const html = await (
       await request.get("/login", { headers: { "accept-language": `${pretend},en;q=0.5` } })
     ).text();
+
     expect(html).toContain(`<html lang="${pretend}"`);
     expect(html).toContain("Šígñ íñ");
     await open(page, "/login");
@@ -47,6 +48,7 @@ test.describe("a browser with another language", () => {
     await page.getByLabel("Main language").selectOption(pretend);
     await page.getByRole("button", { name: "Save" }).click();
     const visitor = await browser.newPage({ locale: "de", baseURL });
+
     await expect(async () => {
       await visitor.goto("/login");
       expect(await language(visitor)).toBe(pretend);

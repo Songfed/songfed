@@ -14,6 +14,7 @@ export function ConfirmEmail({ email }: { email: string }) {
       .resendVerification()
       .then(() => toast(t("upload.emailSent")))
       .catch(toastError);
+
   return (
     <Empty
       page

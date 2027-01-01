@@ -16,9 +16,16 @@ export const encodeKeyset = ({ at, id }: Keyset) =>
   Buffer.from(`${at.getTime()}.${id}`).toString("base64url");
 
 export function decodeKeyset(cursor: string | undefined): Keyset | null {
-  if (!cursor) return null;
+  if (!cursor) {
+    return null;
+  }
+
   const [time = "", id = ""] = Buffer.from(cursor, "base64url").toString().split(".");
-  if (!/^-?\d{1,15}$/.test(time) || !isUuid(id)) throw bad();
+
+  if (!/^-?\d{1,15}$/.test(time) || !isUuid(id)) {
+    throw bad();
+  }
+
   return { at: new Date(Number(time)), id };
 }
 
@@ -30,16 +37,28 @@ export function afterKeyset(
   direction: "older" | "newer" = "older",
 ): SQL | undefined {
   const key = decodeKeyset(cursor);
-  if (!key) return undefined;
+
+  if (!key) {
+    return undefined;
+  }
+
   const operator = sql.raw(direction === "older" ? "<" : ">");
+
   return sql`(${at}, ${id}) ${operator} (${key.at.toISOString()}::timestamptz, ${key.id}::uuid)`;
 }
 
 export const encodeOffset = (offset: number) => Buffer.from(`o${offset}`).toString("base64url");
 export function decodeOffset(cursor: string | undefined): number {
-  if (!cursor) return 0;
+  if (!cursor) {
+    return 0;
+  }
+
   const match = /^o(\d{1,6})$/.exec(Buffer.from(cursor, "base64url").toString());
-  if (!match) throw bad();
+
+  if (!match) {
+    throw bad();
+  }
+
   return Number(match[1]);
 }
 
@@ -47,5 +66,6 @@ export function decodeOffset(cursor: string | undefined): number {
 export function paginate<T>(rows: T[], limit: number, cursorOf: (last: T) => string) {
   const items = rows.slice(0, limit);
   const last = items.at(-1);
+
   return { items, nextCursor: rows.length > limit && last ? cursorOf(last) : null };
 }

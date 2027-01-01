@@ -22,13 +22,21 @@ export async function findTrack(app: App, id: string, viewer: ViewerId) {
     .from(tracks)
     .innerJoin(users, ownerJoin)
     .where(and(eq(tracks.id, id), viewableTrack(viewer)));
-  if (!row) throw notFound("track");
+
+  if (!row) {
+    throw notFound("track");
+  }
+
   return row;
 }
 
 export async function getTrack(app: App, id: string, viewer: ViewerId) {
   const [track] = await toTracks(app, [await findTrack(app, id, viewer)], viewer);
-  if (!track) throw notFound("track");
+
+  if (!track) {
+    throw notFound("track");
+  }
+
   return track;
 }
 
@@ -42,12 +50,20 @@ export async function getTrackBySlug(app: App, ref: string, slug: string, viewer
       and(eq(tracks.userId, owner.id), eq(tracks.slug, slug.toLowerCase()), viewableTrack(viewer)),
     );
   const [track] = row ? await toTracks(app, [row], viewer) : [];
-  if (!track) throw notFound("track");
+
+  if (!track) {
+    throw notFound("track");
+  }
+
   return track;
 }
 
 export async function ownTrack(app: App, id: string, userId: string): Promise<TrackRow> {
   const { track } = await findTrack(app, id, userId);
-  if (track.userId !== userId) throw new AppError("forbidden", t("errors.editTrackForbidden"));
+
+  if (track.userId !== userId) {
+    throw new AppError("forbidden", t("errors.editTrackForbidden"));
+  }
+
   return track;
 }

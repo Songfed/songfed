@@ -9,11 +9,13 @@ export const SESSION_SECONDS = 60 * 60 * 24 * 60;
 
 export async function createSession(app: App, userId: string) {
   const token = randomToken();
+
   await app.db.insert(sessions).values({
     tokenHash: sha256(token),
     userId,
     expiresAt: new Date(Date.now() + SESSION_SECONDS * 1000),
   });
+
   return token;
 }
 
@@ -41,20 +43,27 @@ export async function readSession(
     .innerJoin(users, eq(users.id, sessions.userId))
     .innerJoin(accounts, eq(accounts.userId, users.id))
     .where(and(eq(sessions.tokenHash, tokenHash), gt(sessions.expiresAt, new Date()), activeUser));
-  if (!row) return null;
+
+  if (!row) {
+    return null;
+  }
+
   const renewed = row.expiresAt.getTime() - Date.now() < (SESSION_SECONDS * 1000) / 2;
+
   if (renewed) {
     await app.db
       .update(sessions)
       .set({ expiresAt: new Date(Date.now() + SESSION_SECONDS * 1000) })
       .where(eq(sessions.tokenHash, tokenHash));
   }
+
   const viewer = {
     id: row.id,
     role: row.role,
     isModerator: row.role !== "user",
     emailVerified: row.verifiedAt !== null,
   };
+
   return { viewer, renewed };
 }
 

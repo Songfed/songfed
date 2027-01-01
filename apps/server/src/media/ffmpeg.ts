@@ -28,6 +28,7 @@ function run(
     const output: Buffer[] = [];
     let errors = "";
     const timer = setTimeout(() => child.kill("SIGKILL"), timeoutMs);
+
     child.stdout.on("data", onData ?? ((chunk: Buffer) => output.push(chunk)));
     child.stderr.on("data", (chunk: Buffer) => {
       errors = (errors + chunk).slice(-2000);
@@ -38,13 +39,16 @@ function run(
     });
     child.on("close", (code, signal) => {
       clearTimeout(timer);
-      if (code === 0) resolve(Buffer.concat(output).toString());
-      else
+
+      if (code === 0) {
+        resolve(Buffer.concat(output).toString());
+      } else {
         reject(
           new MediaError(
             signal ? `${command} was stopped (${signal})` : errors.trim() || `${command} failed`,
           ),
         );
+      }
     });
   });
 }
@@ -67,7 +71,11 @@ export async function probe(config: Config, path: string): Promise<Probe> {
     format?: { duration?: string; tags?: Record<string, string> };
   };
   const audio = streams.find((s) => s.codec_type === "audio");
-  if (!audio) throw new MediaError("There is no audio in this file.");
+
+  if (!audio) {
+    throw new MediaError("There is no audio in this file.");
+  }
+
   // Ogg keeps its tags on the stream. Tag names vary in case.
   const tags = Object.fromEntries(
     Object.entries({ ...audio.tags, ...format.tags }).map(([k, v]) => [
@@ -75,6 +83,7 @@ export async function probe(config: Config, path: string): Promise<Probe> {
       v.replaceAll("\0", "").trim(),
     ]),
   );
+
   return {
     durationMs: Math.round(Number(format.duration ?? audio.duration ?? 0) * 1000) || 0,
     title: tags.title || null,
@@ -152,6 +161,7 @@ export async function analyze(config: Config, path: string) {
   let samples = 0;
   let peak = 0;
   let odd: Buffer | null = null;
+
   await run(
     config.FFMPEG_PATH,
     [
@@ -177,9 +187,12 @@ export async function analyze(config: Config, path: string) {
       timeoutMs: 30 * 60_000,
       onData: (part) => {
         const chunk = odd ? Buffer.concat([odd, part]) : part;
+
         odd = chunk.length % 2 ? chunk.subarray(-1) : null;
+
         for (let i = 0; i + 1 < chunk.length; i += 2) {
           peak = Math.max(peak, Math.abs(chunk.readInt16LE(i)));
+
           if (++samples % perBlock === 0) {
             blocks.push(peak);
             peak = 0;
@@ -188,8 +201,15 @@ export async function analyze(config: Config, path: string) {
       },
     },
   );
-  if (samples === 0) throw new MediaError("There is no audio in this file.");
-  if (peak > 0 || blocks.length === 0) blocks.push(peak);
+
+  if (samples === 0) {
+    throw new MediaError("There is no audio in this file.");
+  }
+
+  if (peak > 0 || blocks.length === 0) {
+    blocks.push(peak);
+  }
+
   return { durationMs: Math.round((samples / PEAK_RATE) * 1000), waveform: toWaveform(blocks) };
 }
 
@@ -199,9 +219,14 @@ export function toWaveform(blocks: number[], count = WAVEFORM_PEAKS): number[] {
     const to = Math.max(from + 1, Math.floor(((i + 1) * blocks.length) / count));
     // The mean of short peaks shows dynamics better than the loudest one.
     let sum = 0;
-    for (let j = from; j < to; j++) sum += blocks[j] ?? 0;
+
+    for (let j = from; j < to; j++) {
+      sum += blocks[j] ?? 0;
+    }
+
     return sum / (to - from);
   });
   const loudest = Math.max(...averages);
+
   return averages.map((value) => (loudest > 0 ? Math.round((value / loudest) * 100) : 0));
 }

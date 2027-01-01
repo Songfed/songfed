@@ -11,6 +11,7 @@ export const INSTANCE_ACTOR_ID = "00000000-0000-4000-8000-000000000001";
 /** Creates it on the first start. Later starts only give it the server's current name. */
 export async function ensureInstanceActor(app: App) {
   const { name } = await getSettings(app);
+
   await app.db.transaction(async (tx) => {
     const [created] = await tx
       .insert(users)
@@ -22,11 +23,14 @@ export async function ensureInstanceActor(app: App) {
       })
       .onConflictDoNothing()
       .returning();
-    if (created) await createKeys(tx, created.id);
-    else
+
+    if (created) {
+      await createKeys(tx, created.id);
+    } else {
       await tx
         .update(users)
         .set({ displayName: name })
         .where(and(eq(users.id, INSTANCE_ACTOR_ID), ne(users.displayName, name)));
+    }
   });
 }

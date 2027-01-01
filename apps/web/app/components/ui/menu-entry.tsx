@@ -5,7 +5,9 @@ import { cx } from "~/lib/cx";
 import type { MenuItem, MenuSwitchItem } from "./menu-types";
 
 export function MenuEntry({ item, close }: { item: MenuItem; close: () => void }) {
-  if ("choices" in item) return <SwitchEntry item={item} />;
+  if ("choices" in item) {
+    return <SwitchEntry item={item} />;
+  }
 
   const shared = {
     role: "menuitem",
@@ -19,13 +21,15 @@ export function MenuEntry({ item, close }: { item: MenuItem; close: () => void }
     </>
   );
 
-  if ("href" in item)
+  if ("href" in item) {
     return (
       <a {...shared} href={item.href} target="_blank" rel="noopener noreferrer" onClick={close}>
         {content}
       </a>
     );
-  if (item.to !== undefined)
+  }
+
+  if (item.to !== undefined) {
     return (
       <Link
         {...shared}
@@ -36,6 +40,8 @@ export function MenuEntry({ item, close }: { item: MenuItem; close: () => void }
         {content}
       </Link>
     );
+  }
+
   return (
     <button
       {...shared}

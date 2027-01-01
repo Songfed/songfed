@@ -33,20 +33,27 @@ async function main(): Promise<number> {
   if (command === "migrate") {
     await runMigrations(config.DATABASE_URL);
     console.log("The database is up to date.");
+
     return 0;
   }
+
   const role = values.role ?? "user";
   const valid =
     (command === "create-user" && name && extra && isRole(role)) ||
     (command === "set-role" && name && isRole(extra)) ||
     (command === "reset-password" && name);
+
   if (!valid) {
     console.error(USAGE);
+
     return 1;
   }
+
   const { app, stop } = await createApp(config);
+
   try {
     const password = randomToken(12);
+
     if (command === "create-user") {
       await createAccount(
         app,
@@ -56,6 +63,7 @@ async function main(): Promise<number> {
       console.log(`Created @${name.toLowerCase()} with password ${password}`);
     } else {
       const user = await findUser(app, name);
+
       if (command === "set-role") {
         await app.db
           .update(accounts)
@@ -72,10 +80,15 @@ async function main(): Promise<number> {
         console.log(`New password for @${user.username}: ${password}`);
       }
     }
+
     return 0;
   } catch (error) {
-    if (!(error instanceof AppError)) throw error;
+    if (!(error instanceof AppError)) {
+      throw error;
+    }
+
     console.error(error.message);
+
     return 1;
   } finally {
     await stop();

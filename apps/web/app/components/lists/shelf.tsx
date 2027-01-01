@@ -20,29 +20,42 @@ export function Shelf({
 }) {
   const row = useRef<HTMLUListElement>(null);
   const [ends, setEnds] = useState({ start: true, end: true });
+
   useEffect(() => {
     const el = row.current;
-    if (!el) return;
+
+    if (!el) {
+      return;
+    }
+
     const check = () =>
       setEnds({
         start: el.scrollLeft < 4,
         end: el.scrollLeft + el.clientWidth > el.scrollWidth - 4,
       });
+
     check();
     el.addEventListener("scroll", check, { passive: true });
     const ro = new ResizeObserver(check);
+
     ro.observe(el);
+
     return () => {
       el.removeEventListener("scroll", check);
       ro.disconnect();
     };
   }, [tracks.length]);
-  if (!tracks.length) return null;
+
+  if (!tracks.length) {
+    return null;
+  }
+
   const by = (dir: 1 | -1) =>
     row.current?.scrollBy({
       left: dir * row.current.clientWidth * 0.85,
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
+
   return (
     <section className="shelf">
       <header>

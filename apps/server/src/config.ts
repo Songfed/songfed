@@ -64,25 +64,32 @@ const Env = z.object({
 
 export function loadConfig(env: Record<string, string | undefined> = process.env) {
   const parsed = Env.safeParse(env);
+
   if (!parsed.success) {
     throw new Error(`Invalid configuration:\n${z.prettifyError(parsed.error)}`);
   }
+
   const e = parsed.data;
   const url = new URL(e.PUBLIC_URL);
+
   if (url.pathname !== "/" || url.search || url.hash) {
     throw new Error("PUBLIC_URL must be an origin without a path, e.g. https://music.example");
   }
+
   if (e.S3_BUCKET && !(e.S3_ACCESS_KEY_ID && e.S3_SECRET_ACCESS_KEY)) {
     throw new Error("S3_BUCKET also needs S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY");
   }
+
   if (e.NODE_ENV === "production" && url.protocol === "https:" && e.FEDERATION_ALLOW_PRIVATE) {
     throw new Error("FEDERATION_ALLOW_PRIVATE is only for local testing");
   }
+
   const { version } = JSON.parse(
     readFileSync(new URL("../package.json", import.meta.url), "utf8"),
   ) as {
     version: string;
   };
+
   return {
     ...e,
     STORAGE_DIR: resolve(e.STORAGE_DIR),

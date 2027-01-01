@@ -29,6 +29,7 @@ async function message(headers: Record<string, string>, body: object = wrong) {
   const { error } = (await answer.json()) as {
     error: { message: string; fields?: Record<string, string> };
   };
+
   return error.fields?.password ?? error.message;
 }
 
@@ -46,6 +47,7 @@ describe("languages", () => {
     const answer = await fetch(`${server.origin}/api/v1/me`, {
       headers: { "accept-language": "de" },
     });
+
     expect(await answer.text()).toContain("Sign in to continue.");
   });
 
@@ -65,6 +67,7 @@ describe("languages", () => {
     >[0];
     const ask = (language: string) =>
       withLanguage(language, () => requestPasswordReset(app, "boss@example.com"));
+
     await ask("en");
     await ask("de");
     await boss.api.updateMe({ body: { language: "de" } });

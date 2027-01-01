@@ -13,22 +13,28 @@ export function QueuePanel({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
+
   close.current = onClose;
   useEffect(() => {
     ref.current?.querySelector(".is-current")?.scrollIntoView({ block: "center" });
     ref.current?.focus({ preventScroll: true });
     const outside = (e: PointerEvent) => {
       const t = e.target as Node;
+
       if (
         !ref.current?.contains(t) &&
         !button.current?.contains(t) &&
         !(t as Element).closest?.(".toasts")
-      )
+      ) {
         close.current(false);
+      }
     };
+
     addEventListener("pointerdown", outside);
+
     return () => removeEventListener("pointerdown", outside);
   }, [button]);
+
   return (
     <div
       ref={ref}

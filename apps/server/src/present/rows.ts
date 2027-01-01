@@ -10,6 +10,7 @@ export type ViewerId = string | null;
 
 // Every column but the search index, which nobody reads.
 const { search: _search, ...trackColumns } = getTableColumns(tracks);
+
 export { trackColumns };
 
 /** `db.select(trackWithUser).from(tracks).innerJoin(users, …)` */

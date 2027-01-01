@@ -24,14 +24,20 @@ export const loader = ({ request, params }: Route.LoaderArgs) =>
       a.getUser(p),
       a.listUserLikes({ ...p, query: { limit: 3 } }).catch(() => ({ items: [] })),
     ]);
+
     return { user, likes: likes.items };
   });
 
 export const meta: Route.MetaFunction = ({ loaderData, matches, location }) => {
   const root = rootOf(matches);
-  if (!loaderData) return pageMeta(root, { title: t("profile.notFound"), noindex: true });
+
+  if (!loaderData) {
+    return pageMeta(root, { title: t("profile.notFound"), noindex: true });
+  }
+
   const u = loaderData.user;
   const url = (root?.origin ?? "") + u.path;
+
   return pageMeta(root, {
     title: `${u.displayName} (@${u.handle})`,
     description:

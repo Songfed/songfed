@@ -9,6 +9,7 @@ export function useModeration(onDone: () => void) {
   const [busy, setBusy] = useState(false);
   const run = async (work: () => Promise<unknown>, done: string) => {
     setBusy(true);
+
     try {
       await work();
       toast(done);
@@ -20,5 +21,6 @@ export function useModeration(onDone: () => void) {
       setBusy(false);
     }
   };
+
   return { busy, run };
 }

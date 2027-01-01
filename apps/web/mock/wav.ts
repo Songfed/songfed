@@ -5,6 +5,7 @@ const PEAKS = 500;
 export function encodeWav(samples: Float32Array, loudest: number, rate: number): Buffer {
   const bytes = samples.length * 2;
   const wav = Buffer.alloc(HEADER + bytes);
+
   wav.write("RIFF", 0);
   wav.writeUInt32LE(36 + bytes, 4);
   wav.write("WAVEfmt ", 8);
@@ -20,15 +21,19 @@ export function encodeWav(samples: Float32Array, loudest: number, rate: number):
   samples.forEach((sample, i) =>
     wav.writeInt16LE(Math.round((sample / loudest) * 26000), HEADER + i * 2),
   );
+
   return wav;
 }
 
 /** The loudest moment of each of 500 equal parts, from 0 to 100. */
 export function peaksOf(samples: Float32Array, loudest: number): number[] {
   const peaks = new Float32Array(PEAKS);
+
   samples.forEach((sample, i) => {
     const part = Math.floor((i * PEAKS) / samples.length);
+
     peaks[part] = Math.max(peaks[part]!, Math.abs(sample / loudest));
   });
+
   return Array.from(peaks, (v) => Math.round(v * 100));
 }

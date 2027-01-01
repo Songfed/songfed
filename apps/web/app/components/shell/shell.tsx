@@ -12,6 +12,7 @@ import { Toasts } from "./toasts";
 
 export function Shell({ children }: { children: ReactNode }) {
   usePagesReady();
+
   return (
     <>
       <a href="#main" className="skip">

@@ -18,11 +18,15 @@ import { failedStatus, signedLoader } from "./remote/loaders.ts";
 
 /** Forgets a remote person whose account is gone. The row stays to refuse late activities. */
 export async function eraseRemoteUser(app: App, user: UserRow) {
-  if (!user.domain) return;
+  if (!user.domain) {
+    return;
+  }
+
   await app.db.transaction(async (tx) => {
     for (const table of [comments, likes, reposts, tracks] as const) {
       await tx.delete(table).where(eq(table.userId, user.id));
     }
+
     await tx.delete(notifications).where(eq(notifications.actorId, user.id));
     await tx
       .delete(follows)
@@ -51,9 +55,16 @@ export async function eraseRemoteUser(app: App, user: UserRow) {
 export async function eraseIfGone(app: App, ctx: Ctx, ids: readonly URL[]) {
   for (const { href } of ids) {
     const [user] = await app.db.select().from(users).where(eq(users.apId, href));
-    if (!user || user.deletedAt) continue;
+
+    if (!user || user.deletedAt) {
+      continue;
+    }
+
     const load = await signedLoader(ctx);
     const status = await load(href).then(() => 200, failedStatus);
-    if (status === 410) await eraseRemoteUser(app, user);
+
+    if (status === 410) {
+      await eraseRemoteUser(app, user);
+    }
   }
 }

@@ -12,7 +12,10 @@ import { instant, toAudio, toNote } from "../objects.ts";
 /** Tracks and comments, each at an address of its own. */
 export function serveObjects(federation: Federation<void>, getApp: () => App) {
   federation.setObjectDispatcher(Audio, "/ap/tracks/{id}", async (ctx, { id }) => {
-    if (!isUuid(id)) return null;
+    if (!isUuid(id)) {
+      return null;
+    }
+
     const app = getApp();
     const [row] = await app.db
       .select(trackWithUser)
@@ -27,12 +30,19 @@ export function serveObjects(federation: Federation<void>, getApp: () => App) {
           isNull(users.suspendedAt),
         ),
       );
-    if (row) return toAudio(app, ctx, row.track, row.user);
+
+    if (row) {
+      return toAudio(app, ctx, row.track, row.user);
+    }
+
     return tombstone(app, ctx.getObjectUri(Audio, { id }), Audio, id);
   });
 
   federation.setObjectDispatcher(Note, "/ap/comments/{id}", async (ctx, { id }) => {
-    if (!isUuid(id)) return null;
+    if (!isUuid(id)) {
+      return null;
+    }
+
     const app = getApp();
     const owners = alias(users, "owners");
     const [row] = await app.db
@@ -49,6 +59,7 @@ export function serveObjects(federation: Federation<void>, getApp: () => App) {
           isNull(users.suspendedAt),
         ),
       );
+
     if (row) {
       const [parent] = row.comment.parentId
         ? await app.db
@@ -57,11 +68,13 @@ export function serveObjects(federation: Federation<void>, getApp: () => App) {
             .innerJoin(users, eq(users.id, comments.userId))
             .where(eq(comments.id, row.comment.parentId))
         : [];
+
       return toNote(app, ctx, {
         ...row,
         parent: (parent as { comment: CommentRow; user: typeof row.user } | undefined) ?? null,
       });
     }
+
     return tombstone(app, ctx.getObjectUri(Note, { id }), Note, id);
   });
 }
@@ -69,5 +82,6 @@ export function serveObjects(federation: Federation<void>, getApp: () => App) {
 /** What stays at the address of something deleted. */
 async function tombstone(app: App, uri: URL, formerType: typeof Audio | typeof Note, id: string) {
   const [gone] = await app.db.select().from(tombstones).where(eq(tombstones.id, id));
+
   return gone ? new Tombstone({ id: uri, formerType, deleted: instant(gone.deletedAt) }) : null;
 }

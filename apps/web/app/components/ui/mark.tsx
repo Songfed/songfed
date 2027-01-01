@@ -3,6 +3,7 @@ import { useInstance } from "~/lib/session";
 /** The logo this server uses: its own, or else the standard one. */
 export function ServerMark() {
   const logo = useInstance()?.logoUrl;
+
   return logo ? <img className="mark" src={logo} alt="" /> : <Mark />;
 }
 

@@ -15,6 +15,7 @@ export const loader = ({ request, params }: Route.LoaderArgs) =>
       a.getTrack({ params }),
       a.listComments({ params, query: { sort: "timestamp", limit: 100 } }),
     ]);
+
     return { track, comments: comments.items };
   });
 

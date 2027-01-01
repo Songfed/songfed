@@ -18,6 +18,7 @@ export function TeamRow({ member: { user, role } }: { member: TeamMember }) {
   const isMe = useMe()?.id === user.id;
   const change = async (next: Role | "user", done: string) => {
     setBusy(true);
+
     try {
       await api.adminSetRole({ params: { ref: user.handle }, body: { role: next } });
       toast(done);
@@ -28,6 +29,7 @@ export function TeamRow({ member: { user, role } }: { member: TeamMember }) {
       setBusy(false);
     }
   };
+
   return (
     <li>
       <Avatar user={user} size={32} link />

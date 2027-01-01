@@ -18,13 +18,17 @@ describe("discovery", () => {
   it("pages through every track exactly once", async () => {
     const seen: string[] = [];
     let cursor: string | undefined;
+
     do {
       const page = await nobody().listLatestTracks({ query: { limit: 3, cursor } });
+
       seen.push(...page.items.map((t) => t.id));
       cursor = page.nextCursor ?? undefined;
     } while (cursor);
+
     expect(new Set(seen).size).toBe(seen.length);
     const all = await nobody().listLatestTracks({ query: { limit: 50 } });
+
     expect(seen).toEqual(all.items.map((t) => t.id));
   });
 
@@ -35,6 +39,7 @@ describe("discovery", () => {
     });
     const titles = async (q: string) =>
       (await nobody().search({ query: { q } })).tracks.map((t) => t.id);
+
     expect(await titles("electr")).toContain(track.id);
     expect(await titles("Ղարա")).toContain(track.id);
     expect(await titles("#ambient")).toContain(track.id);
@@ -54,6 +59,7 @@ describe("discovery", () => {
 
   it("ranks tracks with attention first", async () => {
     const hot = await publishTrack(alice, "Hot one");
+
     await bob.api.like({ params: { id: hot.id } });
     await bob.api.repost({ params: { id: hot.id } });
     expect((await nobody().listTrendingTracks()).items[0]?.id).toBe(hot.id);
@@ -74,16 +80,20 @@ describe("playlists", () => {
     const list = await alice.api.createPlaylist({
       body: { title: "My Mix", trackIds: [a.id, b.id] },
     });
+
     expect(list).toMatchObject({ slug: "my-mix", path: "/@alice/sets/my-mix", trackCount: 2 });
     const params = { id: list.id };
+
     await alice.api.addPlaylistTrack({ params: { ...params, trackId: c.id } });
     const ordered = await alice.api.setPlaylistTracks({
       params,
       body: { trackIds: [c.id, a.id, b.id] },
     });
+
     expect(ordered.tracks.map((t) => t.title)).toEqual(["P3", "P1", "P2"]);
     await bob.api.updateTrack({ params: { id: c.id }, body: { visibility: "private" } });
     const seen = await nobody().getUserPlaylist({ params: { ref: "alice", slug: "my-mix" } });
+
     expect(seen.tracks.map((t) => t.title)).toEqual(["P1", "P2"]);
     expect(seen.trackCount).toBe(2);
     expect(
@@ -104,6 +114,7 @@ describe("playlists", () => {
       body: { title: "Likeable", trackIds: [b.id, a.id] },
     });
     const params = { id: list.id };
+
     expect(list.covers.map((c) => c.id)).toEqual([b.id, a.id]);
     expect(list.covers[0]?.title).toBe(b.title);
     expect(list).toMatchObject({ likes: 0, viewer: { liked: false } });
@@ -124,6 +135,7 @@ describe("playlists", () => {
       viewer: { liked: false },
     });
     const mine = await alice.api.listPlaylistsWithTrack({ params: { id: a.id } });
+
     expect(mine.playlistIds).toEqual([list.id]);
     expect((await bob.api.listPlaylistsWithTrack({ params: { id: a.id } })).playlistIds).toEqual(
       [],

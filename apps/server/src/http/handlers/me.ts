@@ -16,11 +16,13 @@ export const meHandlers: HandlersOf<"me"> = {
   deleteBanner: ({ app, viewer }) => users.setProfileImage(app, viewer.id, "banner", null),
   changePassword: ({ app, viewer, body, token }) => {
     app.limiter.take(`password:${viewer.id}`, 10, HOUR);
+
     return auth.changePassword(app, viewer.id, body.currentPassword, body.newPassword, token);
   },
   changeEmail: async ({ app, viewer, body }) => {
     app.limiter.take(`password:${viewer.id}`, 10, HOUR);
     await auth.changeEmail(app, viewer.id, body.password, body.email);
+
     return users.getMe(app, viewer.id);
   },
   deleteMe: async ({ app, viewer, body, setSession }) => {
@@ -34,6 +36,7 @@ export const meHandlers: HandlersOf<"me"> = {
   exportFollows: ({ app, viewer }) => lists.exportFollows(app, viewer.id),
   importFollows: ({ app, viewer, body }) => {
     app.limiter.take(`import:${viewer.id}`, 5, 24 * HOUR);
+
     return lists.importFollows(app, viewer.id, body.csv);
   },
   getFollowImport: ({ app, viewer }) => lists.followImport(app, viewer.id),

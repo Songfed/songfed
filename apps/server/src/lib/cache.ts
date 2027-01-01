@@ -9,16 +9,28 @@ export class Cache {
 
   get<T>(key: string, seconds: number, make: () => Promise<T>): Promise<T> {
     const known = this.#entries.get(key);
-    if (known && Date.now() < known.until) return known.value as Promise<T>;
+
+    if (known && Date.now() < known.until) {
+      return known.value as Promise<T>;
+    }
+
     const entry = { until: Date.now() + seconds * 1000, value: make() };
+
     this.#entries.delete(key); // so that the oldest stays first
     this.#entries.set(key, entry);
     const [oldest] = this.#entries.keys();
-    if (this.#entries.size > MAX_ENTRIES && oldest !== undefined) this.#entries.delete(oldest);
+
+    if (this.#entries.size > MAX_ENTRIES && oldest !== undefined) {
+      this.#entries.delete(oldest);
+    }
+
     // The next request tries again instead of getting the same error.
     entry.value.catch(() => {
-      if (this.#entries.get(key) === entry) this.#entries.delete(key);
+      if (this.#entries.get(key) === entry) {
+        this.#entries.delete(key);
+      }
     });
+
     return entry.value;
   }
 

@@ -10,14 +10,21 @@ import { toPlaylists } from "./present.ts";
 
 export async function likePlaylist(app: App, id: string, userId: string, on: boolean) {
   const row = await findPlaylist(app, id, userId);
-  if (on)
+
+  if (on) {
     await app.db.insert(playlistLikes).values({ userId, playlistId: id }).onConflictDoNothing();
-  else
+  } else {
     await app.db
       .delete(playlistLikes)
       .where(and(eq(playlistLikes.userId, userId), eq(playlistLikes.playlistId, id)));
+  }
+
   const [playlist] = await toPlaylists(app, [row], userId);
-  if (!playlist) throw notFound("playlist");
+
+  if (!playlist) {
+    throw notFound("playlist");
+  }
+
   return playlist;
 }
 
@@ -42,5 +49,6 @@ export async function listLikedPlaylists(
     .orderBy(desc(playlistLikes.createdAt), desc(playlistLikes.id))
     .limit(limit + 1);
   const { items, nextCursor } = paginate(rows, limit, encodeKeyset);
+
   return { items: await toPlaylists(app, items, userId), nextCursor };
 }

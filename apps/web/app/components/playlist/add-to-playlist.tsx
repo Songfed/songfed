@@ -25,6 +25,7 @@ export function AddToPlaylist({
 
 function PlaylistPicker({ track, onClose }: { track: Track; onClose: () => void }) {
   const picker = usePlaylistsForTrack(track);
+
   return (
     <>
       {picker.playlists === null && !picker.error && (

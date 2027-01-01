@@ -12,6 +12,7 @@ export async function listTeam(app: App) {
     .innerJoin(users, eq(users.id, accounts.userId))
     .where(and(ne(accounts.role, "user"), isNull(users.deletedAt)))
     .orderBy(asc(accounts.role), asc(users.createdAt), asc(users.id));
+
   return {
     items: rows.map((row) => ({
       user: toUser(app.config, row.user),

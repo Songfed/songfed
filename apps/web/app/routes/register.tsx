@@ -19,11 +19,13 @@ export const meta: Route.MetaFunction = ({ matches }) =>
 
 export default function Register() {
   const instance = useInstance()!;
+
   return instance.registrationOpen ? <RegisterForm /> : <RegistrationClosed />;
 }
 
 function RegistrationClosed() {
   const instance = useInstance()!;
+
   return (
     <Empty
       page
@@ -55,6 +57,7 @@ function RegisterForm() {
     });
     await revalidate();
   });
+
   return (
     <form className="stack" method="post" onSubmit={f.onSubmit}>
       <h1>{t("auth.createOn", { site: instance.name })}</h1>

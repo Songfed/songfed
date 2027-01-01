@@ -35,7 +35,11 @@ export async function eraseUser(app: App, userId: string) {
   await deliver.deleteActor(app, userId);
   await app.db.transaction(async (tx) => {
     const [user] = await tx.select().from(users).where(eq(users.id, userId)).for("update");
-    if (!user || user.deletedAt) return;
+
+    if (!user || user.deletedAt) {
+      return;
+    }
+
     const files = await tx.select().from(tracks).where(eq(tracks.userId, userId));
     const sets = await tx.select().from(playlists).where(eq(playlists.userId, userId));
     const keys = [
@@ -44,7 +48,10 @@ export async function eraseUser(app: App, userId: string) {
       ...files.flatMap((t) => [t.artwork, t.streamKey, t.originalKey]),
       ...sets.map((p) => p.artwork),
     ].filter((key): key is string => key !== null && !/^https?:/.test(key));
-    if (keys.length > 0) await app.jobs.add("delete-files", { keys }, { tx });
+
+    if (keys.length > 0) {
+      await app.jobs.add("delete-files", { keys }, { tx });
+    }
 
     // What others here wrote on their tracks, and in answer to them, goes too.
     await buryComments(
@@ -54,6 +61,7 @@ export async function eraseUser(app: App, userId: string) {
     );
     await planWithdrawals(app, tx, userId, files);
     await tx.execute(sql`delete from comments where user_id = ${userId}`);
+
     for (const table of [
       likes,
       reposts,
@@ -67,6 +75,7 @@ export async function eraseUser(app: App, userId: string) {
     ] as const) {
       await tx.delete(table).where(eq(table.userId, userId));
     }
+
     await tx.delete(notifications).where(eq(notifications.actorId, userId));
     await tx
       .delete(follows)
@@ -94,25 +103,34 @@ export async function eraseUser(app: App, userId: string) {
 /** Other servers hear about the comments of others that go away with this person. */
 async function planWithdrawals(app: App, tx: Tx, userId: string, own: TrackRow[]) {
   const byOthers = sql`${comments.userId} <> ${userId}`;
-  for (const track of own) await deliver.planWithdrawal(app, tx, track, byOthers);
+
+  for (const track of own) {
+    await deliver.planWithdrawal(app, tx, track, byOthers);
+  }
+
   const theirs = sql`${comments.parentId} in (select p.id from comments p where p.user_id = ${userId})`;
   const answered = await tx
     .selectDistinct({ id: comments.trackId })
     .from(comments)
     .where(and(theirs, byOthers, isNull(comments.apId)));
+
   for (const { id } of answered) {
     const [track] = await tx.select(trackColumns).from(tracks).where(eq(tracks.id, id));
-    if (track && track.userId !== userId)
+
+    if (track && track.userId !== userId) {
       await deliver.planWithdrawal(app, tx, track, and(theirs, byOthers));
+    }
   }
 }
 
 export async function deleteMe(app: App, userId: string, password: string) {
   const [account] = await app.db.select().from(accounts).where(eq(accounts.userId, userId));
+
   if (!account || !(await verifyPassword(account.passwordHash, password))) {
     throw new AppError("validation_failed", t("errors.wrongPassword"), {
       fields: { password: t("errors.wrongPassword") },
     });
   }
+
   await eraseUser(app, userId);
 }

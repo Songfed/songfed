@@ -15,7 +15,10 @@ import {
 export type Row = { playlist: PlaylistRow; user: UserRow };
 
 export async function toPlaylists(app: App, rows: Row[], viewer: ViewerId) {
-  if (rows.length === 0) return [];
+  if (rows.length === 0) {
+    return [];
+  }
+
   const totals = await app.db
     .select({
       id: playlistTracks.playlistId,
@@ -55,9 +58,11 @@ export async function toPlaylists(app: App, rows: Row[], viewer: ViewerId) {
       ),
     )
     .groupBy(playlistLikes.playlistId);
+
   return rows.map(({ playlist, user }) => {
     const total = totals.find((t) => t.id === playlist.id);
     const like = likes.find((l) => l.id === playlist.id);
+
     return {
       id: playlist.id,
       slug: playlist.slug,

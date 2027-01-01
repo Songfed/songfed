@@ -13,7 +13,7 @@
 
 ## Code style
 
-Prettier owns the layout and ESLint the rest; `pnpm lint:fix` repairs what it can. To keep code easy to read, ESLint also sets limits: 250 lines in a file, 100 lines in a function (500 lines in a test file), and no nested `? :`. When you reach one, move a part with a name of its own to a new file next to it. Name files after what they hold, such as `playlist-hero.tsx` or `use-upload.ts`.
+Prettier owns the layout and ESLint the rest; `pnpm lint:fix` repairs what it can. Every `if` and loop has braces. An empty line comes before `return`, after a group of `const`s, and around `if`, loop, `switch` and `try` blocks. To keep code easy to read, ESLint also sets limits: 275 lines in a file, 110 lines in a function (600 lines in a test file), and no nested `? :`. When you reach one, move a part with a name of its own to a new file next to it. Name files after what they hold, such as `playlist-hero.tsx` or `use-upload.ts`.
 
 Database changes go in a new file in `apps/server/migrations`. Never edit one that was released.
 

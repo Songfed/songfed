@@ -24,6 +24,7 @@ export function SavedImage({ save, remove, ...picker }: Props) {
       toastError(err);
     }
   };
+
   return (
     <ImagePicker
       key={failures}

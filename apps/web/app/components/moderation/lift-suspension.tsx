@@ -11,6 +11,7 @@ export function LiftSuspension({ user }: { user: User }) {
   const [busy, setBusy] = useState(false);
   const lift = async () => {
     setBusy(true);
+
     try {
       await api.adminUnsuspendUser({ params: { ref: user.handle } });
       toast(t("moderation.lifted", { name: user.displayName }));
@@ -21,6 +22,7 @@ export function LiftSuspension({ user }: { user: User }) {
       setBusy(false);
     }
   };
+
   return (
     <Button
       size="sm"

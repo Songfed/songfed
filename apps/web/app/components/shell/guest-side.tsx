@@ -14,6 +14,7 @@ export function GuestSide() {
   const { pathname, search } = useLocation();
   const signingIn = pathname === "/login" || pathname === "/register";
   const next = signingIn ? "" : `?next=${encodeURIComponent(pathname + search)}`;
+
   return (
     <>
       <Link to={`/login${next}`} className="btn btn-bar btn-sm">

@@ -33,6 +33,7 @@ export const loader = ({ request }: Route.LoaderArgs) =>
       a.listNotifications({ query: { limit: 30 } }),
       a.listFollowRequests({ query: { limit: 50 } }),
     ]);
+
     return { list, requests: requests.items };
   });
 export const meta: Route.MetaFunction = ({ matches }) =>
@@ -56,8 +57,11 @@ export default function Notifications({ loaderData: { list, requests } }: Route.
   );
   const { revalidate } = useRevalidator();
   const unread = first.items.some((n) => !n.read);
+
   useEffect(() => {
-    if (unread) api.markNotificationsRead().then(revalidate, () => {});
+    if (unread) {
+      api.markNotificationsRead().then(revalidate, () => {});
+    }
   }, [unread, revalidate]);
 
   return (

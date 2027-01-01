@@ -6,6 +6,7 @@ import { type HandlersOf, HOUR } from "./types.ts";
 export const moderationHandlers: HandlersOf<"moderation"> = {
   createReport: ({ app, viewer, body }) => {
     app.limiter.take(`report:${viewer.id}`, 20, HOUR);
+
     return moderation.createReport(app, viewer.id, body);
   },
   adminListReports: ({ app, query }) => moderation.listReports(app, query),

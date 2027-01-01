@@ -45,9 +45,13 @@ export function isUniqueViolation(error: unknown, constraint?: string): boolean 
     let e = error as { code?: string; constraint_name?: string; cause?: unknown } | undefined;
     e;
   ) {
-    if (e.code === "23505") return !constraint || e.constraint_name === constraint;
+    if (e.code === "23505") {
+      return !constraint || e.constraint_name === constraint;
+    }
+
     e = e.cause as typeof e;
   }
+
   return false;
 }
 

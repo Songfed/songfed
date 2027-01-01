@@ -7,6 +7,7 @@ export const peopleHandlers: Handlers = {
   getUser: (c) => showProfile(c.me)(findUser(c.params.ref!)),
   listFollowers: (c) => {
     const u = findUser(c.params.ref!);
+
     return paged(
       db.users.filter((x) => db.follows.get(x.id)?.get(u.id) === "following").map(publicUser),
       c.query,
@@ -14,6 +15,7 @@ export const peopleHandlers: Handlers = {
   },
   listFollowing: (c) => {
     const u = findUser(c.params.ref!);
+
     return paged(
       [...(db.follows.get(u.id) ?? [])]
         .filter(([, s]) => s === "following")
@@ -24,30 +26,42 @@ export const peopleHandlers: Handlers = {
   follow: (c) => {
     const u = findUser(c.params.ref!);
     const f = getOrMake(db.follows, c.me!.id, () => new Map());
+
     if (!f.has(u.id)) {
       const now = u.isLocal && !u.requiresFollowApproval;
+
       f.set(u.id, now ? "following" : "requested");
-      if (now) u.counts.followers++;
-      else if (!u.isLocal)
+
+      if (now) {
+        u.counts.followers++;
+      } else if (!u.isLocal) {
         setTimeout(() => {
           if (f.get(u.id) === "requested") {
             f.set(u.id, "following");
             u.counts.followers++;
           }
         }, 1500);
+      }
     }
+
     return showProfile(c.me)(u);
   },
   unfollow: (c) => {
     const u = findUser(c.params.ref!);
     const f = db.follows.get(c.me!.id);
-    if (f?.get(u.id) === "following") u.counts.followers--;
+
+    if (f?.get(u.id) === "following") {
+      u.counts.followers--;
+    }
+
     f?.delete(u.id);
+
     return showProfile(c.me)(u);
   },
   listFollowRequests: (c) => paged(db.requests.get(c.me!.id) ?? [], c.query),
   acceptFollowRequest: (c) => {
     const u = findUser(c.params.ref!);
+
     db.requests.set(
       c.me!.id,
       (db.requests.get(c.me!.id) ?? []).filter((r) => r.id !== u.id),
@@ -56,6 +70,7 @@ export const peopleHandlers: Handlers = {
   },
   rejectFollowRequest: (c) => {
     const u = findUser(c.params.ref!);
+
     db.requests.set(
       c.me!.id,
       (db.requests.get(c.me!.id) ?? []).filter((r) => r.id !== u.id),
@@ -63,24 +78,32 @@ export const peopleHandlers: Handlers = {
   },
   block: (c) => {
     const u = findUser(c.params.ref!);
+
     getOrMake(db.blocks, c.me!.id, () => new Set()).add(u.id);
     db.follows.get(c.me!.id)?.delete(u.id);
     db.follows.get(u.id)?.delete(c.me!.id);
+
     return showProfile(c.me)(u);
   },
   unblock: (c) => {
     const u = findUser(c.params.ref!);
+
     db.blocks.get(c.me!.id)?.delete(u.id);
+
     return showProfile(c.me)(u);
   },
   mute: (c) => {
     const u = findUser(c.params.ref!);
+
     getOrMake(db.mutes, c.me!.id, () => new Set()).add(u.id);
+
     return showProfile(c.me)(u);
   },
   unmute: (c) => {
     const u = findUser(c.params.ref!);
+
     db.mutes.get(c.me!.id)?.delete(u.id);
+
     return showProfile(c.me)(u);
   },
   listMutes: (c) =>

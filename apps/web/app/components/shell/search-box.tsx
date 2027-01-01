@@ -9,11 +9,18 @@ export function SearchBox() {
   const { pathname } = useLocation();
   const q = pathname === "/search" ? (params.get("q") ?? "") : "";
   const input = useRef<HTMLInputElement>(null);
+
   useEffect(() => {
-    if (input.current && document.activeElement !== input.current) input.current.value = q;
+    if (input.current && document.activeElement !== input.current) {
+      input.current.value = q;
+    }
   }, [q]);
+
   // That page starts with its own, larger search box.
-  if (pathname === "/search" && !q) return null;
+  if (pathname === "/search" && !q) {
+    return null;
+  }
+
   return (
     <Form action="/search" role="search" className="search">
       <input

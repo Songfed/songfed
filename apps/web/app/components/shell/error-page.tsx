@@ -14,6 +14,7 @@ export function ErrorPage({ status }: { status: number }) {
   const kind = kinds[status] ?? "broken";
   const title = t(`errorPage.${kind}.title`);
   const reloadCanHelp = status !== 404 && status !== 403;
+
   return (
     <div className="wrap">
       <title>{title}</title>

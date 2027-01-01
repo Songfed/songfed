@@ -7,13 +7,18 @@ import { db, newId } from "../state.ts";
 
 export const accountsHandlers: Handlers = {
   register: (c) => {
-    if (db.closed)
+    if (db.closed) {
       throw new Fail(403, "registration_closed", "This server isn't taking new accounts.");
+    }
+
     const b = c.body as { username: string; email: string; password: string; displayName?: string };
-    if (db.users.some((u) => u.isLocal && u.username === b.username))
+
+    if (db.users.some((u) => u.isLocal && u.username === b.username)) {
       throw new Fail(409, "conflict", "That username is taken.", {
         username: "That username is taken.",
       });
+    }
+
     const u: Profile = {
       ...structuredClone(seedUsers.find((x) => x.username === "listener")!),
       id: newId(),
@@ -28,9 +33,11 @@ export const accountsHandlers: Handlers = {
       counts: { tracks: 0, playlists: 0, followers: 0, following: 0 },
       createdAt: new Date().toISOString(),
     };
+
     db.users.push(u);
     db.me.set(u.id, asMe(u, "user", { email: b.email, emailVerified: false }));
     db.passwords.set(u.id, b.password);
+
     return signIn(c, u);
   },
   login: (c) => {
@@ -39,8 +46,11 @@ export const accountsHandlers: Handlers = {
       (x) =>
         x.isLocal && (x.username === b.login.toLowerCase() || db.me.get(x.id)?.email === b.login),
     );
-    if (!u || db.passwords.get(u.id) !== b.password)
+
+    if (!u || db.passwords.get(u.id) !== b.password) {
       throw new Fail(401, "invalid_credentials", "That username and password don't match.");
+    }
+
     return signIn(c, u);
   },
   logout: (c) => {
@@ -49,12 +59,14 @@ export const accountsHandlers: Handlers = {
   },
   requestPasswordReset: () => {},
   confirmPasswordReset: (c) => {
-    if ((c.body as { token: string }).token !== "good")
+    if ((c.body as { token: string }).token !== "good") {
       throw new Fail(400, "validation_failed", "This link has expired. Ask for a new one.");
+    }
   },
   verifyEmail: (c) => {
-    if ((c.body as { token: string }).token !== "good")
+    if ((c.body as { token: string }).token !== "good") {
       throw new Fail(400, "validation_failed", "This link has expired.");
+    }
   },
   resendVerification: () => {},
 };

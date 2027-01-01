@@ -19,25 +19,45 @@ const port = Number(process.env.MOCK_PORT ?? 3000);
 function applySwitches(switches: URLSearchParams) {
   db.slow = Number(switches.get("slow") ?? db.slow);
   db.failNext = Number(switches.get("fail") ?? db.failNext);
-  if (switches.has("closed")) db.closed = switches.get("closed") === "1";
+
+  if (switches.has("closed")) {
+    db.closed = switches.get("closed") === "1";
+  }
+
   if (switches.has("bare")) {
-    for (const t of db.tracks) t.artworkUrl = null;
-    for (const u of db.users) u.avatarUrl = u.bannerUrl = null;
+    for (const t of db.tracks) {
+      t.artworkUrl = null;
+    }
+
+    for (const u of db.users) {
+      u.avatarUrl = u.bannerUrl = null;
+    }
   }
 }
 
 async function serve(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url!, "http://mock");
+
   if (url.pathname === "/__reset") {
     reset();
+
     return void res.writeHead(204).end();
   }
+
   if (url.pathname === "/__set") {
     applySwitches(url.searchParams);
+
     return void res.writeHead(204).end();
   }
-  if (url.pathname.startsWith("/media/")) return serveMedia(url.pathname, req, res);
-  if (url.pathname === "/api/openapi.json") return sendJson(res, 200, { openapi: "3.1.0" });
+
+  if (url.pathname.startsWith("/media/")) {
+    return serveMedia(url.pathname, req, res);
+  }
+
+  if (url.pathname === "/api/openapi.json") {
+    return sendJson(res, 200, { openapi: "3.1.0" });
+  }
+
   await serveApi(url, req, res);
 }
 
@@ -47,8 +67,10 @@ createServer(async (req, res) => {
   } catch (err) {
     if (err instanceof Fail) {
       const { code, message, fields } = err;
+
       return sendJson(res, err.status, { error: { code, message, ...(fields && { fields }) } });
     }
+
     console.error(req.method, req.url, err);
     sendJson(res, 500, { error: { code: "internal", message: "The mock failed. See its log." } });
   }

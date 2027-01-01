@@ -11,6 +11,7 @@ const LINK = /^(?:<span class="h-card"[^>]*>\s*)?<a ([^>]*)>.*?<\/a>(?:\s*<\/spa
 function leadingMention(html: string): string | null {
   const [found, attributes = ""] = LINK.exec(html) ?? [];
   const classes = /class="([^"]*)"/.exec(attributes)?.[1] ?? "";
+
   return found && classes.includes("mention") && !classes.includes("hashtag") ? found : null;
 }
 
@@ -32,39 +33,66 @@ export function readComment(html: string, trackDurationMs: number | null) {
   const source = html.trim();
   const open = source.startsWith("<p>") ? "<p>" : "";
   let rest = source.slice(open.length).replace(BLANK, "");
+
   for (let i = 0; i < 20; i++) {
     const mention = leadingMention(rest);
-    if (!mention) break;
+
+    if (!mention) {
+      break;
+    }
+
     rest = rest.slice(mention.length).replace(BLANK, "");
-    if (open) rest = rest.replace(EMPTY_PARAGRAPH, "").replace(BLANK, "");
+
+    if (open) {
+      rest = rest.replace(EMPTY_PARAGRAPH, "").replace(BLANK, "");
+    }
   }
 
   let timestampMs: number | null = null;
   const linked = LINKED_TIME.exec(rest);
+
   if (linked) {
     const ms = Number(linked[1]) * 1000;
-    if (trackDurationMs === null || ms <= trackDurationMs) timestampMs = ms;
+
+    if (trackDurationMs === null || ms <= trackDurationMs) {
+      timestampMs = ms;
+    }
+
     rest = rest.slice(linked[0].length).replace(BLANK, "");
   } else {
     const typed = readTypedTime(rest);
+
     // A time past the end of the track was not meant as a moment in it.
     if (typed && trackDurationMs !== null && typed.ms <= trackDurationMs) {
       timestampMs = typed.ms;
+
       // Someone may write nothing but the time. Then it stays, so the comment isn't empty.
-      if (htmlToText(cleanHtml(open + typed.words))) rest = typed.words;
+      if (htmlToText(cleanHtml(open + typed.words))) {
+        rest = typed.words;
+      }
     }
   }
 
   const clean = cleanHtml(open + rest);
+
   return { timestampMs, html: clean, text: htmlToText(clean).slice(0, 5000) };
 }
 
 function readTypedTime(html: string) {
   const match = TYPED_TIME.exec(html);
-  if (!match) return null;
+
+  if (!match) {
+    return null;
+  }
+
   const [found, hours = 0, minutes, seconds] = match;
   const after = html.slice(found.length);
-  if (TIME_OF_DAY.test(after)) return null;
+
+  if (TIME_OF_DAY.test(after)) {
+    return null;
+  }
+
   const ms = (Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds)) * 1000;
+
   return { ms, words: after.replace(BLANK, "") };
 }

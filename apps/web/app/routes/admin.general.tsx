@@ -12,6 +12,7 @@ export const meta: Route.MetaFunction = ({ matches }) =>
 
 export default function GeneralSettings() {
   const instance = useInstance()!;
+
   return (
     <section>
       <SaveForm

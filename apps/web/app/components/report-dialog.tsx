@@ -25,8 +25,10 @@ export function ReportDialog({
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
+
     setBusy(true);
     setError(undefined);
+
     try {
       await api.createReport({
         body: {
@@ -43,6 +45,7 @@ export function ReportDialog({
       setBusy(false);
     }
   };
+
   return (
     <Dialog open={open} onClose={onClose} title={title}>
       <form onSubmit={submit} className="stack">

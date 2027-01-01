@@ -12,6 +12,7 @@ test("mute someone, and take it back in the settings", async ({ page, signIn }) 
   await signIn("listener");
   await open(page, "/@mara");
   const more = page.locator(".profile-actions").getByRole("button", { name: "More" });
+
   await more.click();
   await page.getByRole("menuitem", { name: "Mute", exact: true }).click();
   await expect(page.locator(".toast")).toContainText("You muted Mara Voss");
@@ -39,6 +40,7 @@ test("a link that links back has a check mark, and the settings have the code", 
   await open(page, "/@mara");
   const links = page.locator(".links li");
   const mark = page.getByRole("img", { name: "This page links back to Mara Voss" });
+
   await expect(links.filter({ hasText: "Tapes and records" }).locator(mark)).toBeVisible();
   await expect(links.filter({ hasText: "Newsletter" }).locator("[role=img]")).toHaveCount(0);
   await expect(links.first().getByRole("link")).toHaveAttribute("rel", /^me /);
@@ -51,8 +53,10 @@ test("a link that links back has a check mark, and the settings have the code", 
 
 test("follow with an account on another server", async ({ page, baseURL }) => {
   let sent = "";
+
   await page.route("https://home.example/**", (route) => {
     sent = route.request().url();
+
     return route.fulfill({ contentType: "text/html", body: "<h1>Home</h1>" });
   });
   await open(page, "/@mara");
@@ -83,6 +87,7 @@ test("follow with an account on another server", async ({ page, baseURL }) => {
 
 test("arrive from another server to follow someone", async ({ page, signIn }) => {
   const link = (uri: string) => `/authorize_interaction?uri=${encodeURIComponent(uri)}`;
+
   await page.goto(link("acct:pilot@tapegarden.example"));
   await expect(page).toHaveURL(/\/login\?next=/);
   await page.getByLabel("Username or email").fill("listener");
@@ -106,11 +111,13 @@ test("export and import who you follow", async ({ page, signIn }) => {
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Download list" }).click(),
   ]);
+
   expect(file.suggestedFilename()).toBe("follows-loft.example.csv");
   expect(await readFile(await file.path(), "utf8")).toContain("mara@loft.example,true,false,\n");
 
   const field = page.getByLabel("CSV file");
   const send = page.getByRole("button", { name: "Follow everyone on it" });
+
   await field.setInputFiles(csv("nothing here"));
   await send.click();
   await expect(field).toHaveAttribute("aria-invalid", "true");
@@ -135,5 +142,6 @@ test("an admin imports a list of blocked servers", async ({ page, signIn }) => {
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Download blocked servers" }).click(),
   ]);
+
   expect(await readFile(await file.path(), "utf8")).toContain("bad.example,suspend");
 });

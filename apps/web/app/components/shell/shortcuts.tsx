@@ -17,6 +17,7 @@ const keys: [string[], TextKey][] = [
 
 export function Shortcuts() {
   const { open, close, single } = useShortcuts();
+
   return (
     <Dialog open={open} onClose={close} title={t("nav.shortcuts")}>
       <dl className="keys">

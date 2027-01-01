@@ -51,5 +51,6 @@ export async function related(app: App, id: string, viewer: ViewerId, limit: num
       desc(tracks.publishedAt),
     )
     .limit(limit);
+
   return { items: await toTracks(app, rows, viewer) };
 }

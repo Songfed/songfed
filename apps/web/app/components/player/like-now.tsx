@@ -7,6 +7,7 @@ import { useLike } from "~/lib/social";
 
 export function LikeNow({ track, mark }: { track: Track; mark?: boolean }) {
   const like = useLike(track);
+
   return (
     <button
       type="button"

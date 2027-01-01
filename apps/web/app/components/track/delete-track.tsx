@@ -22,19 +22,29 @@ export function DeleteTrack({
   const [busy, setBusy] = useState(false);
   const remove = async () => {
     setBusy(true);
+
     try {
       await api.deleteTrack({ params: { id: track.id } });
       onClose();
-      if (player.track?.id === track.id) player.reset();
+
+      if (player.track?.id === track.id) {
+        player.reset();
+      }
+
       toast(t("track.deleted", { title: track.title }));
-      if (location.pathname.startsWith(track.path)) await navigate(track.user.path);
-      else await revalidate();
+
+      if (location.pathname.startsWith(track.path)) {
+        await navigate(track.user.path);
+      } else {
+        await revalidate();
+      }
     } catch (err) {
       toastError(err);
     } finally {
       setBusy(false);
     }
   };
+
   return (
     <Confirm
       open={open}

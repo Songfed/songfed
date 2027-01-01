@@ -15,6 +15,7 @@ import {
 describe("choosing a language", () => {
   it("takes the first wanted language that there is", () => {
     const available = ["en", "hy", "pt-BR"];
+
     expect(pickLanguage(["fr", "hy-AM", "en"], available)).toBe("hy");
     expect(pickLanguage(["pt"], available)).toBe("pt-BR");
     expect(pickLanguage(["PT-br"], available)).toBe("pt-BR");
@@ -56,12 +57,14 @@ describe("texts", () => {
 
   it("uses the plural forms of each language", () => {
     const say = (count: number) => translator("ru")("errors.tooLong", { count });
+
     expect([1, 3, 11].map(say)).toEqual(["До 1 знака", "До 3 знаков (few)", "До 11 знаков"]);
     expect(translator("en")("errors.tooLong", { count: 1 })).toBe("Use at most 1 character.");
   });
 
   it("never reads a value as part of the text", () => {
     const link = "$t(errors.signIn) {{server}} <b>";
+
     expect(translator("en")("emails.reset.subject", { server: link })).toContain(link);
   });
 
@@ -69,8 +72,10 @@ describe("texts", () => {
     const visit = (language: string) =>
       withLanguage(language, async () => {
         await new Promise((resolve) => setTimeout(resolve, 5));
+
         return [currentLanguage(), t("errors.signIn")];
       });
+
     expect(await Promise.all([visit("ru"), visit("en")])).toEqual([
       ["ru", "Войдите."],
       ["en", "Sign in to continue."],

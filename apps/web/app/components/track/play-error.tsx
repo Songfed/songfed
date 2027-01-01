@@ -11,7 +11,11 @@ export function PlayError({ track }: { track: Track }) {
     s.queue[s.index]?.id === track.id && s.status === "error" ? s.error : null,
   );
   const original = track.user.domain ? safeUrl(track.originalUrl) : null;
-  if (!error) return null;
+
+  if (!error) {
+    return null;
+  }
+
   return (
     <p className="play-error">
       <WarningCircle weight="fill" aria-hidden="true" />

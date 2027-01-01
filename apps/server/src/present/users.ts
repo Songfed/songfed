@@ -22,7 +22,10 @@ export function toUser(config: Config, user: UserRow): api.User {
 }
 
 function followState(follow: { accepted: boolean } | undefined): api.FollowState {
-  if (!follow) return "none";
+  if (!follow) {
+    return "none";
+  }
+
   return follow.accepted ? "following" : "requested";
 }
 
@@ -31,7 +34,10 @@ export async function toProfiles(
   rows: UserRow[],
   viewer: ViewerId,
 ): Promise<api.Profile[]> {
-  if (rows.length === 0) return [];
+  if (rows.length === 0) {
+    return [];
+  }
+
   const ids = rows.map((row) => row.id);
   const counts = await app.db
     .select({
@@ -68,9 +74,11 @@ export async function toProfiles(
           .where(and(eq(mutes.muterId, viewer), inArray(mutes.mutedId, ids))),
       ])
     : [[], [], [], []];
+
   return rows.map((row) => {
     const count = counts.find((c) => c.id === row.id);
     const follow = out.find((f) => f.followeeId === row.id);
+
     return {
       ...toUser(app.config, row),
       bio: row.bio,

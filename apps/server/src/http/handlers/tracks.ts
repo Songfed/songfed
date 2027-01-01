@@ -17,8 +17,12 @@ export const tracksHandlers: HandlersOf<"tracks"> = {
     tracks.setTrackArtwork(app, params.id, viewer.id, null),
   recordPlay: ({ app, viewer, params, listener, ip }) => {
     app.limiter.take(`play:${listener}`, 60, 60);
+
     // A new browser name makes a new listener, so also count by address.
-    if (!viewer) app.limiter.take(`play-ip:${ip}`, 300, HOUR);
+    if (!viewer) {
+      app.limiter.take(`play-ip:${ip}`, 300, HOUR);
+    }
+
     return tracks.recordPlay(app, params.id, viewer?.id ?? null, listener);
   },
   listRelatedTracks: ({ app, viewer, params, query }) =>
@@ -29,10 +33,12 @@ export const tracksHandlers: HandlersOf<"tracks"> = {
   unrepost: ({ app, viewer, params }) => social.unreact(app, viewer.id, params.id, "repost"),
   listLikers: async ({ app, viewer, params, query }) => {
     await tracks.findTrack(app, params.id, viewer?.id ?? null);
+
     return users.listReactors(app, params.id, "likes", viewer?.id ?? null, query);
   },
   listReposters: async ({ app, viewer, params, query }) => {
     await tracks.findTrack(app, params.id, viewer?.id ?? null);
+
     return users.listReactors(app, params.id, "reposts", viewer?.id ?? null, query);
   },
 };

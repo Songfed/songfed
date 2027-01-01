@@ -27,14 +27,22 @@ export function useLeaveWhenSignedIn() {
     () => null,
   );
   const leaving = useRef(false);
+
   useEffect(() => {
-    if (!me || leaving.current) return;
+    if (!me || leaving.current) {
+      return;
+    }
+
     leaving.current = true;
     void (async () => {
-      if (intent) await finishIntent(intent);
+      if (intent) {
+        await finishIntent(intent);
+      }
+
       await navigate(safeNext(next), { replace: true });
     })();
   }, [me, navigate, next, intent]);
+
   return {
     query: next ? `?next=${encodeURIComponent(next)}` : "",
     intent,

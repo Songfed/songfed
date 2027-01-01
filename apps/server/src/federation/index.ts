@@ -25,6 +25,7 @@ function queues(sqlClient: Sql) {
       ),
       workers,
     );
+
   // Sending keeps the default table, which held every kind of message before. Idle workers all
   // reach for the same next message, so more than about 32 make sending slower: with 50, it sent
   // 130 a second to servers that answer at once, and with 32 it sends 420.
@@ -55,7 +56,10 @@ export function buildFederation(config: Config, sqlClient: Sql, getApp: () => Ap
   registerInbox(federation, getApp);
 
   federation.setOutboxPermanentFailureHandler(async (ctx, { actorIds, statusCode }) => {
-    if (statusCode === 410) await eraseIfGone(getApp(), ctx, actorIds);
+    if (statusCode === 410) {
+      await eraseIfGone(getApp(), ctx, actorIds);
+    }
   });
+
   return federation;
 }

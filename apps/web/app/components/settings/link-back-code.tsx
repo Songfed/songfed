@@ -13,6 +13,7 @@ export function LinkBackCode({ path }: { path: string }) {
   const field = useRef<HTMLInputElement>(null);
   const { copied, copy } = useCopied(field);
   const code = `<a rel="me" href="${origin}${path}">${t("settings.links.codeText")}</a>`;
+
   return (
     <Field label={t("settings.links.verify")} hint={t("settings.links.verifyHint")}>
       {(p) => (

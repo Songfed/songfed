@@ -7,6 +7,7 @@ import { useInstance } from "~/lib/session";
 
 export function ProfileHero({ user }: { user: Profile }) {
   const instance = useInstance()!;
+
   return (
     <header className="profile-hero on-dark">
       {user.bannerUrl ? (

@@ -63,15 +63,21 @@ export function TrackForm({
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const details = readDetails(e.currentTarget, track);
+
     setBusy(true);
     setError(undefined);
     setFields({});
     saving.current = true;
+
     try {
       await onSave(details, artwork);
     } catch (err) {
       setError((err as Error).message);
-      if (err instanceof ApiError) setFields(err.fields);
+
+      if (err instanceof ApiError) {
+        setFields(err.fields);
+      }
+
       setBusy(false);
       saving.current = false;
     }

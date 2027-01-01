@@ -20,9 +20,13 @@ export function LinkRows({
 }) {
   const [saved] = useState(() => links.map((link, i) => ({ ...link, key: i })));
   const [rows, setRows] = useState(saved);
+
   useEffect(() => {
-    if (rows !== saved) onRows();
+    if (rows !== saved) {
+      onRows();
+    }
   }, [rows, saved, onRows]);
+
   return (
     <fieldset className="link-rows">
       <legend>{t("settings.links.title")}</legend>
@@ -80,10 +84,16 @@ export function LinkRows({
 export function readLinks(form: HTMLFormElement): ProfileLink[] {
   const data = new FormData(form);
   const labels = data.getAll("linkLabel").map(String);
+
   return data.getAll("linkUrl").flatMap((value, i) => {
     const typed = String(value).trim();
-    if (!typed) return [];
+
+    if (!typed) {
+      return [];
+    }
+
     const url = /^https?:\/\//i.test(typed) ? typed : `https://${typed}`;
+
     return [{ url, label: labels[i]?.trim() || new URL(url).hostname }];
   });
 }

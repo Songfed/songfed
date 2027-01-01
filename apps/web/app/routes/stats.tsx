@@ -21,15 +21,20 @@ export const loader = ({ request }: Route.LoaderArgs) =>
     const { searchParams } = new URL(request.url);
     const range = readRange(searchParams.get("days"));
     const trackId = searchParams.get("track") ?? undefined;
+
     // Someone changed the address: no such track, rather than a page that broke.
-    if (trackId && !/^[0-9a-f-]{36}$/i.test(trackId))
+    if (trackId && !/^[0-9a-f-]{36}$/i.test(trackId)) {
       throw data({ message: "Not found" }, { status: 404 });
+    }
+
     const stats = await api.getStatistics({ query: { days: range, track: trackId } });
+
     return { stats, range, trackId };
   });
 export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
   const track = loaderData?.trackId ? loaderData.stats.tracks[0]?.track : undefined;
   const title = track ? t("stats.ofTrack", { title: track.title }) : t("stats.title");
+
   return pageMeta(rootOf(matches), { title, noindex: true });
 };
 
@@ -39,7 +44,11 @@ const address = (days: Range, track?: string) =>
 export default function Stats({ loaderData }: Route.ComponentProps) {
   const { stats, range, trackId } = loaderData;
   const one = trackId ? stats.tracks[0]?.track : undefined;
-  if (!stats.hasTracks) return <NothingYet />;
+
+  if (!stats.hasTracks) {
+    return <NothingYet />;
+  }
+
   return (
     <div className="wrap stats-page">
       <h1 className="page-title">{t("stats.title")}</h1>
@@ -101,6 +110,7 @@ const Ranges = ({ range, trackId }: { range: Range; trackId?: string }) => (
 function Plays({ stats }: { stats: Statistics }) {
   const first = stats.days[0]!.day;
   const { since } = stats;
+
   return (
     <section>
       <header className="stats-total">

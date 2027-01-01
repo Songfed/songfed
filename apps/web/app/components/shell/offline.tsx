@@ -16,10 +16,13 @@ export function Offline() {
     () => void navigate(pathname + search + hash, { replace: true }),
     [navigate, pathname, search, hash],
   );
+
   useEffect(() => {
     addEventListener("online", again);
+
     return () => removeEventListener("online", again);
   }, [again]);
+
   return (
     <div className="wrap">
       <title>{t("offline.title")}</title>

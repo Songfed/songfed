@@ -10,6 +10,7 @@ export function useDirty() {
   const ref = useRef<HTMLFormElement>(null);
   const base = useRef("");
   const [dirty, setDirty] = useState(false);
+
   useEffect(() => {
     base.current = read(ref.current);
   }, []);
@@ -18,5 +19,6 @@ export function useDirty() {
     base.current = read(ref.current);
     setDirty(false);
   }, []);
+
   return { ref, dirty, check, settle };
 }

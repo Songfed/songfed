@@ -4,5 +4,6 @@ import { useFollow } from "~/lib/social";
 
 export function FollowerCount({ user }: { user: Profile }) {
   const { followers } = useFollow(user);
+
   return <>{count(followers)}</>;
 }

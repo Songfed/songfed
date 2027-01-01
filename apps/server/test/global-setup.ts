@@ -15,6 +15,7 @@ const freePort = () =>
   new Promise<number>((resolve) => {
     const server = createServer().listen(0, "127.0.0.1", () => {
       const { port } = server.address() as { port: number };
+
       server.close(() => resolve(port));
     });
   });
@@ -23,12 +24,18 @@ const freePort = () =>
 export default async function setup(project: TestProject) {
   if (process.env.TEST_DATABASE_URL) {
     project.provide("databaseUrl", process.env.TEST_DATABASE_URL);
+
     return;
   }
+
   const { default: EmbeddedPostgres } = await import("embedded-postgres");
   const dir = await mkdtemp(join(tmpdir(), "test-pg-"));
+
   // Root can't run PostgreSQL, so another user must get in here.
-  if (process.getuid?.() === 0) await chmod(dir, 0o777);
+  if (process.getuid?.() === 0) {
+    await chmod(dir, 0o777);
+  }
+
   const port = await freePort();
   const pg = new EmbeddedPostgres({
     databaseDir: join(dir, "db"),
@@ -41,9 +48,11 @@ export default async function setup(project: TestProject) {
     onLog: () => {},
     onError: () => {},
   });
+
   await pg.initialise();
   await pg.start();
   project.provide("databaseUrl", `postgres://postgres:postgres@127.0.0.1:${port}/postgres`);
+
   return async () => {
     await pg.stop();
     await rm(dir, { recursive: true, force: true });

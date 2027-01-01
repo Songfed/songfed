@@ -37,9 +37,11 @@ export async function createApp(
   // Drizzle changes how its client reads dates, so Fedify gets its own.
   const queueClient = postgres(config.DATABASE_URL, { max: 12, onnotice: () => {} });
   const storage = createStorage(config);
+
   await storage.check();
 
   const app = {} as App;
+
   Object.assign(app, {
     config,
     cache: new Cache(),
@@ -69,7 +71,9 @@ export async function createApp(
           "verify-links": ({ userId }) => verifyLinks(app, userId),
           "import-follow": ({ userId, handle }) => importFollow(app, userId, handle),
           "delete-files": async ({ keys }) => {
-            for (const key of keys) await app.storage.delete(key);
+            for (const key of keys) {
+              await app.storage.delete(key);
+            }
           },
           "send-mail": (mail) => app.mailer.send(mail),
           cleanup: async () => {
@@ -86,10 +90,14 @@ export async function createApp(
         app.jobs
           .add("cleanup", {}, { key: "all" })
           .catch((err) => log.error({ err }, "could not schedule the cleanup"));
+
       void cleanup();
       daily = setInterval(cleanup, 6 * 3_600_000).unref();
       queue = app.federation.startQueue(undefined, { signal: abort.signal }).catch((err) => {
-        if (abort.signal.aborted) return;
+        if (abort.signal.aborted) {
+          return;
+        }
+
         log.fatal({ err }, "the federation queue stopped");
         process.exit(1); // the service manager starts a fresh process
       });

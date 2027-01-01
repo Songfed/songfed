@@ -16,8 +16,10 @@ const pages = () => ({
 
 export const loader = ({ request }: Route.LoaderArgs) =>
   load(request, async (a) => {
-    if ((await a.getMe()).role !== "admin")
+    if ((await a.getMe()).role !== "admin") {
       throw data({ message: t("server.adminsOnly") }, { status: 403 });
+    }
+
     return null;
   });
 

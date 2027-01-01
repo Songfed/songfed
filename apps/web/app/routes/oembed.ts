@@ -12,15 +12,22 @@ export async function loader({ request }: Route.LoaderArgs) {
   const query = new URL(request.url).searchParams;
   const origin = publicOrigin(request);
   const page = readPage(query.get("url"), origin);
-  if (!page) return answer({ error: "Not found" }, 404);
-  if ((query.get("format") ?? "json") !== "json")
+
+  if (!page) {
+    return answer({ error: "Not found" }, 404);
+  }
+
+  if ((query.get("format") ?? "json") !== "json") {
     return answer({ error: "Only format=json is supported" }, 501);
+  }
 
   const { found, what, server } = await load(anonymous(request), async (api) => {
     const [{ name: server }, shown] = await Promise.all([api.getInstance(), find(api, page)]);
+
     return { server, ...shown };
   });
   const height = Math.min(what.height, atMost(query.get("maxheight")));
+
   return answer({
     version: "1.0",
     type: "rich",
@@ -39,9 +46,12 @@ export async function loader({ request }: Route.LoaderArgs) {
 async function find(api: Client, { playlist, ...params }: Page) {
   if (playlist) {
     const found = await api.getUserPlaylist({ params });
+
     return { found, what: embedPlaylist(found) };
   }
+
   const found = await api.getUserTrack({ params });
+
   return { found, what: embedTrack(found) };
 }
 
@@ -56,7 +66,11 @@ function readPage(address: string | null, origin: string): Page | null {
   try {
     const { host, pathname } = new URL(address ?? "");
     const [, ref, sets, slug] = /^\/@([^/]+)\/(sets\/)?([^/]+)\/?$/.exec(pathname) ?? [];
-    if (host !== new URL(origin).host || !ref || !slug) return null;
+
+    if (host !== new URL(origin).host || !ref || !slug) {
+      return null;
+    }
+
     return {
       ref: decodeURIComponent(ref).toLowerCase(),
       slug: decodeURIComponent(slug),
@@ -69,6 +83,7 @@ function readPage(address: string | null, origin: string): Page | null {
 
 const atMost = (value: string | null) => {
   const n = Math.floor(Number(value));
+
   return n > 0 ? n : Infinity;
 };
 

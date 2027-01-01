@@ -25,6 +25,7 @@ describe.each(languageCodes())("%s.json", (code) => {
 
   it("has only texts that the app uses", () => {
     const unknown = texts.map(([key]) => key).filter((key) => !english.has(withoutPlural(key)));
+
     expect(unknown).toEqual([]);
   });
 
@@ -34,9 +35,11 @@ describe.each(languageCodes())("%s.json", (code) => {
         const wanted = parts(english.get(withoutPlural(key)) ?? "");
         // "One track" may leave the number out.
         const one = /_(zero|one|two)$/.test(key) && !text.includes("{{count");
+
         return parts(text) !== (one ? wanted.replace(/\{\{count[^}]*\}\} ?/, "").trim() : wanted);
       })
       .map(([key]) => key);
+
     expect(broken).toEqual([]);
   });
 });

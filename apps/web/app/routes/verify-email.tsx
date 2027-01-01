@@ -18,9 +18,13 @@ export default function VerifyEmail() {
   const { revalidate } = useRevalidator();
   const [state, setState] = useState<"busy" | "done" | "failed">(token ? "busy" : "failed");
   const started = useRef(false);
+
   useEffect(() => {
     // The token works once, and effects run twice in development.
-    if (!token || started.current) return;
+    if (!token || started.current) {
+      return;
+    }
+
     started.current = true;
     api.verifyEmail({ body: { token } }).then(
       () => {
@@ -30,13 +34,16 @@ export default function VerifyEmail() {
       () => setState("failed"),
     );
   }, [token, revalidate]);
-  if (state === "busy")
+
+  if (state === "busy") {
     return (
       <Empty page title={t("auth.confirming")}>
         {t("auth.confirmingText")}
       </Empty>
     );
-  if (state === "done")
+  }
+
+  if (state === "done") {
     return (
       <Empty
         page
@@ -50,6 +57,8 @@ export default function VerifyEmail() {
         {t("auth.confirmedText")}
       </Empty>
     );
+  }
+
   return (
     <Empty
       page

@@ -24,7 +24,11 @@ async function detail(app: App, where: SQL | undefined, viewer: ViewerId) {
     .innerJoin(users, eq(users.id, playlists.userId))
     .where(and(where, viewablePlaylist(viewer)));
   const [playlist] = row ? await toPlaylists(app, [row], viewer) : [];
-  if (!playlist) throw notFound("playlist");
+
+  if (!playlist) {
+    throw notFound("playlist");
+  }
+
   const rows = await app.db
     .select(trackWithUser)
     .from(playlistTracks)
@@ -32,6 +36,7 @@ async function detail(app: App, where: SQL | undefined, viewer: ViewerId) {
     .innerJoin(users, eq(users.id, tracks.userId))
     .where(and(eq(playlistTracks.playlistId, playlist.id), viewableTrack(viewer)))
     .orderBy(asc(playlistTracks.position));
+
   return { ...playlist, tracks: await toTracks(app, rows, viewer) };
 }
 
@@ -39,6 +44,7 @@ export const getPlaylist = (app: App, id: string, viewer: ViewerId) =>
   detail(app, eq(playlists.id, id), viewer);
 export async function getPlaylistBySlug(app: App, ref: string, slug: string, viewer: ViewerId) {
   const owner = await findUser(app, ref);
+
   return detail(
     app,
     and(eq(playlists.userId, owner.id), eq(playlists.slug, slug.toLowerCase())),
@@ -53,6 +59,10 @@ export async function findPlaylist(app: App, id: string, viewer: string): Promis
     .from(playlists)
     .innerJoin(users, eq(users.id, playlists.userId))
     .where(and(eq(playlists.id, id), viewablePlaylist(viewer), notBlocked(viewer)));
-  if (!row) throw notFound("playlist");
+
+  if (!row) {
+    throw notFound("playlist");
+  }
+
   return row;
 }

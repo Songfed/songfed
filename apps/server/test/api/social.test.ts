@@ -27,6 +27,7 @@ describe("social", () => {
     const dj = await server.join("dj");
     const fan = await server.join("fan");
     const track = await publishTrack(dj, "Feed me");
+
     expect((await fan.api.getFeed()).items).toHaveLength(0);
     expect((await fan.api.follow({ params: { ref: "dj" } })).viewer?.follow).toBe("following");
     expect((await fan.api.getFeed()).items).toMatchObject([
@@ -34,6 +35,7 @@ describe("social", () => {
     ]);
 
     const other = await publishTrack(alice, "Reposted one");
+
     await dj.api.repost({ params: { id: other.id } });
     expect((await fan.api.getFeed()).items[0]).toMatchObject({
       type: "repost",
@@ -54,6 +56,7 @@ describe("social", () => {
 
   it("asks before following an approval-only account", async () => {
     const shy = await server.join("shy");
+
     await shy.api.updateMe({ body: { requiresFollowApproval: true } });
     expect((await bob.api.follow({ params: { ref: "shy" } })).viewer?.follow).toBe("requested");
     expect((await shy.api.getUser({ params: { ref: "shy" } })).counts.followers).toBe(0);
@@ -65,8 +68,10 @@ describe("social", () => {
 
   it("likes once, counts right and undoes", async () => {
     const track = await publishTrack(alice, "Likeable");
+
     await Promise.all([1, 2, 3].map(() => bob.api.like({ params: { id: track.id } })));
     const liked = await bob.api.getTrack({ params: { id: track.id } });
+
     expect(liked).toMatchObject({ counts: { likes: 1 }, viewer: { liked: true, reposted: false } });
     expect((await nobody().listLikers({ params: { id: track.id } })).items).toMatchObject([
       { handle: "bob" },
@@ -82,6 +87,7 @@ describe("social", () => {
       params,
       body: { text: "Nice <b>drop</b>", timestampMs: 1500 },
     });
+
     expect(first).toMatchObject({ timestampMs: 1500, parentId: null, canDelete: true });
     expect(first.html).toBe("<p>Nice &#60;b&#62;drop&#60;/b&#62;</p>");
     const reply = await alice.api.createComment({
@@ -92,6 +98,7 @@ describe("social", () => {
       params,
       body: { text: "Sure", parentId: reply.id },
     });
+
     expect(deeper.parentId).toBe(first.id);
     expect((await bob.api.listNotifications()).items[0]).toMatchObject({
       type: "reply",
@@ -106,6 +113,7 @@ describe("social", () => {
       (await nobody().listComments({ params, query: { sort: "timestamp" } })).items[0]?.id,
     ).toBe(first.id);
     const stranger = await server.join("stranger");
+
     expect(await failure(stranger.api.deleteComment({ params: { id: first.id } }))).toMatchObject({
       status: 403,
     });
@@ -117,9 +125,11 @@ describe("social", () => {
     const mia = await server.join("mia");
     const troll = await server.join("troll");
     const track = await publishTrack(mia, "Peaceful");
+
     await troll.api.follow({ params: { ref: "mia" } });
     expect((await mia.api.block({ params: { ref: "troll" } })).viewer?.blocking).toBe(true);
     expect((await mia.api.getUser({ params: { ref: "mia" } })).counts.followers).toBe(0);
+
     for (const attempt of [
       () => troll.api.follow({ params: { ref: "mia" } }),
       () => troll.api.like({ params: { id: track.id } }),
@@ -127,6 +137,7 @@ describe("social", () => {
     ]) {
       expect(await failure(attempt())).toMatchObject({ status: 403 });
     }
+
     expect((await troll.api.listLatestTracks()).items.some((t) => t.id === track.id)).toBe(false);
     expect((await mia.api.listBlocks()).items).toMatchObject([{ handle: "troll" }]);
     await mia.api.unblock({ params: { ref: "troll" } });
@@ -139,6 +150,7 @@ describe("moderation", () => {
     const boss = await server.join("boss");
     const bad = await server.join("bad");
     const track = await publishTrack(bad, "Stolen");
+
     await bob.api.createReport({
       body: { targetType: "track", targetId: track.id, reason: "copyright", details: "Mine" },
     });
@@ -147,6 +159,7 @@ describe("moderation", () => {
       `update accounts set role = 'admin' where user_id = '${boss.me.id}'`,
     );
     const [report] = (await boss.api.adminListReports()).items;
+
     expect(report).toMatchObject({
       reason: "copyright",
       track: { id: track.id },

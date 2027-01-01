@@ -19,6 +19,7 @@ export function textToHtml(text: string): string {
           ? `<a href="${escapeHtml(part)}" rel="nofollow noopener noreferrer" target="_blank">${escapeHtml(part.replace(/^https?:\/\//, ""))}</a>`
           : escapeHtml(part).replaceAll("\n", "<br>"),
       );
+
       return `<p>${html.join("")}</p>`;
     })
     .join("");
@@ -77,6 +78,7 @@ export function htmlToText(html: string): string {
     .slice(0, 100_000)
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/(p|div|li|blockquote|h[1-6])>/gi, "\n\n");
+
   return sanitizeHtml(withBreaks, { allowedTags: [], allowedAttributes: {} })
     .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, name: string) => ENTITIES[name] ?? "")
     .replace(/\n{3,}/g, "\n\n")
@@ -97,6 +99,7 @@ export function slugify(title: string): string {
 
 export function normalizeTag(tag: string): string | null {
   const clean = tag.trim().replace(/^#/, "").toLowerCase();
+
   return /^[\p{L}\p{N}_]{1,50}$/u.test(clean) ? clean : null;
 }
 
@@ -104,6 +107,7 @@ export function formatTime(ms: number): string {
   const seconds = Math.floor(ms / 1000);
   const [h, m, s] = [Math.floor(seconds / 3600), Math.floor((seconds % 3600) / 60), seconds % 60];
   const pad = (n: number) => String(n).padStart(2, "0");
+
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
 }
 
@@ -118,9 +122,13 @@ export function decodePath(path: string): string {
 
 /** An http(s) URL as a string, or null. */
 export function httpUrl(value: string | URL | null | undefined): string | null {
-  if (!value) return null;
+  if (!value) {
+    return null;
+  }
+
   try {
     const url = new URL(value);
+
     return url.protocol === "https:" || url.protocol === "http:" ? url.href.slice(0, 2000) : null;
   } catch {
     return null;

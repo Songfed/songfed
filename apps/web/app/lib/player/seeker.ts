@@ -32,9 +32,16 @@ export class Seeker {
   /** To call when the browser knows the length, or a new one. */
   tryAgain() {
     const { audio, target } = this;
-    if (target === null || audio.readyState < 1) return;
+
+    if (target === null || audio.readyState < 1) {
+      return;
+    }
+
     // Lengths from other servers are rounded, so the last second may not exist.
-    if (!(audio.duration + 1 < target)) return this.arrive(target);
+    if (!(audio.duration + 1 < target)) {
+      return this.arrive(target);
+    }
+
     audio.muted = true;
     audio.currentTime = Math.max(0, audio.duration - 1);
     clearTimeout(this.timer);

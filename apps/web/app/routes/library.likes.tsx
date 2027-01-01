@@ -13,6 +13,7 @@ export const loader = ({ request }: Route.LoaderArgs) =>
 
 export default function Section({ loaderData }: Route.ComponentProps) {
   const me = useOutletContext<Me>();
+
   return (
     <TrackGrid
       first={loaderData}

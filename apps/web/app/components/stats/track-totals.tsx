@@ -10,6 +10,7 @@ export function TrackTotals({ counts }: Pick<Statistics["tracks"][number]["track
     [t("stats.reposts"), counts.reposts],
     [t("stats.comments"), counts.comments],
   ] as const;
+
   return (
     <dl className="track-totals">
       {rows.map(([name, n]) => (

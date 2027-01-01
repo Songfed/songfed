@@ -15,6 +15,7 @@ export const loader = ({ request }: Route.LoaderArgs) =>
   load(request, async (a) => {
     const query = { limit: 50 };
     const [blocks, mutes] = await Promise.all([a.listBlocks({ query }), a.listMutes({ query })]);
+
     return { blocks, mutes };
   });
 export const meta: Route.MetaFunction = ({ matches }) =>
@@ -28,6 +29,7 @@ export default function PrivacySettings({ loaderData }: Route.ComponentProps) {
   const mutes = usePages(loaderData.mutes, (cursor) =>
     api.listMutes({ query: { cursor, limit: 50 } }),
   );
+
   return (
     <>
       <section>
@@ -79,7 +81,10 @@ function SetAside({
   label: string;
   undo: typeof api.unblock;
 }) {
-  if (!pages.items.length) return <p className="note">{none}</p>;
+  if (!pages.items.length) {
+    return <p className="note">{none}</p>;
+  }
+
   return (
     <>
       <ul className="blocks">

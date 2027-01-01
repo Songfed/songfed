@@ -79,6 +79,7 @@ export async function startMastodon(username = "mona") {
       publicKeyPem: publicKey.export({ type: "spki", format: "pem" }),
     },
   };
+
   objects.set("/outbox", {
     "@context": CONTEXT,
     id: `${actorId}/outbox`,
@@ -91,8 +92,10 @@ export async function startMastodon(username = "mona") {
   const fetchKey = async (keyId: string) => {
     const response = await fetch(keyId, { headers: { accept: "application/activity+json" } });
     const owner = (await response.json()) as { publicKey?: { publicKeyPem: string } };
+
     return owner.publicKey?.publicKeyPem;
   };
+
   async function isSigned(
     method: string,
     path: string,
@@ -100,12 +103,20 @@ export async function startMastodon(username = "mona") {
     body: string,
   ) {
     const header = headers.signature;
-    if (typeof header !== "string" || !header.includes("keyId=")) return false; // the newer standard: not understood
+
+    if (typeof header !== "string" || !header.includes("keyId=")) {
+      return false;
+    } // the newer standard: not understood
+
     const part = Object.fromEntries(
       [...header.matchAll(/(\w+)="([^"]*)"/g)].map((m) => [m[1], m[2] ?? ""]),
     ) as Record<string, string>;
     const digest = `SHA-256=${createHash("sha256").update(body).digest("base64")}`;
-    if (headers.digest !== digest) return false;
+
+    if (headers.digest !== digest) {
+      return false;
+    }
+
     const text = (part.headers ?? "date")
       .split(" ")
       .map((name) =>
@@ -117,8 +128,13 @@ export async function startMastodon(username = "mona") {
     // Like Mastodon, it keeps the keys of people it has met.
     const keyId = part.keyId ?? "";
     const pem = keys.get(keyId) ?? (await fetchKey(keyId));
-    if (!pem) return false;
+
+    if (!pem) {
+      return false;
+    }
+
     keys.set(keyId, pem);
+
     return createVerify("sha256")
       .update(text)
       .verify(pem, part.signature ?? "", "base64");
@@ -127,7 +143,11 @@ export async function startMastodon(username = "mona") {
   const server = createServer(async (request, response) => {
     const url = new URL(request.url ?? "/", origin);
     const chunks: Buffer[] = [];
-    for await (const chunk of request) chunks.push(chunk as Buffer);
+
+    for await (const chunk of request) {
+      chunks.push(chunk as Buffer);
+    }
+
     const body = Buffer.concat(chunks).toString();
     const send = (
       status: number,
@@ -137,20 +157,36 @@ export async function startMastodon(username = "mona") {
       response.writeHead(status, { "content-type": type });
       response.end(json === undefined ? "" : JSON.stringify(json));
     };
-    if (gone.has(url.pathname)) return send(410);
+
+    if (gone.has(url.pathname)) {
+      return send(410);
+    }
+
     const goodAnswers = failing.get(url.pathname);
-    if (goodAnswers === 0) return send(500);
-    if (goodAnswers) failing.set(url.pathname, goodAnswers - 1);
+
+    if (goodAnswers === 0) {
+      return send(500);
+    }
+
+    if (goodAnswers) {
+      failing.set(url.pathname, goodAnswers - 1);
+    }
+
     if (request.method === "POST") {
       if (!(await isSigned("POST", url.pathname, request.headers, body))) {
         rejected.push(url.pathname);
+
         return send(401, { error: "Request not signed" });
       }
+
       const activity = JSON.parse(body) as Json;
+
       received.push(activity);
       paths.set(activity, url.pathname);
+
       return send(202);
     }
+
     if (url.pathname === "/.well-known/webfinger") {
       return send(
         200,
@@ -162,10 +198,16 @@ export async function startMastodon(username = "mona") {
         "application/jrd+json",
       );
     }
-    if (url.pathname === `/users/${username}`) return send(200, actor);
+
+    if (url.pathname === `/users/${username}`) {
+      return send(200, actor);
+    }
+
     const object = objects.get(url.pathname.replace(`/users/${username}/outbox`, "/outbox"));
+
     return object ? send(200, object) : send(404);
   });
+
   await new Promise<void>((resolve) => server.listen(port, "localhost", resolve));
 
   /** Signs like Mastodon and posts to an inbox. `overrides` can break the request on purpose. */
@@ -186,6 +228,7 @@ export async function startMastodon(username = "mona") {
       "content-type: application/activity+json",
     ].join("\n");
     const signature = createSign("sha256").update(text).sign(privateKey, "base64");
+
     return fetch(inbox, {
       method: "POST",
       body: overrides.body ?? body,
@@ -201,6 +244,7 @@ export async function startMastodon(username = "mona") {
   let serial = 0;
   const note = (fields: Json): Json => {
     const id = `${actorId}/statuses/${1000 + ++serial}`;
+
     return {
       id,
       type: "Note",
@@ -227,6 +271,7 @@ export async function startMastodon(username = "mona") {
     cc: object.cc,
     object,
   });
+
   return {
     origin,
     host,

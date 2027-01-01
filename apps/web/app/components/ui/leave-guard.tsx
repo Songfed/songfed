@@ -22,14 +22,20 @@ export function LeaveGuard({
       currentLocation.pathname !== nextLocation.pathname && leaving(),
   );
   const check = useRef(leaving);
+
   check.current = leaving;
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
-      if (check.current()) e.preventDefault();
+      if (check.current()) {
+        e.preventDefault();
+      }
     };
+
     addEventListener("beforeunload", warn);
+
     return () => removeEventListener("beforeunload", warn);
   }, []);
+
   return (
     <Confirm
       open={blocker.state === "blocked"}

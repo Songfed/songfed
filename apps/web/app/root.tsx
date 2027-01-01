@@ -50,12 +50,16 @@ export async function loader({ request }: Route.LoaderArgs): Promise<RootData> {
     embed
       ? null
       : api.getMe().catch((err: unknown) => {
-          if (err instanceof ApiError && err.status === 401) return null;
+          if (err instanceof ApiError && err.status === 401) {
+            return null;
+          }
+
           throw err;
         }),
   ]).catch((err: unknown) => {
     throw err instanceof ApiError ? new Response(err.message, { status: 503 }) : err;
   });
+
   return {
     instance,
     me,
@@ -75,6 +79,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const [{ theme, hasPlayer }] = useState({ theme: root?.theme, hasPlayer: root?.hasPlayer });
   const language = useLanguage();
   const embed = isEmbed(useLocation().pathname);
+
   return (
     <html
       lang={language}
@@ -104,7 +109,11 @@ export function Layout({ children }: { children: ReactNode }) {
 
 export default function App() {
   const language = useLanguage();
-  if (isEmbed(useLocation().pathname)) return <Outlet />;
+
+  if (isEmbed(useLocation().pathname)) {
+    return <Outlet />;
+  }
+
   // A new key draws everything again, so that no text stays in the old language.
   return (
     <Shell key={language}>
@@ -115,13 +124,20 @@ export default function App() {
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const root = useRouteLoaderData<RootData>("root");
-  if (root && isOffline(error))
+
+  if (root && isOffline(error)) {
     return (
       <Shell>
         <Offline />
       </Shell>
     );
-  if (import.meta.env.DEV && error instanceof Error) console.error(error);
+  }
+
+  if (import.meta.env.DEV && error instanceof Error) {
+    console.error(error);
+  }
+
   const page = <ErrorPage status={isRouteErrorResponse(error) ? error.status : 500} />;
+
   return root ? <Shell>{page}</Shell> : <main id="main">{page}</main>;
 }

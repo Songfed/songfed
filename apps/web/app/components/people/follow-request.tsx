@@ -11,6 +11,7 @@ export function FollowRequest({ user }: { user: User }) {
   const [state, setState] = useState<"open" | "busy" | "accepted" | "declined">("open");
   const answer = async (yes: boolean) => {
     setState("busy");
+
     try {
       await (yes ? api.acceptFollowRequest : api.rejectFollowRequest)({
         params: { ref: user.handle },
@@ -21,6 +22,7 @@ export function FollowRequest({ user }: { user: User }) {
       setState("open");
     }
   };
+
   return (
     <li>
       <Avatar user={user} size={40} link />

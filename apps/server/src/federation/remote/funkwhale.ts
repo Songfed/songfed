@@ -19,29 +19,56 @@ export async function receiveFromFunkwhale(app: App, request: Request): Promise<
     .clone()
     .json()
     .catch(() => null);
-  if (activity?.type !== "Accept" && activity?.type !== "Delete") return false;
-  if (typeof activity.actor !== "string" || activity.actor.includes("\0")) return false;
+
+  if (activity?.type !== "Accept" && activity?.type !== "Delete") {
+    return false;
+  }
+
+  if (typeof activity.actor !== "string" || activity.actor.includes("\0")) {
+    return false;
+  }
+
   const [actor] = await app.db.select().from(users).where(eq(users.apId, activity.actor));
-  if (!actor?.domain || actor.suspendedAt || actor.deletedAt) return false;
+
+  if (!actor?.domain || actor.suspendedAt || actor.deletedAt) {
+    return false;
+  }
+
   const ctx = createContext(app);
   const { documentLoader, contextLoader } = ctx;
   const key = await verifyRequest(request, { documentLoader, contextLoader });
-  if (key?.ownerId?.href !== actor.apId) return false;
+
+  if (key?.ownerId?.href !== actor.apId) {
+    return false;
+  }
 
   if (activity.type === "Accept") {
     const follower = httpUrl(activity.object?.actor);
     const parsed = follower ? ctx.parseUri(new URL(follower)) : null;
-    if (parsed?.type !== "actor" || !isUuid(parsed.identifier)) return false;
+
+    if (parsed?.type !== "actor" || !isUuid(parsed.identifier)) {
+      return false;
+    }
+
     const mine = and(eq(follows.followerId, parsed.identifier), eq(follows.followeeId, actor.id));
     const [follow] = await app.db.update(follows).set({ accepted: true }).where(mine).returning();
-    if (follow) await queueBackfill(app, actor);
+
+    if (follow) {
+      await queueBackfill(app, actor);
+    }
+
     return follow !== undefined;
   }
+
   const ids = [activity.object?.id].flat().slice(0, 100);
   const known = await app.db
     .select(trackColumns)
     .from(tracks)
     .where(and(inArray(tracks.apId, ids.filter(httpUrl)), eq(tracks.userId, actor.id)));
-  for (const track of known) await removeTrack(app, track);
+
+  for (const track of known) {
+    await removeTrack(app, track);
+  }
+
   return true;
 }

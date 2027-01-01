@@ -4,8 +4,14 @@ import { t } from "~/lib/i18n";
 import { player, usePlayer } from "~/lib/player/store";
 
 function VolumeIcon({ level }: { level: number }) {
-  if (level === 0) return <SpeakerX weight="fill" />;
-  if (level < 0.5) return <SpeakerLow weight="fill" />;
+  if (level === 0) {
+    return <SpeakerX weight="fill" />;
+  }
+
+  if (level < 0.5) {
+    return <SpeakerLow weight="fill" />;
+  }
+
   return <SpeakerHigh weight="fill" />;
 }
 
@@ -13,6 +19,7 @@ export function Volume() {
   const volume = usePlayer((s) => s.volume);
   const muted = usePlayer((s) => s.muted);
   const level = muted ? 0 : volume;
+
   return (
     <div className="volume wide-only" style={{ ["--p" as string]: `${level * 100}%` }}>
       <button

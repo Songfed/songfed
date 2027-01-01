@@ -36,6 +36,7 @@ let stopping = false;
 const inUse = (port: number) =>
   new Promise<boolean>((resolve) => {
     const socket = createConnection({ port, host: "127.0.0.1" });
+
     socket.once("connect", () => {
       socket.destroy();
       resolve(true);
@@ -57,10 +58,15 @@ function keep(
     stdio: ["ignore", "inherit", "inherit"],
     detached: true, // its own process group, so that npm and pnpm can't leave their programs behind
   });
+
   children.add(child);
   child.on("exit", (code) => {
     children.delete(child);
-    if (stopping) return;
+
+    if (stopping) {
+      return;
+    }
+
     say(`${name} stopped (${code}). Starting it again`);
     setTimeout(() => !stopping && keep(name, command, args, cwd, env), 1500);
   });
@@ -73,6 +79,7 @@ function build(name: string, command: string, args: string[], cwd: string) {
     encoding: "utf8",
     env: { ...process.env, NODE_ENV: "production" },
   });
+
   if (result.status !== 0) {
     console.error(result.stdout, result.stderr);
     throw new Error(`Could not build ${name}`);
@@ -91,8 +98,12 @@ for (const port of Object.values(PORTS)) {
 }
 
 mkdirSync(data, { recursive: true });
+
 // These packages don't always mark their programs as executable.
-for (const { path } of [ffmpeg, ffprobe]) chmodSync(path, 0o755);
+for (const { path } of [ffmpeg, ffprobe]) {
+  chmodSync(path, 0o755);
+}
+
 const seeded = `${data}/seeded`;
 const databaseDir = `${data}/postgres-18`;
 const database = new EmbeddedPostgres({
@@ -108,31 +119,47 @@ const database = new EmbeddedPostgres({
 
 function signalGroup(child: ChildProcess, signal: NodeJS.Signals) {
   try {
-    if (child.pid) process.kill(-child.pid, signal);
+    if (child.pid) {
+      process.kill(-child.pid, signal);
+    }
   } catch {
     // It is gone already.
   }
 }
 
 async function stop(code: number) {
-  if (stopping) return;
+  if (stopping) {
+    return;
+  }
+
   stopping = true;
   say("Stopping");
   const running = [...children];
-  for (const child of running) signalGroup(child, "SIGTERM");
+
+  for (const child of running) {
+    signalGroup(child, "SIGTERM");
+  }
+
   await Promise.race([
     Promise.all(
       running.map(
         (child) =>
           new Promise<void>((resolve) => {
-            if (child.exitCode !== null) resolve();
-            else child.once("exit", () => resolve());
+            if (child.exitCode !== null) {
+              resolve();
+            } else {
+              child.once("exit", () => resolve());
+            }
           }),
       ),
     ),
     new Promise((resolve) => setTimeout(resolve, 15_000)),
   ]);
-  for (const child of children) signalGroup(child, "SIGKILL");
+
+  for (const child of children) {
+    signalGroup(child, "SIGKILL");
+  }
+
   await database.stop().catch(() => {});
   process.exit(code);
 }
@@ -141,19 +168,28 @@ process.on("SIGTERM", () => void stop(0));
 
 try {
   say("Starting the database");
-  if (!existsSync(`${databaseDir}/PG_VERSION`)) await database.initialise();
+
+  if (!existsSync(`${databaseDir}/PG_VERSION`)) {
+    await database.initialise();
+  }
+
   await database.start();
+
   for (const name of ["main", "second"]) {
     // Without the marker the first run was cut short, so begin again with empty servers.
     if (!existsSync(seeded)) {
       await database.dropDatabase(name).catch(() => {});
       rmSync(`${data}/media-${name}`, { recursive: true, force: true });
     }
+
     await database.createDatabase(name).catch(() => {});
   }
 
   const hasWeb = existsSync(`${root}apps/web/package.json`);
-  if (hasWeb) build("the web app", "pnpm", ["--filter", "@app/web", "build"], root);
+
+  if (hasWeb) {
+    build("the web app", "pnpm", ["--filter", "@app/web", "build"], root);
+  }
 
   for (const [name, origin, port, webPort] of [
     ["main", MAIN, PORTS.main, PORTS.mainWeb],
@@ -173,6 +209,7 @@ try {
       FFMPEG_PATH: process.env.FFMPEG_PATH ?? ffmpeg.path,
       FFPROBE_PATH: process.env.FFPROBE_PATH ?? ffprobe.path,
     });
+
     if (hasWeb) {
       keep(`the ${name} web app`, "pnpm", ["--filter", "@app/web", "start"], root, {
         NODE_ENV: "production",
@@ -182,7 +219,9 @@ try {
       });
     }
   }
+
   await Promise.all([answers(`${MAIN}/readyz`), answers(`${SECOND}/readyz`)]);
+
   if (!existsSync(seeded)) {
     await seed(MAIN, SECOND, say);
     const admin = spawnSync(process.execPath, ["src/cli.ts", "set-role", "demo", "admin"], {
@@ -195,10 +234,17 @@ try {
         STORAGE_DIR: `${data}/media-main`,
       },
     });
-    if (admin.status !== 0) throw new Error(`Could not make demo an admin: ${admin.stderr}`);
+
+    if (admin.status !== 0) {
+      throw new Error(`Could not make demo an admin: ${admin.stderr}`);
+    }
+
     writeFileSync(seeded, new Date().toISOString());
   }
-  if (hasWeb) await Promise.all([answers(MAIN), answers(SECOND)]);
+
+  if (hasWeb) {
+    await Promise.all([answers(MAIN), answers(SECOND)]);
+  }
 
   console.log(`
   ${brand.name} is running.

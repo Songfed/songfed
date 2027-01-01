@@ -7,8 +7,13 @@ type Ids = ReadonlySet<string>;
 
 const withId = (ids: Ids, id: string, included: boolean): Ids => {
   const next = new Set(ids);
-  if (included) next.add(id);
-  else next.delete(id);
+
+  if (included) {
+    next.add(id);
+  } else {
+    next.delete(id);
+  }
+
   return next;
 };
 
@@ -25,32 +30,45 @@ export function usePlaylistsForTrack(track: Track) {
   const [waiting, setWaiting] = useState<Ids>(new Set());
 
   useEffect(() => {
-    if (!me) return;
+    if (!me) {
+      return;
+    }
+
     let live = true;
+
     Promise.all([
       api.listUserPlaylists({ params: { ref: me.handle }, query: { limit: 50 } }),
       api.listPlaylistsWithTrack({ params: { id: track.id } }),
     ]).then(
       ([mine, { playlistIds }]) => {
-        if (!live) return;
+        if (!live) {
+          return;
+        }
+
         setBefore(new Set(playlistIds));
         setHolding(new Set(playlistIds));
         setPlaylists(mine.items);
       },
       (err: Error) => live && setError(err.message),
     );
+
     return () => {
       live = false;
     };
   }, [me, track.id]);
 
   const change = async ({ id }: Playlist, include: boolean) => {
-    if (waiting.has(id)) return;
+    if (waiting.has(id)) {
+      return;
+    }
+
     setWaiting((ids) => withId(ids, id, true));
     setHolding((ids) => withId(ids, id, include));
     setError(undefined);
+
     try {
       const call = include ? api.addPlaylistTrack : api.removePlaylistTrack;
+
       await call({ params: { id, trackId: track.id } });
     } catch (err) {
       setHolding((ids) => withId(ids, id, !include));

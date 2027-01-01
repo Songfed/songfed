@@ -12,6 +12,7 @@ describe("the columns of the plays chart", () => {
   it("are days, and whole weeks for a year", () => {
     expect(columnsOf({ days: days(90), since: "2026-01-01" })).toHaveLength(90);
     const weeks = columnsOf({ days: days(364), since: "2026-01-01" });
+
     expect(weeks).toHaveLength(52);
     expect(weeks.every(({ plays }) => plays === 7)).toBe(true);
     expect(weeks[0]).toMatchObject({ from: "2026-01-01", to: "2026-01-07" });
@@ -19,9 +20,11 @@ describe("the columns of the plays chart", () => {
 
   it("are unknown only before the server began to count", () => {
     const columns = columnsOf({ days: days(3), since: "2026-01-02" });
+
     expect(columns.map(({ unknown }) => unknown)).toEqual([true, false, false]);
     expect(columns.map(({ open }) => open)).toEqual([false, false, true]);
     const weeks = columnsOf({ days: days(364), since: "2026-01-10" });
+
     expect(weeks.slice(0, 3).map(({ from, unknown }) => [from, unknown])).toEqual([
       ["2026-01-01", true],
       ["2026-01-10", false],
@@ -38,6 +41,7 @@ describe("the columns of the plays chart", () => {
   it("have at most seven dates, always with the last", () => {
     for (const count of [7, 30, 52, 90]) {
       const labels = labelled(count);
+
       expect(labels.length).toBeLessThanOrEqual(7);
       expect(labels.at(-1)).toBe(count - 1);
     }

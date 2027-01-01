@@ -15,6 +15,7 @@ export function PasswordForm() {
     form.reset();
     toast(t("settings.password.changed"));
   });
+
   return (
     <form className="stack" onSubmit={onSubmit}>
       <CurrentPassword name="currentPassword" error={fields.currentPassword} />

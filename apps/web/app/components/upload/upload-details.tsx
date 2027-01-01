@@ -37,6 +37,7 @@ export function UploadDetails({
   const published = useRef(false);
   // The texts differ once the file has arrived, because then there is a track to keep or delete.
   const stage = job.track ? "uploaded" : "uploading";
+
   return (
     <>
       <h1 className="page-title">{t("upload.details")}</h1>
@@ -49,6 +50,7 @@ export function UploadDetails({
         onSave={async (details, artwork) => {
           const track = await finished(job);
           const saved = await saveTrack(track.id, details, artwork);
+
           published.current = true;
           await navigate(saved.path, { state: { published: true } });
         }}

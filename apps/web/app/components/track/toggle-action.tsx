@@ -33,6 +33,7 @@ export function ToggleAction({
     kind === "like"
       ? t("track.likeCount", { likes: total })
       : t("track.repostCount", { reposts: total });
+
   return (
     <button
       type="button"

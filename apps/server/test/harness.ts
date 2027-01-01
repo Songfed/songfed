@@ -20,12 +20,14 @@ import { createApp, type Running } from "../src/create-app.ts";
 import { createServer } from "../src/http/server.ts";
 
 const run = promisify(execFile);
+
 export const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const freePort = () =>
   new Promise<number>((resolve) => {
     const server = createNetServer().listen(0, "127.0.0.1", () => {
       const { port } = server.address() as { port: number };
+
       server.close(() => resolve(port));
     });
   });
@@ -52,21 +54,27 @@ export function browser(origin: string) {
         ...init,
         headers: { ...(init?.headers as object), origin, ...(cookie ? { cookie } : {}) },
       });
+
       for (const set of response.headers.getSetCookie()) {
         const [pair = ""] = set.split(";");
+
         cookie = /max-age=0/i.test(set) ? "" : pair;
       }
+
       return response;
     },
   });
+
   return { api, cookie: () => cookie };
 }
 
 export async function startInstance(env: Record<string, string> = {}): Promise<Instance> {
   const admin = postgres(inject("databaseUrl"), { max: 1, onnotice: () => {} });
   const name = `test_${randomBytes(6).toString("hex")}`;
+
   await admin.unsafe(`create database ${name}`);
   const url = new URL(inject("databaseUrl"));
+
   url.pathname = `/${name}`;
   const port = await freePort();
   const dir = await mkdtemp(join(tmpdir(), "test-media-"));
@@ -86,13 +94,18 @@ export async function startInstance(env: Record<string, string> = {}): Promise<I
     ...env,
   });
   const running = await createApp(config, pino({ level: config.LOG_LEVEL }));
+
   running.startWorkers();
   const server = serve({
     fetch: createServer(running.app).fetch,
     port,
     hostname: "localhost",
   }) as Server;
-  if (!server.listening) await once(server, "listening");
+
+  if (!server.listening) {
+    await once(server, "listening");
+  }
+
   return {
     running,
     origin: config.origin,
@@ -102,6 +115,7 @@ export async function startInstance(env: Record<string, string> = {}): Promise<I
       const me = await api.register({
         body: { username, email: extra.email ?? `${username}@example.com`, password: PASSWORD },
       });
+
       return { api, me, cookie };
     },
     anonymous: () => browser(config.origin).api,
@@ -126,15 +140,21 @@ export async function until<T>(
 ): Promise<T> {
   const end = Date.now() + timeoutMs;
   let last: unknown;
+
   while (Date.now() < end) {
     try {
       const value = await ask();
-      if (value) return value;
+
+      if (value) {
+        return value;
+      }
     } catch (error) {
       last = error;
     }
+
     await sleep(100);
   }
+
   throw new Error(`Timed out waiting for ${what}${last ? `: ${last}` : ""}`);
 }
 
@@ -142,6 +162,7 @@ export async function until<T>(
 export async function makeAudio(format: string, { seconds = 3, title = "" } = {}): Promise<File> {
   const dir = await mkdtemp(join(tmpdir(), "test-audio-"));
   const path = join(dir, `tone.${format}`);
+
   await run(process.env.FFMPEG_PATH ?? "ffmpeg", [
     "-v",
     "error",
@@ -158,11 +179,14 @@ export async function makeAudio(format: string, { seconds = 3, title = "" } = {}
   const file = new File([await readFile(path)], `tone.${format}`, {
     type: "application/octet-stream",
   });
+
   await rm(dir, { recursive: true });
+
   return file;
 }
 
 let sample: File | undefined;
+
 export async function publishTrack(
   person: Person,
   title: string,
@@ -170,15 +194,22 @@ export async function publishTrack(
 ): Promise<Track> {
   sample ??= await makeAudio("mp3");
   const { id } = await person.api.uploadTrack({ query: { filename: "tone.mp3" }, file: sample });
+
   await person.api.updateTrack({
     params: { id },
     body: { title, slug: undefined, visibility: "public", ...extra },
   });
+
   return until(`${title} to be ready`, async () => {
     const track = await person.api.getTrack({ params: { id } });
-    if (track.state === "failed") throw new Error("processing failed");
+
+    if (track.state === "failed") {
+      throw new Error("processing failed");
+    }
+
     // The publish date is saved just after the track becomes ready.
     const settled = track.publishedAt !== null || track.visibility === "private";
+
     return track.state === "ready" && settled && track;
   });
 }
@@ -193,8 +224,10 @@ export async function failure(promise: Promise<unknown>) {
       message: string;
       fields: Record<string, string>;
     };
+
     return { status, code, message, fields };
   }
+
   throw new Error("Expected the request to fail");
 }
 

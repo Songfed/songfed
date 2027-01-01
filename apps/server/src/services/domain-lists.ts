@@ -13,6 +13,7 @@ import { withParents } from "./domain-blocks.ts";
 /** Blocked servers, in the format of Mastodon's own export. */
 export async function exportDomainBlocks(app: App) {
   const rows = await app.db.select().from(domainBlocks).orderBy(domainBlocks.domain);
+
   return {
     csv: toCsv([
       ["#domain", "#severity", "#reject_media", "#reject_reports", "#public_comment", "#obfuscate"],
@@ -28,24 +29,35 @@ export async function exportDomainBlocks(app: App) {
 export async function importDomainBlocks(app: App, csv: string) {
   const rows = readColumns(csv, ["domain", "severity", "public_comment"]);
   const wanted = new Map<string, string>();
+
   for (const row of rows) {
     const domain = domainToASCII(row.domain.toLowerCase());
     const blocks = row.severity === "" || row.severity.toLowerCase() === "suspend";
-    if (blocks && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(domain) && domain !== app.config.domain)
+
+    if (blocks && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(domain) && domain !== app.config.domain) {
       wanted.set(domain, row.public_comment.slice(0, 500));
+    }
   }
-  if (rows.length === 0) throw invalidField("csv", t("errors.noServers"));
+
+  if (rows.length === 0) {
+    throw invalidField("csv", t("errors.noServers"));
+  }
+
   let added = 0;
   const all = [...wanted].map(([domain, reason]) => ({ domain, reason }));
+
   for (let i = 0; i < all.length; i += 1000) {
     const saved = await app.db
       .insert(domainBlocks)
       .values(all.slice(i, i + 1000))
       .onConflictDoNothing()
       .returning({ domain: domainBlocks.domain });
+
     added += saved.length;
   }
+
   await hidePeopleOf(app, new Set(wanted.keys()));
+
   return { added, known: wanted.size - added, skipped: rows.length - wanted.size };
 }
 
@@ -60,6 +72,7 @@ async function hidePeopleOf(app: App, blocked: Set<string>) {
   const names = [...new Set(known.flatMap((row) => [row.domain ?? "", row.host]))].filter(
     isBlocked,
   );
+
   for (let i = 0; i < names.length; i += 1000) {
     const some = names.slice(i, i + 1000);
     const hidden = await app.db
@@ -72,6 +85,7 @@ async function hidePeopleOf(app: App, blocked: Set<string>) {
         ),
       )
       .returning({ id: users.id });
+
     await deliver.rejectFollowers(
       app,
       hidden.map((user) => user.id),

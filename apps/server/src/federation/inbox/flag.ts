@@ -12,9 +12,17 @@ type Target = { user: UserRow | null; trackId: string | null; commentId: string 
 /** A report from another server. It names the person, and often the track or comment too. */
 export async function onFlag(app: App, ctx: Ctx, flag: Flag) {
   const reporter = await sender(app, ctx, flag);
-  if (!reporter) return;
+
+  if (!reporter) {
+    return;
+  }
+
   const { user, trackId, commentId } = await findTarget(app, ctx, flag.objectIds);
-  if (!user) return;
+
+  if (!user) {
+    return;
+  }
+
   await app.db.insert(reports).values({
     reporterId: reporter.id,
     targetUserId: user.id,
@@ -27,17 +35,22 @@ export async function onFlag(app: App, ctx: Ctx, flag: Flag) {
 }
 
 function targetType(trackId: string | null, commentId: string | null) {
-  if (trackId) return "track";
+  if (trackId) {
+    return "track";
+  }
+
   return commentId ? "comment" : "user";
 }
 
 /** The first person, track and comment of ours among the reported addresses. */
 async function findTarget(app: App, ctx: Ctx, ids: URL[]): Promise<Target> {
   const target: Target = { user: null, trackId: null, commentId: null };
+
   for (const id of ids) {
     target.user ??= await localUser(app, ctx, id);
 
     const track = await knownTrack(app, ctx, id);
+
     if (track && !track.apId) {
       target.trackId ??= track.id;
       target.user ??=
@@ -45,15 +58,21 @@ async function findTarget(app: App, ctx: Ctx, ids: URL[]): Promise<Target> {
     }
 
     const parsed = ctx.parseUri(id);
+
     if (parsed?.type === "object" && parsed.class === Note && isUuid(parsed.values.id)) {
       const [row] = await app.db
         .select({ id: comments.id, user: users })
         .from(comments)
         .innerJoin(users, eq(users.id, comments.userId))
         .where(eq(comments.id, parsed.values.id));
-      if (row) target.commentId ??= row.id;
+
+      if (row) {
+        target.commentId ??= row.id;
+      }
+
       target.user ??= row?.user ?? null;
     }
   }
+
   return target;
 }

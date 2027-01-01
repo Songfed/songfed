@@ -65,6 +65,7 @@ export function reset() {
   const comments = seedComments(tracks);
   const by = (n: string) => users.find((u) => u.username === n)!;
   const [mara, listener, ada] = [by("mara"), by("listener"), by("ada")];
+
   db = {
     users,
     tracks,
@@ -131,9 +132,15 @@ export function reset() {
 /** The entry for a key, made first when there is none. */
 export function getOrMake<K, V>(map: Map<K, V>, key: K, make: () => V): V {
   const found = map.get(key);
-  if (found) return found;
+
+  if (found) {
+    return found;
+  }
+
   const made = make();
+
   map.set(key, made);
+
   return made;
 }
 
@@ -146,7 +153,11 @@ export const findUser = (ref: string) => {
       x.handle === ref.toLowerCase().replace(/^@/, "") ||
       `${x.username}@${HOST}` === ref,
   );
-  if (!u) throw missing("That account");
+
+  if (!u) {
+    throw missing("That account");
+  }
+
   return u;
 };
 

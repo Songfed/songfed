@@ -17,6 +17,7 @@ import type { Route } from "./+types/home";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const signedIn = /session=/.test(request.headers.get("cookie") ?? "");
+
   return load(request, async (api) => {
     const [trending, latest, local, tags, people, history] = await Promise.all([
       api.listTrendingTracks({ query: { limit: 12 } }),
@@ -30,6 +31,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     const byTag = await Promise.all(
       top.map((tag) => api.listTrendingTracks({ query: { tag, limit: 12, days: 90 } })),
     );
+
     return {
       trending: trending.items,
       latest: latest.items,
@@ -65,6 +67,7 @@ export default function Home({ loaderData: d }: Route.ComponentProps) {
       source: `tag:${s.tag}`,
     })),
   ];
+
   return (
     <>
       {!me && <Welcome lead={lead} list={d.trending} />}

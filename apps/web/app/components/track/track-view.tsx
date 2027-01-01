@@ -31,6 +31,7 @@ export interface TrackPageData {
 
 export function TrackView({ data }: { data: TrackPageData }) {
   const { track, artist, related } = data;
+
   useProcessing(track);
   /** The moment picked on the waveform, for the next comment. */
   const [pickedAt, setPickedAt] = useState<number | null>(null);
@@ -42,6 +43,7 @@ export function TrackView({ data }: { data: TrackPageData }) {
     () => [track, ...related.filter((t) => t.id !== track.id)],
     [track, related],
   );
+
   useTimeLink(track, list);
   const timed = useMemo(
     () => [...data.timed, ...added].filter((c) => !removed.has(c.id)),

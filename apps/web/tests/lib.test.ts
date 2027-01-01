@@ -42,14 +42,18 @@ describe("format", () => {
       "1.5 GB",
     ]);
     const now = Date.parse("2026-01-10T12:00:00Z");
+
     expect(ago("2026-01-10T11:59:40Z", now)).toBe("just now");
     expect(ago("2026-01-10T07:00:00Z", now)).toBe("5 hours ago");
     expect(ago("2026-01-09T11:00:00Z", now)).toBe("yesterday");
   });
   it("only links to web addresses", () => {
     expect(safeUrl("https://a.example/x")).toBe("https://a.example/x");
-    for (const bad of ["javascript:alert(1)", "data:text/html,x", "nope", "", null])
+
+    for (const bad of ["javascript:alert(1)", "data:text/html,x", "nope", "", null]) {
       expect(safeUrl(bad)).toBeNull();
+    }
+
     expect(licenseUrl("cc-by-nc-sa")).toBe("https://creativecommons.org/licenses/by-nc-sa/4.0/");
     expect(licenseUrl("all-rights-reserved")).toBeNull();
   });
@@ -73,6 +77,7 @@ describe("resample", () => {
 describe("safeNext", () => {
   it("never leaves this site", () => {
     expect(safeNext("/@mara?x=1")).toBe("/@mara?x=1");
+
     for (const bad of [
       "https://evil.example",
       "//evil.example",
@@ -82,8 +87,9 @@ describe("safeNext", () => {
       "javascript:alert(1)",
       "",
       null,
-    ])
+    ]) {
       expect(safeNext(bad)).toBe("/feed");
+    }
   });
 });
 
@@ -99,10 +105,13 @@ describe("looksRemote", () => {
       "a@b.example",
       "@a@localhost.test:3000",
       "https://b.example/x",
-    ])
+    ]) {
       expect(looksRemote(q), q).toBe(true);
-    for (const q of ["dub", "@a", "https://", "https://[", "a b@c.example d"])
+    }
+
+    for (const q of ["dub", "@a", "https://", "https://[", "a b@c.example d"]) {
       expect(looksRemote(q), q).toBe(false);
+    }
   });
 });
 
@@ -113,7 +122,9 @@ describe("api client", () => {
       async (_url: string, _init: RequestInit) =>
         new Response(body === undefined ? null : JSON.stringify(body), { status }),
     );
+
     vi.stubGlobal("fetch", f);
+
     return f;
   };
 
@@ -125,9 +136,11 @@ describe("api client", () => {
   });
   it("sends JSON bodies and raw files", async () => {
     const f = answer(200, { ok: true });
+
     await api.createComment({ params: { id: "t1" }, body: { text: "hi" } } as never);
     expect(f.mock.calls[0]![1]).toMatchObject({ method: "POST", body: '{"text":"hi"}' });
     const file = new Blob(["x"], { type: "image/png" });
+
     await api.setAvatar({ file });
     expect(f.mock.calls[1]![1].body).toBe(file);
     expect((f.mock.calls[1]![1].headers as Record<string, string>)["content-type"]).toBe(
@@ -167,7 +180,9 @@ describe("linkedSecond", () => {
   it("reads links to a moment and nothing else", () => {
     expect(linkedSecond("#t=72")).toBe(72);
     expect(linkedSecond("#t=0")).toBe(0);
-    for (const hash of ["", "#comments", "#t=", "#t=-4", "#t=1:12", "#t=9999999"])
+
+    for (const hash of ["", "#comments", "#t=", "#t=-4", "#t=1:12", "#t=9999999"]) {
       expect(linkedSecond(hash)).toBeNull();
+    }
   });
 });

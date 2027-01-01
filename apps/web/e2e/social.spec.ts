@@ -7,6 +7,7 @@ test("a like shows everywhere and survives a reload", async ({ page, signIn }) =
     .locator(".track-info, main")
     .getByRole("button", { name: /^Like, / })
     .first();
+
   await expect(like).toHaveAttribute("aria-pressed", "false");
   await like.click();
   await expect(like).toHaveAttribute("aria-pressed", "true");
@@ -29,6 +30,7 @@ test("a like that fails is taken back", async ({ page, signIn, mock }) => {
     .locator("main")
     .getByRole("button", { name: /^Like, / })
     .first();
+
   await like.click();
   await expect(page.locator(".toast")).toContainText("Something went wrong");
   await expect(like).toHaveAttribute("aria-pressed", "false");
@@ -61,6 +63,7 @@ test("follow and unfollow", async ({ page, signIn }) => {
     .locator("main")
     .getByRole("button", { name: /^Follow(ing| requested)/ })
     .first();
+
   await expect(following).toBeVisible();
   await following.click();
   await expect(
@@ -76,11 +79,13 @@ test("comment on a moment, reply, delete", async ({ page, signIn }) => {
   await open(page, "/@mara/stairwell-hymn");
   const wave = page.locator(".hero .wave-hit");
   const box = (await wave.boundingBox())!;
+
   await wave.click({ position: { x: box.width / 4, y: 40 } });
   await expect.poll(() => position(page)).toBeGreaterThan(30);
   await page.getByLabel("Write a comment").fill("Right <b>here</b>");
   await page.getByRole("button", { name: "Comment", exact: true }).click();
   const mine = page.locator(".comment", { hasText: "Right <b>here</b>" });
+
   await expect(mine).toBeVisible();
   await expect(mine.getByRole("button", { name: /Play from 0:3/ })).toBeVisible();
   await mine.getByRole("button", { name: /^Reply to/ }).click();
@@ -100,6 +105,7 @@ test("playlists: create from a track, arrange, edit, delete", async ({ page, sig
   await page.locator("main").getByRole("button", { name: "More" }).first().click();
   await page.getByRole("menuitem", { name: "Add to playlist" }).click();
   const dialog = page.getByRole("dialog", { name: "Add to playlist" });
+
   await dialog.getByLabel("New playlist").fill("Late shift");
   await dialog.getByRole("button", { name: "Create and add" }).click();
   await expect(page.locator(".toast")).toContainText("Late shift");
@@ -142,6 +148,7 @@ test("report a track, then a moderator resolves it", async ({ page, signIn }) =>
   await open(page, "/moderation");
   const reports = page.locator(".report");
   const before = await reports.count();
+
   await reports.first().getByRole("button", { name: "Mark resolved" }).click();
   await expect(reports).toHaveCount(before - 1);
 });

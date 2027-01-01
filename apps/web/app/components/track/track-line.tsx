@@ -27,6 +27,7 @@ export function TrackLine({
   children?: React.ReactNode;
 }) {
   const status = useTrackStatus(track.id);
+
   return (
     <li className={cx("line", status && "is-current")}>
       <span className="line-n">{index + 1}</span>

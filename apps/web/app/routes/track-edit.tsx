@@ -15,7 +15,11 @@ export const loader = ({ request, params }: Route.LoaderArgs) =>
     const track = await a.getUserTrack({
       params: { ref: handleParam(params.handle), slug: params.slug },
     });
-    if (!track.viewer?.isOwner) throw data({ message: "Not yours" }, { status: 403 });
+
+    if (!track.viewer?.isOwner) {
+      throw data({ message: "Not yours" }, { status: 403 });
+    }
+
     return track;
   });
 export const meta: Route.MetaFunction = ({ matches }) =>
@@ -23,6 +27,7 @@ export const meta: Route.MetaFunction = ({ matches }) =>
 
 export default function EditTrack({ loaderData: track }: Route.ComponentProps) {
   const navigate = useNavigate();
+
   return (
     <div className="wrap narrow">
       <h1 className="page-title">{t("track.editTitle")}</h1>
@@ -32,6 +37,7 @@ export default function EditTrack({ loaderData: track }: Route.ComponentProps) {
         cancelTo={track.path}
         onSave={async (details, artwork) => {
           const next = await saveTrack(track.id, details, artwork);
+
           toast(t("track.saved"));
           await navigate(next.path, { replace: true });
         }}

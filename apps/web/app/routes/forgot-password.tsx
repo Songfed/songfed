@@ -23,7 +23,8 @@ export default function ForgotPassword() {
     await api.requestPasswordReset({ body: { email: v("email") } });
     setSent(v("email"));
   });
-  if (!instance.emailEnabled)
+
+  if (!instance.emailEnabled) {
     return (
       <Empty page title={t("auth.askAdmin")}>
         {t("auth.noEmail", { site: instance.name })}
@@ -41,7 +42,9 @@ export default function ForgotPassword() {
         )}
       </Empty>
     );
-  if (sent)
+  }
+
+  if (sent) {
     return (
       <Empty
         page
@@ -55,6 +58,8 @@ export default function ForgotPassword() {
         {t("auth.sentText", { email: sent })}
       </Empty>
     );
+  }
+
   return (
     <form className="stack" method="post" onSubmit={f.onSubmit}>
       <h1>{t("auth.reset")}</h1>

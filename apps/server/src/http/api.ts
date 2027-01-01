@@ -22,19 +22,29 @@ const MAX_JSON_BYTES = 1024 * 1024;
 /** One route for each entry in the contract: checks, then the handler, then the response shape. */
 export function createApi(app: App) {
   const api = new Hono();
+
   for (const [name, endpoint] of Object.entries(endpoints) as [EndpointName, Endpoint][]) {
     api.on(endpoint.method, endpoint.path, async (c) => {
       const setSession = (token: string | null) => writeSession(app, c, token);
       const { viewer, token } = await getViewer(app, c);
-      if (endpoint.auth !== "none" && endpoint.auth !== "optional")
+
+      if (endpoint.auth !== "none" && endpoint.auth !== "optional") {
         authorize(endpoint.auth, viewer);
+      }
+
       if (endpoint.confirmed && app.mailer.enabled && !viewer?.emailVerified) {
         throw new AppError("forbidden", t("errors.confirmEmailFirst"));
       }
-      if (viewer && endpoint.method !== "GET") app.limiter.take(`write:${viewer.id}`, 240, 60);
+
+      if (viewer && endpoint.method !== "GET") {
+        app.limiter.take(`write:${viewer.id}`, 240, 60);
+      }
 
       // Before the file arrives, so a refused upload costs nothing.
-      if (viewer && endpoint.upload) app.limiter.take(`upload:${viewer.id}`, 100, 3600);
+      if (viewer && endpoint.upload) {
+        app.limiter.take(`upload:${viewer.id}`, 100, 3600);
+      }
+
       const ip = clientIp(app, c);
       const input = {
         app,
@@ -56,15 +66,25 @@ export function createApi(app: App) {
         : await handle(input);
 
       c.header("cache-control", "private, no-store");
-      if (!endpoint.response) return c.body(null, 204);
+
+      if (!endpoint.response) {
+        return c.body(null, 204);
+      }
+
       const shaped = endpoint.response.safeParse(result);
-      if (!shaped.success) throw new Error(`${name} broke the contract: ${shaped.error.message}`);
+
+      if (!shaped.success) {
+        throw new Error(`${name} broke the contract: ${shaped.error.message}`);
+      }
+
       return c.json(shaped.data as object, endpoint.status ?? 200);
     });
   }
+
   api.all("*", () => {
     throw new AppError("not_found", t("errors.noEndpoint"));
   });
+
   return api;
 }
 
@@ -74,7 +94,11 @@ export async function getViewer(
 ): Promise<{ viewer: Viewer | null; token: string }> {
   const token = getCookie(c, COOKIE) ?? "";
   const session = token ? await readSession(app, token) : null;
-  if (session?.renewed) writeSession(app, c, token);
+
+  if (session?.renewed) {
+    writeSession(app, c, token);
+  }
+
   return { viewer: session?.viewer ?? null, token };
 }
 
@@ -85,12 +109,19 @@ function writeSession(app: App, c: Context, token: string | null) {
     sameSite: "Lax",
     secure: app.config.secure,
   } as const;
-  if (token) setCookie(c, COOKIE, token, { ...options, maxAge: SESSION_SECONDS });
-  else deleteCookie(c, COOKIE, options);
+
+  if (token) {
+    setCookie(c, COOKIE, token, { ...options, maxAge: SESSION_SECONDS });
+  } else {
+    deleteCookie(c, COOKIE, options);
+  }
 }
 
 function authorize(needed: "required" | "moderator" | "admin", viewer: Viewer | null) {
-  if (!viewer) throw new AppError("unauthorized", t("errors.signIn"));
+  if (!viewer) {
+    throw new AppError("unauthorized", t("errors.signIn"));
+  }
+
   if (
     (needed === "moderator" && !viewer.isModerator) ||
     (needed === "admin" && viewer.role !== "admin")
@@ -106,13 +137,26 @@ const hasNul = (value: unknown): boolean =>
     : typeof value === "object" && value !== null && Object.values(value).some(hasNul);
 
 function check(schema: z.ZodType | undefined, value: unknown): unknown {
-  if (!schema) return undefined;
-  if (hasNul(value)) throw new AppError("validation_failed", t("errors.badCharacter"));
+  if (!schema) {
+    return undefined;
+  }
+
+  if (hasNul(value)) {
+    throw new AppError("validation_failed", t("errors.badCharacter"));
+  }
+
   const parsed = schema.safeParse(value);
-  if (parsed.success) return parsed.data;
+
+  if (parsed.success) {
+    return parsed.data;
+  }
+
   const fields: Record<string, string> = {};
-  for (const issue of parsed.error.issues)
+
+  for (const issue of parsed.error.issues) {
     fields[issue.path.join(".") || "body"] ??= issueText(issue);
+  }
+
   throw new AppError("validation_failed", Object.values(fields)[0] ?? t("errors.checkValues"), {
     fields,
   });
@@ -122,14 +166,24 @@ async function readJson(c: Context): Promise<unknown> {
   if (!/^application\/json\b/i.test(c.req.header("content-type") ?? "")) {
     throw new AppError("unsupported_media_type", t("errors.sendJson"));
   }
-  if (!c.req.raw.body) return {};
+
+  if (!c.req.raw.body) {
+    return {};
+  }
+
   const chunks: Buffer[] = [];
   let size = 0;
+
   for await (const chunk of Readable.fromWeb(c.req.raw.body as never)) {
     size += (chunk as Buffer).length;
-    if (size > MAX_JSON_BYTES) throw new AppError("payload_too_large", t("errors.tooMuchText"));
+
+    if (size > MAX_JSON_BYTES) {
+      throw new AppError("payload_too_large", t("errors.tooMuchText"));
+    }
+
     chunks.push(chunk as Buffer);
   }
+
   try {
     return JSON.parse(Buffer.concat(chunks).toString() || "{}");
   } catch {

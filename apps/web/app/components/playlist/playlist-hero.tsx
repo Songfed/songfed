@@ -18,6 +18,7 @@ export function PlaylistHero({ playlist: p }: { playlist: PlaylistDetail }) {
   const lead = p.tracks.find((t) => t.id === current) ?? p.tracks.find((t) => t.state === "ready");
   const next = lead?.id === current ? "playlist.summaryNow" : "playlist.summaryFirst";
   const totalSeconds = p.tracks.reduce((sum, t) => sum + (t.durationMs ?? 0), 0) / 1000;
+
   return (
     <section className="hero on-dark" aria-label={t(`playlist.kind.${p.kind}`)}>
       <HeroBackground src={p.artworkUrl} seed={p.covers[0]?.title ?? p.title} />

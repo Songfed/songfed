@@ -26,6 +26,7 @@ export function CommentRow({
   const requireLogin = useRequireLogin();
   const [report, setReport] = useState(false);
   const at = c.timestampMs === null ? null : c.timestampMs / 1000;
+
   return (
     <article className="comment" id={`comment-${c.id}`}>
       <Avatar user={c.user} size={40} link />

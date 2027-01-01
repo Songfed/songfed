@@ -31,12 +31,17 @@ export function buildOpenApi(info: {
   serverUrl?: string;
 }) {
   const registry = z.registry<{ id: string }>();
-  for (const [name, schema] of Object.entries(named)) registry.add(schema, { id: name });
+
+  for (const [name, schema] of Object.entries(named)) {
+    registry.add(schema, { id: name });
+  }
+
   const uri = (name: string) => `#/components/schemas/${name}`;
   const components = z.toJSONSchema(registry, { uri, io: "output" }).schemas as Record<
     string,
     Json
   >;
+
   for (const schema of Object.values(components)) {
     delete schema.$id;
     delete schema.$schema;
@@ -46,19 +51,28 @@ export function buildOpenApi(info: {
   // $defs; point them at the shared components instead.
   const toJson = (schema: z.ZodType, io: "input" | "output"): Json => {
     for (const [name, known] of Object.entries(named)) {
-      if (schema === known) return { $ref: uri(name) };
+      if (schema === known) {
+        return { $ref: uri(name) };
+      }
     }
+
     const json = z.toJSONSchema(schema, { io, metadata: registry as never }) as Json;
+
     delete json.$schema;
     delete json.$defs;
+
     return JSON.parse(JSON.stringify(json).replaceAll("#/$defs/", "#/components/schemas/"));
   };
   const parameters = (schema: z.ZodObject | undefined, location: "path" | "query") => {
-    if (!schema) return [];
+    if (!schema) {
+      return [];
+    }
+
     const json = toJson(schema, "input") as {
       properties: Record<string, Json>;
       required?: string[];
     };
+
     return Object.entries(json.properties).map(([name, property]) => ({
       name,
       in: location,
@@ -71,22 +85,33 @@ export function buildOpenApi(info: {
   const requestBody = (endpoint: Endpoint) => {
     if (endpoint.upload) {
       const file = { schema: { type: "string", format: "binary" } };
+
       return { required: true, content: { [`${endpoint.upload}/*`]: file } };
     }
-    if (!endpoint.body) return undefined;
+
+    if (!endpoint.body) {
+      return undefined;
+    }
+
     const schema = toJson(endpoint.body, "input");
+
     return { required: true, content: { "application/json": { schema } } };
   };
 
   /** An empty object means that signing in is optional. */
   const security = (auth: Auth) => {
-    if (auth === "none") return [];
+    if (auth === "none") {
+      return [];
+    }
+
     return auth === "optional" ? [{}, { session: [] }] : [{ session: [] }];
   };
 
   const paths: Record<string, Json> = {};
+
   for (const [operationId, endpoint] of Object.entries(endpoints) as [string, Endpoint][]) {
     const path = API_PREFIX + endpoint.path.replace(/:(\w+)/g, "{$1}");
+
     paths[path] ??= {};
     paths[path][endpoint.method.toLowerCase()] = {
       operationId,
@@ -111,6 +136,7 @@ export function buildOpenApi(info: {
       },
     };
   }
+
   return {
     openapi: "3.1.0",
     info: { title: info.title, description: info.description, version: info.version },

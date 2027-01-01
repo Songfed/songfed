@@ -5,6 +5,7 @@ import { useInstance } from "~/lib/session";
 
 export function Colophon() {
   const instance = useInstance();
+
   return (
     <footer className="colophon">
       <p>

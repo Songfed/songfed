@@ -8,17 +8,32 @@ const knownSizes = new Map<string, number>();
 
 async function sizeOf(app: App, key: string) {
   const known = knownSizes.get(key);
-  if (known !== undefined) return known;
+
+  if (known !== undefined) {
+    return known;
+  }
+
   const size = await app.storage.size(key);
-  if (size === null) return null;
-  if (knownSizes.size >= MAX_KNOWN_SIZES) knownSizes.clear();
+
+  if (size === null) {
+    return null;
+  }
+
+  if (knownSizes.size >= MAX_KNOWN_SIZES) {
+    knownSizes.clear();
+  }
+
   knownSizes.set(key, size);
+
   return size;
 }
 
 async function findAudio(app: App, { track, user }: TrackWithUser): Promise<Item["audio"] | null> {
   if (user.domain !== null) {
-    if (!track.remoteAudioUrl) return null;
+    if (!track.remoteAudioUrl) {
+      return null;
+    }
+
     // 0 is what RSS asks for when the size is unknown.
     return {
       url: track.remoteAudioUrl,
@@ -26,18 +41,29 @@ async function findAudio(app: App, { track, user }: TrackWithUser): Promise<Item
       bytes: 0,
     };
   }
+
   const bytes = track.streamKey ? await sizeOf(app, track.streamKey) : null;
-  if (bytes === null) return null;
+
+  if (bytes === null) {
+    return null;
+  }
+
   const url = `${app.config.origin}/media/tracks/${track.id}/audio.mp3`;
+
   return { url, type: "audio/mpeg", bytes };
 }
 
 async function toItem(app: App, row: TrackWithUser): Promise<Item[]> {
   const { track, user } = row;
   const audio = await findAudio(app, row);
-  if (!audio) return [];
+
+  if (!audio) {
+    return [];
+  }
+
   const { origin } = app.config;
   const page = `${origin}${trackPath(user, track.slug)}`;
+
   return [
     {
       id: track.apId ?? `${origin}/ap/tracks/${track.id}`,

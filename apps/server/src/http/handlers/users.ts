@@ -11,9 +11,11 @@ export const usersHandlers: HandlersOf<"users"> = {
     // Nobody here may have followed them so far, so their server didn't send what is new.
     if (viewer) {
       const user = await users.findUser(app, params.ref);
+
       await queueBackfill(app, user);
       await users.queueLinkCheck(app, user);
     }
+
     return users.getProfile(app, params.ref, viewer?.id ?? null);
   },
   listUserStream: ({ app, viewer, params, query }) =>
@@ -36,6 +38,7 @@ export const usersHandlers: HandlersOf<"users"> = {
     users.listFollowing(app, params.ref, viewer?.id ?? null, query),
   follow: ({ app, viewer, params }) => {
     app.limiter.take(`follow:${viewer.id}`, 100, HOUR);
+
     return social.follow(app, viewer.id, params.ref);
   },
   unfollow: ({ app, viewer, params }) => social.unfollow(app, viewer.id, params.ref),

@@ -28,5 +28,6 @@ export function useThemeMenu() {
       },
     })),
   };
+
   return { item, icon: themes.find(({ value }) => value === theme)!.icon };
 }

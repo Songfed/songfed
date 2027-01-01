@@ -37,6 +37,7 @@ export async function listComments(
     notMuted(viewerId),
   );
   let result: { items: Awaited<typeof query>; nextCursor: string | null };
+
   if (sort === "timestamp") {
     const offset = decodeOffset(cursor);
     const rows = await query
@@ -48,6 +49,7 @@ export async function listComments(
       )
       .offset(offset)
       .limit(limit + 1);
+
     result = paginate(rows, limit, () => encodeOffset(offset + limit));
   } else {
     const order = sort === "newest" ? desc : asc;
@@ -65,8 +67,10 @@ export async function listComments(
       )
       .orderBy(order(comments.createdAt), order(comments.id))
       .limit(limit + 1);
+
     result = paginate(rows, limit, encodeKeyset);
   }
+
   return {
     items: result.items.map((row) => toComment(app.config, row, viewer, track.userId)),
     nextCursor: result.nextCursor,
@@ -80,7 +84,9 @@ export async function createComment(
   input: CommentCreate,
 ) {
   const { track, user: owner } = await findTrack(app, trackId, viewer.id);
+
   await assertNotBlocked(app, viewer.id, owner.id);
+
   if (
     input.timestampMs !== null &&
     track.durationMs !== null &&
@@ -88,15 +94,22 @@ export async function createComment(
   ) {
     throw invalidField("timestampMs", t("errors.trackShorter"));
   }
+
   let parent: CommentRow | undefined;
+
   if (input.parentId) {
     [parent] = await app.db
       .select()
       .from(comments)
       .where(and(eq(comments.id, input.parentId), eq(comments.trackId, trackId)));
-    if (!parent) throw notFound("comment");
+
+    if (!parent) {
+      throw notFound("comment");
+    }
+
     await assertNotBlocked(app, viewer.id, parent.userId);
   }
+
   const [comment] = await app.db
     .insert(comments)
     .values({
@@ -108,11 +121,19 @@ export async function createComment(
       timestampMs: input.timestampMs,
     })
     .returning();
-  if (!comment) throw new Error("insert returned nothing");
+
+  if (!comment) {
+    throw new Error("insert returned nothing");
+  }
+
   await notifyAboutComment(app, comment, owner.id, parent?.userId);
   await deliver.createComment(app, comment, track, owner, parent);
   const [user] = await app.db.select().from(users).where(eq(users.id, viewer.id));
-  if (!user) throw notFound("user");
+
+  if (!user) {
+    throw notFound("user");
+  }
+
   return toComment(app.config, { comment, user }, viewer, owner.id);
 }
 
@@ -124,9 +145,14 @@ export async function notifyAboutComment(
   tx: Tx = app.db,
 ) {
   const about = { actorId: comment.userId, trackId: comment.trackId, commentId: comment.id };
-  if (parentAuthorId) await notify(app, { ...about, userId: parentAuthorId, type: "reply" }, tx);
-  if (ownerId !== parentAuthorId)
+
+  if (parentAuthorId) {
+    await notify(app, { ...about, userId: parentAuthorId, type: "reply" }, tx);
+  }
+
+  if (ownerId !== parentAuthorId) {
     await notify(app, { ...about, userId: ownerId, type: "comment" }, tx);
+  }
 }
 
 export async function deleteComment(app: App, id: string, viewer: Viewer) {
@@ -135,10 +161,15 @@ export async function deleteComment(app: App, id: string, viewer: Viewer) {
     .from(comments)
     .innerJoin(tracks, eq(tracks.id, comments.trackId))
     .where(eq(comments.id, id));
-  if (!row) throw notFound("comment");
+
+  if (!row) {
+    throw notFound("comment");
+  }
+
   if (viewer.id !== row.comment.userId && viewer.id !== row.ownerId && !viewer.isModerator) {
     throw new AppError("forbidden", t("errors.deleteCommentForbidden"));
   }
+
   await removeComment(app, row.comment);
 }
 
@@ -155,9 +186,11 @@ export async function removeComment(app: App, comment: CommentRow) {
     .select()
     .from(comments)
     .where(and(eq(comments.parentId, comment.id), isNull(comments.apId)));
+
   for (const ours of comment.apId ? replies : [...replies, comment]) {
     await deliver.deleteComment(app, ours);
   }
+
   await app.db.transaction(async (tx) => {
     // Replies by local users go too, and must answer 410 as well.
     await buryComments(tx, sql`c.id = ${comment.id} or c.parent_id = ${comment.id}`);

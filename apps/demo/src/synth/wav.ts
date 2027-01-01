@@ -4,6 +4,7 @@ export const RATE = 44_100;
 export function toWav(left: Float32Array, right: Float32Array): Buffer {
   const { length } = left;
   const wav = Buffer.alloc(44 + length * 4);
+
   wav.write("RIFF", 0);
   wav.writeUInt32LE(36 + length * 4, 4);
   wav.write("WAVEfmt ", 8);
@@ -18,10 +19,13 @@ export function toWav(left: Float32Array, right: Float32Array): Buffer {
   wav.writeUInt32LE(length * 4, 40);
 
   const fade = RATE * 2;
+
   for (let i = 0; i < length; i++) {
     const gain = Math.min(1, (length - i) / fade) * 0.9;
+
     wav.writeInt16LE(Math.round(Math.tanh((left[i] ?? 0) * gain) * 32_000), 44 + i * 4);
     wav.writeInt16LE(Math.round(Math.tanh((right[i] ?? 0) * gain) * 32_000), 46 + i * 4);
   }
+
   return wav;
 }

@@ -31,5 +31,6 @@ export async function latest(app: App, viewer: ViewerId, input: ListInput) {
   const { items, nextCursor } = paginate(rows, input.limit, (row) =>
     encodeKeyset({ at: row.at ?? new Date(0), id: row.id }),
   );
+
   return { items: await toTracks(app, items, viewer), nextCursor };
 }

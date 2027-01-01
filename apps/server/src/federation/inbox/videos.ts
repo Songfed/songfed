@@ -15,18 +15,31 @@ import { isFromVideo, ownerOf } from "../remote/videos.ts";
  * its channel. For those who follow only the account, it counts as a repost by the account.
  */
 export async function receiveVideo(app: App, video: Video, author: UserRow, loaders: Loaders) {
-  if (!video.id || !video.attributionIds.some((id) => id.href === author.apId)) return;
+  if (!video.id || !video.attributionIds.some((id) => id.href === author.apId)) {
+    return;
+  }
+
   const [known] = await app.db
     .select(trackColumns)
     .from(tracks)
     .where(eq(tracks.apId, video.id.href));
   const follows = await hasLocalFollower(app, author.id);
   const owner = await ownerOf(app, video, loaders);
-  if (!owner || (known && known.userId !== owner.id)) return;
-  if (!known && !follows && !(await hasLocalFollower(app, owner.id))) return;
+
+  if (!owner || (known && known.userId !== owner.id)) {
+    return;
+  }
+
+  if (!known && !follows && !(await hasLocalFollower(app, owner.id))) {
+    return;
+  }
+
   const track = await persistTrack(app, video, owner, loaders);
+
   if (!track) {
-    if (known) await removeTrack(app, known);
+    if (known) {
+      await removeTrack(app, known);
+    }
   } else if (!known && follows && owner.id !== author.id) {
     await app.db
       .insert(reposts)
@@ -38,7 +51,12 @@ export async function receiveVideo(app: App, video: Video, author: UserRow, load
 /** The account deletes a video of its channel, so the same server is enough. */
 export async function removeVideo(app: App, id: string, actorId: URL): Promise<boolean> {
   const [track] = await app.db.select(trackColumns).from(tracks).where(eq(tracks.apId, id));
-  if (!track || !isFromVideo(track) || new URL(id).origin !== actorId.origin) return false;
+
+  if (!track || !isFromVideo(track) || new URL(id).origin !== actorId.origin) {
+    return false;
+  }
+
   await removeTrack(app, track);
+
   return true;
 }

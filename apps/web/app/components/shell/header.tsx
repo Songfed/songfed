@@ -15,6 +15,7 @@ export function Header() {
   const me = useMe();
   const instance = useInstance();
   const name = instance?.name || brand.name;
+
   return (
     <header className="top on-dark">
       <div className="top-in">

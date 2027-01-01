@@ -18,8 +18,12 @@ export function PlayerControls({ track }: { track: Track }) {
   const queueButton = useRef<HTMLButtonElement>(null);
   const closeQueue = (back: boolean) => {
     setQueue(false);
-    if (back) queueButton.current?.focus();
+
+    if (back) {
+      queueButton.current?.focus();
+    }
   };
+
   return (
     <section className="player" aria-label={t("player.label")}>
       <Seek track={track} />

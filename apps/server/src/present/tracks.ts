@@ -27,12 +27,14 @@ export async function toTracks(
       : new Set<string>();
   const [liked, reposted] = await Promise.all([mine(likes), mine(reposts)]);
   const { origin, domain } = app.config;
+
   return rows.map(({ track, user }) => {
     const isLocal = user.domain === null;
     const isOwner = viewer === track.userId;
     const audioUrl = isLocal
       ? `${origin}/media/tracks/${track.id}/audio.mp3`
       : track.remoteAudioUrl;
+
     return {
       id: track.id,
       slug: track.slug,

@@ -32,10 +32,20 @@ export async function persistTrack(
   // A video has two authors: an account and its channel.
   const authors = object instanceof Video ? object.attributionIds : [object.attributionId];
   const isTheirs = authors.some((id) => id?.href === owner.apId);
-  if (!object.id || !visibility || !isTheirs || !owner.domain) return null;
-  if (object.id.host !== new URL(owner.apId ?? "").host) return null;
+
+  if (!object.id || !visibility || !isTheirs || !owner.domain) {
+    return null;
+  }
+
+  if (object.id.host !== new URL(owner.apId ?? "").host) {
+    return null;
+  }
+
   const file = await audioOf(object, loaders);
-  if (!file) return null;
+
+  if (!file) {
+    return null;
+  }
 
   const values = {
     ...wordsOf(object, file),
@@ -49,7 +59,11 @@ export async function persistTrack(
     updatedAt: new Date(),
   };
   const [known] = await app.db.select().from(tracks).where(eq(tracks.apId, object.id.href));
-  if (known) return known.userId === owner.id ? updateTrack(app, known, values, file) : null;
+
+  if (known) {
+    return known.userId === owner.id ? updateTrack(app, known, values, file) : null;
+  }
+
   return insertTrack(app, {
     ...values,
     apId: object.id.href,
@@ -73,15 +87,21 @@ function wordsOf(object: Playable, file: AudioFile) {
       ? text(object.source.content, 5000)
       : htmlToText(html).slice(0, 5000));
   const title = text(object.name, 200).trim() || file.name || firstLine(plain) || "Untitled";
+
   return { title: title.slice(0, 200), description: plain, descriptionHtml: html };
 }
 
 async function tagsOf(object: Playable, loaders: Loaders) {
   const tags = new Set<string>();
+
   for await (const tag of object.getTags({ ...loaders, suppressError: true })) {
     const name = tag instanceof Hashtag ? normalizeTag(tag.name?.toString() ?? "") : null;
-    if (name && tags.size < 20) tags.add(name);
+
+    if (name && tags.size < 20) {
+      tags.add(name);
+    }
   }
+
   return [...tags];
 }
 
@@ -89,6 +109,7 @@ function licenseOf(object: Playable): TrackRow["license"] {
   const link = object.urls.find((url) => url instanceof Link && url.rel === "license");
   const href = link instanceof Link ? link.href?.href : undefined;
   const known = Object.entries(LICENSE_URLS).find(([, url]) => url === href);
+
   return (known?.[0] as TrackRow["license"] | undefined) ?? "all-rights-reserved";
 }
 
@@ -104,7 +125,11 @@ async function updateTrack(
     .set({ ...values, ...(newAudio ? { waveform: null, durationMs: file.durationMs } : {}) })
     .where(eq(tracks.id, known.id))
     .returning();
-  if (newAudio) await queueWaveform(app, known.id);
+
+  if (newAudio) {
+    await queueWaveform(app, known.id);
+  }
+
   return saved ?? null;
 }
 
@@ -119,17 +144,26 @@ async function insertTrack(app: App, values: NewTrack): Promise<TrackRow | null>
       .values({ ...values, slug })
       .onConflictDoNothing({ target: tracks.apId })
       .returning();
+
     return saved ?? (await app.db.select().from(tracks).where(eq(tracks.apId, apId)))[0] ?? null;
   };
   const saved = await insert().catch((error) => {
-    if (isUniqueViolation(error, "tracks_user_slug")) return insert();
+    if (isUniqueViolation(error, "tracks_user_slug")) {
+      return insert();
+    }
+
     throw error;
   });
-  if (saved) await queueWaveform(app, saved.id);
+
+  if (saved) {
+    await queueWaveform(app, saved.id);
+  }
+
   return saved;
 }
 
 async function queueWaveform(app: App, trackId: string) {
-  if (app.config.REMOTE_WAVEFORMS)
+  if (app.config.REMOTE_WAVEFORMS) {
     await app.jobs.add("remote-waveform", { trackId }, { key: trackId });
+  }
 }

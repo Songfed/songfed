@@ -18,15 +18,26 @@ export function draw(
 ) {
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
-  if (!w || !h) return;
+
+  if (!w || !h) {
+    return;
+  }
+
   const dpr = Math.min(2, window.devicePixelRatio || 1);
+
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
   }
+
   const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+
+  if (!ctx) {
+    return;
+  }
+
   const css = getComputedStyle(canvas);
+
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
   const bars = Math.floor((w + STEP - BAR) / STEP);
@@ -35,6 +46,7 @@ export function draw(
   const low = h - top - 1;
   const played = progress * bars;
   const hovered = hover === null ? null : hover * bars;
+
   for (let i = 0; i < bars; i++) {
     // Each bar starts a little after the one before it.
     const v = rise < 1 ? values[i]! * easeOut(rise * 1.6 - (i / bars) * 0.6) : values[i]!;
@@ -42,6 +54,7 @@ export function draw(
     const down = Math.max(peaks.length ? 1 : 0, Math.round(v * low));
     const isPlayed = i < played;
     const between = hovered !== null && (isPlayed ? i >= hovered : i < hovered);
+
     ctx.globalAlpha = between ? 0.6 : 1;
     ctx.fillStyle = isPlayed || (between && !isPlayed) ? css.outlineColor : css.color;
     ctx.fillRect(i * STEP, top - up, BAR, up);
@@ -49,5 +62,6 @@ export function draw(
       isPlayed || (between && !isPlayed) ? css.textDecorationColor : css.borderTopColor;
     ctx.fillRect(i * STEP, top + 1, BAR, down);
   }
+
   ctx.globalAlpha = 1;
 }

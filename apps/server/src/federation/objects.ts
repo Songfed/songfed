@@ -59,6 +59,7 @@ export async function toActor(app: App, ctx: Ctx, user: UserRow) {
   const keys = await ctx.getActorKeyPairs(user.id);
   const page = new URL(userPath(user), app.config.origin);
   const Type = { instance: Application, service: Service, person: Person }[user.kind];
+
   return new Type({
     id: ctx.getActorUri(user.id),
     preferredUsername: user.username,
@@ -107,6 +108,7 @@ export function toAudio(app: App, ctx: Ctx, track: TrackRow, user: UserRow): Aud
     : null;
   const artwork = jpeg(imageUrl(app.config, track.artwork));
   const license = LICENSE_URLS[track.license];
+
   return new Audio({
     id: trackUri(ctx, track),
     attribution: ctx.getActorUri(user.id),
@@ -148,6 +150,7 @@ export function toAudio(app: App, ctx: Ctx, track: TrackRow, user: UserRow): Aud
 /** A new id each time, since servers ignore an activity id that they have seen. */
 export const createActivity = (app: App, ctx: Ctx, track: TrackRow, user: UserRow) => {
   const object = toAudio(app, ctx, track, user);
+
   return new Create({
     id: new URL(
       `#create-${(track.announcedAt ?? track.publishedAt ?? track.createdAt).getTime()}`,
@@ -194,13 +197,16 @@ export function toNote(
       const href = person.domain
         ? (person.url ?? person.apId ?? "")
         : `${app.config.origin}${userPath(person)}`;
+
       return `<span class="h-card"><a href="${escapeHtml(href)}" class="u-url mention">@<span>${escapeHtml(person.username)}</span></a></span> `;
     })
     .join("");
+
   if (comment.timestampMs !== null) {
     moment.hash = `t=${Math.floor(comment.timestampMs / 1000)}`;
     lead += `<a href="${escapeHtml(moment.href)}">${formatTime(comment.timestampMs)}</a> `;
   }
+
   return new Note({
     id: commentUri(ctx, comment),
     attribution: ctx.getActorUri(user.id),

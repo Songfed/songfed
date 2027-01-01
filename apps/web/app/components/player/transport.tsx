@@ -10,6 +10,7 @@ export function Transport({ full }: { full?: boolean }) {
   const repeat = usePlayer((s) => s.repeat);
   const shuffle = usePlayer((s) => s.shuffle);
   const on = status === "playing" || status === "loading";
+
   return (
     <div className="transport">
       <button

@@ -14,12 +14,17 @@ import { usePages } from "~/lib/use-pages";
 import type { Route } from "./+types/moderation";
 
 const statuses: Status[] = ["open", "resolved", "dismissed"];
+
 type Status = Report["status"];
 
 export const loader = ({ request }: Route.LoaderArgs) =>
   load(request, async (a) => {
     const me = await a.getMe();
-    if (me.role === "user") throw data({ message: t("moderation.only") }, { status: 403 });
+
+    if (me.role === "user") {
+      throw data({ message: t("moderation.only") }, { status: 403 });
+    }
+
     const asked = new URL(request.url).searchParams.get("status") ?? "";
     const status = statuses.find((s) => s === asked) ?? "open";
     const [reports, blocks, suspended] = await Promise.all([
@@ -27,6 +32,7 @@ export const loader = ({ request }: Route.LoaderArgs) =>
       a.adminListDomainBlocks(),
       a.adminListSuspendedUsers({ query: { limit: 50 } }),
     ]);
+
     return { status, reports, suspended, blocks: blocks.items, isAdmin: me.role === "admin" };
   });
 export const meta: Route.MetaFunction = ({ matches }) =>
@@ -36,6 +42,7 @@ export default function Moderation({
   loaderData: { status, reports, suspended, blocks, isAdmin },
 }: Route.ComponentProps) {
   const pages = usePages(reports, (cursor) => api.adminListReports({ query: { status, cursor } }));
+
   return (
     <div className="wrap narrow settings">
       <h1 className="page-title">{t("nav.moderation")}</h1>

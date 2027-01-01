@@ -7,6 +7,7 @@ const children = [
   run("pnpm", ["exec", "react-router", "dev"]),
 ];
 const stop = () => children.forEach((c) => c.kill());
+
 children.forEach((c) => c.on("exit", stop));
 process.on("SIGINT", stop);
 process.on("SIGTERM", stop);

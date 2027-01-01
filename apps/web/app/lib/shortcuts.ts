@@ -12,10 +12,16 @@ const set = (patch: Partial<typeof state>) => {
 };
 
 const load = () => {
-  if (loaded) return;
+  if (loaded) {
+    return;
+  }
+
   loaded = true;
+
   try {
-    if (localStorage.getItem(STORAGE) === "off") state = { ...state, single: false };
+    if (localStorage.getItem(STORAGE) === "off") {
+      state = { ...state, single: false };
+    }
   } catch {
     /* storage may be blocked */
   }
@@ -23,6 +29,7 @@ const load = () => {
 
 export const singleKeys = () => {
   load();
+
   return state.single;
 };
 
@@ -33,23 +40,30 @@ export const openShortcuts = () => {
 
 export function setSingleKeys(on: boolean) {
   set({ single: on });
+
   try {
-    if (on) localStorage.removeItem(STORAGE);
-    else localStorage.setItem(STORAGE, "off");
+    if (on) {
+      localStorage.removeItem(STORAGE);
+    } else {
+      localStorage.setItem(STORAGE, "off");
+    }
   } catch {
     /* storage may be blocked */
   }
 }
 
 const close = () => set({ open: false });
+
 export function useShortcuts() {
   const s = useSyncExternalStore(
     (fn) => {
       listeners.add(fn);
+
       return () => void listeners.delete(fn);
     },
     () => state,
     () => server,
   );
+
   return { ...s, close };
 }

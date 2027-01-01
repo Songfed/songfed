@@ -20,6 +20,7 @@ function reactionActivity(
   const actor = ctx.getActorUri(row.userId);
   const id = fragment(actor, `${kind}s/${row.id}`);
   const object = trackUri(ctx, track);
+
   return kind === "like"
     ? new Like({ id, actor, object, to: actorUri(ctx, owner) })
     : new Announce({
@@ -51,8 +52,12 @@ export async function react(
   track: TrackRow,
   owner: UserRow,
 ) {
-  if (spreadsLink(kind, track, owner)) return;
+  if (spreadsLink(kind, track, owner)) {
+    return;
+  }
+
   const ctx = createContext(app);
+
   await send(
     ctx,
     row.userId,
@@ -69,9 +74,13 @@ export async function unreact(
   track: TrackRow,
   owner: UserRow,
 ) {
-  if (spreadsLink(kind, track, owner) && !track.announcedAt) return;
+  if (spreadsLink(kind, track, owner) && !track.announcedAt) {
+    return;
+  }
+
   const ctx = createContext(app);
   const object = reactionActivity(ctx, kind, row, track, owner);
+
   await send(
     ctx,
     row.userId,

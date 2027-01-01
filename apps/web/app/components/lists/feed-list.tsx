@@ -10,13 +10,17 @@ import type { Next } from "./next";
 /** One entry for each track, where it first appears, with everybody who reposted it. */
 export function byTrack(items: FeedItem[]) {
   const posts = new Map<string, { item: FeedItem; reposters: User[] }>();
+
   for (const item of items) {
     const known = posts.get(item.track.id);
-    if (!known)
+
+    if (!known) {
       posts.set(item.track.id, { item, reposters: item.type === "repost" ? [item.actor] : [] });
-    else if (item.type === "repost" && !known.reposters.some((u) => u.id === item.actor.id))
+    } else if (item.type === "repost" && !known.reposters.some((u) => u.id === item.actor.id)) {
       known.reposters.push(item.actor);
+    }
   }
+
   return [...posts.values()];
 }
 
@@ -34,7 +38,11 @@ export function FeedList({
   const pages = usePages(first, next);
   const posts = useMemo(() => byTrack(pages.items), [pages.items]);
   const tracks = useMemo(() => posts.map((p) => p.item.track), [posts]);
-  if (!pages.items.length) return empty;
+
+  if (!pages.items.length) {
+    return empty;
+  }
+
   return (
     <>
       <div className="posts">

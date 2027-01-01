@@ -17,6 +17,7 @@ export const federate = (app: App, c: Context, request = c.req.raw) =>
     onNotAcceptable: async () => {
       // A person opened an ActivityPub address in a browser.
       const page = await pageFor(app, new URL(request.url).pathname);
+
       return page ? c.redirect(page, 302) : c.text(t("errors.activityPubOnly"), 406);
     },
   });
@@ -33,10 +34,14 @@ export function serveFederation(app: App, server: Hono) {
     }),
   );
   server.all("/ap/*", async (c) => {
-    if (c.req.method !== "POST") return federate(app, c);
+    if (c.req.method !== "POST") {
+      return federate(app, c);
+    }
+
     const copy = c.req.raw.clone();
     const response = await federate(app, c);
     const refused = response.status === 401 || response.status === 400;
+
     return refused && (await receiveFromFunkwhale(app, copy)) ? c.body(null, 202) : response;
   });
   server.all("/.well-known/webfinger", (c) => federate(app, c));

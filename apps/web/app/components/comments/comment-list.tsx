@@ -40,8 +40,12 @@ export function CommentList({
   const count = Math.max(0, total + extra.length - (loaded.length - all.length));
 
   useEffect(() => {
-    if (!hash.startsWith("#comment")) return;
+    if (!hash.startsWith("#comment")) {
+      return;
+    }
+
     const el = document.getElementById(hash.slice(1));
+
     el?.scrollIntoView({ block: "center" });
     el?.classList.add("is-target");
   }, [hash]);

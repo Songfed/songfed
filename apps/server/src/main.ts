@@ -16,6 +16,7 @@ await configure({
   sinks: {
     pino: ({ level, category, message, properties }) => {
       const method = level === "warning" ? "warn" : level;
+
       log[method](
         { category: category.join("."), err: properties.error },
         message.map(String).join(""),
@@ -34,19 +35,25 @@ await configure({
 });
 
 const running = await createApp(config, log);
+
 running.startWorkers();
 const server = serve(
   { fetch: createServer(running.app).fetch, hostname: config.HOST, port: config.PORT },
   () => log.info({ url: config.origin, port: config.PORT }, "ready"),
 ) as Server;
+
 server.requestTimeout = 60 * 60_000; // large uploads on slow lines
 server.headersTimeout = 30_000;
 // Longer than reverse proxies keep idle connections (Caddy: 2 minutes), or they reuse a closed one.
 server.keepAliveTimeout = 125_000;
 
 let stopping = false;
+
 async function stop(signal: string) {
-  if (stopping) return;
+  if (stopping) {
+    return;
+  }
+
   stopping = true;
   log.info({ signal }, "stopping");
   server.close();

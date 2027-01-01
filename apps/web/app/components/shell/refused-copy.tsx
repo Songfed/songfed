@@ -6,6 +6,7 @@ import { t } from "~/lib/i18n";
 /** For a browser that refused to copy: the link, selected, ready to copy by hand. */
 export function RefusedCopy() {
   const url = useRefused();
+
   return (
     <Dialog open={url !== null} onClose={closeRefused} title={t("copy.title")}>
       <p>{t("copy.text")}</p>

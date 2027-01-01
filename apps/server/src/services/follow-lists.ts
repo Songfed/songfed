@@ -25,6 +25,7 @@ export async function exportFollows(app: App, userId: string) {
     .innerJoin(users, eq(users.id, follows.followeeId))
     .where(and(eq(follows.followerId, userId), eq(follows.accepted, true), activeUser))
     .orderBy(desc(follows.createdAt));
+
   return {
     csv: toCsv([
       ["Account address", "Show boosts", "Notify on new posts", "Languages"],
@@ -48,9 +49,15 @@ export async function importFollows(app: App, userId: string, csv: string) {
       .map((row) => row["Account address"].replace(/^@/, "").toLowerCase())
       .filter((handle) => /^[^@\s/]{1,100}@[^@\s/]{1,253}$/.test(handle)),
   );
-  if (handles.size === 0) throw invalidField("csv", t("errors.noAccounts"));
-  if (handles.size > MAX_ACCOUNTS)
+
+  if (handles.size === 0) {
+    throw invalidField("csv", t("errors.noAccounts"));
+  }
+
+  if (handles.size > MAX_ACCOUNTS) {
     throw invalidField("csv", t("errors.tooManyAccounts", { count: MAX_ACCOUNTS }));
+  }
+
   await app.db.delete(jobs).where(and(importsOf(userId), isNotNull(jobs.failedAt)));
   await app.jobs.addMany(
     "import-follow",
@@ -60,6 +67,7 @@ export async function importFollows(app: App, userId: string, csv: string) {
     })),
     EVERY_MS,
   );
+
   return followImport(app, userId);
 }
 
@@ -72,6 +80,7 @@ export async function followImport(app: App, userId: string) {
     .where(and(importsOf(userId), isNotNull(jobs.failedAt)))
     .orderBy(jobs.failedAt)
     .limit(MAX_FAILED);
+
   return { waiting, failed: failed.map((row) => row.handle) };
 }
 
@@ -84,20 +93,34 @@ export async function importFollow(app: App, userId: string, handle: string) {
     .select({ id: users.id })
     .from(users)
     .where(and(eq(users.id, userId), activeUser));
-  if (!me) return;
+
+  if (!me) {
+    return;
+  }
+
   const find = async () => {
     const [user] = await app.db
       .select({ id: users.id })
       .from(users)
       .where(and(userRef(app, handle), activeUser));
+
     return user?.id;
   };
   let target = await find();
+
   if (!target && !handle.endsWith(`@${app.config.domain}`)) {
     const found = await fetchRemote(app, handle, { backfill: false });
+
     target = found?.user.id;
   }
-  if (!target) throw notFound("user");
-  if (target === userId) return;
+
+  if (!target) {
+    throw notFound("user");
+  }
+
+  if (target === userId) {
+    return;
+  }
+
   await follow(app, userId, target);
 }

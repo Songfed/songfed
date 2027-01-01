@@ -7,11 +7,17 @@ const toggle =
   (m: Map<string, Set<string>>, key: "likes" | "reposts", on: boolean) => (c: Context) => {
     const t = trackAsked(c);
     const s = getOrMake(m, c.me!.id, () => new Set<string>());
+
     if (s.has(t.id) !== on) {
-      if (on) s.add(t.id);
-      else s.delete(t.id);
+      if (on) {
+        s.add(t.id);
+      } else {
+        s.delete(t.id);
+      }
+
       t.counts[key] += on ? 1 : -1;
     }
+
     return showTrack(c.me)(t);
   };
 
@@ -22,16 +28,19 @@ export const likesHandlers: Handlers = {
   unrepost: (c) => toggle(db.reposts, "reposts", false)(c),
   listLikers: (c) => {
     const t = trackAsked(c);
+
     return paged(db.users.filter((u) => db.likes.get(u.id)?.has(t.id)).map(publicUser), c.query);
   },
   listReposters: (c) => {
     const t = trackAsked(c);
+
     return paged(db.users.filter((u) => db.reposts.get(u.id)?.has(t.id)).map(publicUser), c.query);
   },
   listUserLikes: (c) =>
     paged(
       [...(db.likes.get(findUser(c.params.ref!).id) ?? [])].reverse().flatMap((i) => {
         const t = db.tracks.find((x) => x.id === i);
+
         return t ? [showTrack(c.me)(t)] : [];
       }),
       c.query,

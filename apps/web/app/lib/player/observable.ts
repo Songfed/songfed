@@ -9,6 +9,7 @@ export class Observable<T extends object> {
 
   subscribe = (fn: () => void) => {
     this.listeners.add(fn);
+
     return () => void this.listeners.delete(fn);
   };
 

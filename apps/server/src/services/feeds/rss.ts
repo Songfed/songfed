@@ -80,5 +80,6 @@ export function toRss(channel: Channel, items: Item[]): string {
     "</channel>",
     "</rss>",
   ];
+
   return `${lines.filter(Boolean).join("\n")}\n`;
 }

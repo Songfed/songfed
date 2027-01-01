@@ -14,14 +14,17 @@ export const discoverHandlers: HandlersOf<"discover"> = {
     users.suggestUsers(app, viewer?.id ?? null, query.limit),
   search: ({ app, viewer, query, ip }) => {
     app.limiter.take(`search:${viewer?.id ?? ip}`, 120, 60);
+
     return discover.search(app, viewer?.id ?? null, query);
   },
   findRemoteAccount: ({ app, query, ip }) => {
     app.limiter.take(`remote-account:${ip}`, 20, 600);
+
     return findRemoteAccount(app, query.account);
   },
   resolve: async ({ app, viewer, query }) => {
     app.limiter.take(`resolve:${viewer.id}`, 30, 60);
+
     return resolve(app, query.q, viewer.id);
   },
 };
